@@ -350,15 +350,30 @@ export async function sendSubscriberWelcomeEmail(
         10
       );
 
-      const transporter = nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure: smtpPort === 465,
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-      });
+      const isGmail =
+        smtpHost.includes("gmail") ||
+        smtpUser.includes("@gmail.com") ||
+        smtpUser.includes("@sameface.in");
+
+      const transporter = nodemailer.createTransport(
+        isGmail
+          ? {
+              service: "gmail",
+              auth: {
+                user: smtpUser,
+                pass: smtpPass,
+              },
+            }
+          : {
+              host: smtpHost,
+              port: smtpPort,
+              secure: smtpPort === 465,
+              auth: {
+                user: smtpUser,
+                pass: smtpPass,
+              },
+            }
+      );
 
       await transporter.sendMail({
         from: `SameFace AI Studio <${smtpUser}>`,
