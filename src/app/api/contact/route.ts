@@ -6,12 +6,17 @@ import { sanitizeInput, isValidEmail } from "@/lib/security";
 import { getSavedEmailConfig } from "@/lib/email";
 import nodemailer from "nodemailer";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const isVercel = !!process.env.VERCEL;
+const DATA_DIR = isVercel ? path.join("/tmp", "sameface_data") : path.join(process.cwd(), "data");
 const IDEAS_FILE = path.join(DATA_DIR, "ideas_feedback.json");
 
 function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  } catch {
+    // Graceful fallback for serverless
   }
 }
 

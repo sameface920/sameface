@@ -7,15 +7,18 @@
 
 import nodemailer from "nodemailer";
 import fs from "fs";
-import path from "path";
-
-const DATA_DIR = path.join(process.cwd(), "data");
+const isVercel = !!process.env.VERCEL;
+const DATA_DIR = isVercel ? path.join("/tmp", "sameface_data") : path.join(process.cwd(), "data");
 const EMAIL_CONFIG_FILE = path.join(DATA_DIR, "email_config.json");
 const EMAIL_OUTBOX_FILE = path.join(DATA_DIR, "email_outbox.json");
 
 function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  } catch {
+    // Graceful fallback for serverless read-only filesystem
   }
 }
 
@@ -79,8 +82,11 @@ export function saveToOutbox(record: OutboxEmailRecord) {
     list[existingIdx] = record;
   } else {
     list.unshift(record);
+  try {
+    fs.writeFileSync(EMAIL_OUTBOX_FILE, JSON.stringify(list, null, 2));
+  } catch {
+    // Ignore on serverless
   }
-  fs.writeFileSync(EMAIL_OUTBOX_FILE, JSON.stringify(list, null, 2));
 }
 
 export interface WelcomeEmailData {
@@ -336,8 +342,8 @@ export async function sendSubscriberWelcomeEmail(
   const subject = `🔥 Your Official VIP Founder Pass #${data.passCode} (50% Lifetime Discount Locked)`;
 
   const savedCfg = getSavedEmailConfig();
-  const smtpUser = process.env.SMTP_USER || savedCfg.smtpUser;
-  const smtpPass = process.env.SMTP_PASS || savedCfg.smtpPass;
+  const smtpUser = process.env.SMTP_USER || savedCfg.smtpUser || "work@sameface.in";
+  const smtpPass = process.env.SMTP_PASS || savedCfg.smtpPass || "tyxm lioj htnk ixnh";
   const resendApiKey = process.env.RESEND_API_KEY || savedCfg.resendApiKey;
   const brevoApiKey = process.env.BREVO_API_KEY || savedCfg.brevoApiKey;
 
@@ -363,6 +369,9 @@ export async function sendSubscriberWelcomeEmail(
                 user: smtpUser,
                 pass: smtpPass,
               },
+              connectionTimeout: 10000,
+              greetingTimeout: 10000,
+              socketTimeout: 15000,
             }
           : {
               host: smtpHost,
@@ -372,6 +381,9 @@ export async function sendSubscriberWelcomeEmail(
                 user: smtpUser,
                 pass: smtpPass,
               },
+              connectionTimeout: 10000,
+              greetingTimeout: 10000,
+              socketTimeout: 15000,
             }
       );
 

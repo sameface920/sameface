@@ -86,15 +86,19 @@ export async function POST(req: Request) {
     saveWaitlistRecord(leadRecord);
     console.info(`⚡ [Enterprise Security] New Verified Lead: ${normalizedEmail} (Pass: ${passCode})`);
 
-    // ── 5. Enterprise Non-Blocking Welcome Email to Subscriber ──
-    sendSubscriberWelcomeEmail({
-      email: normalizedEmail,
-      passCode,
-      discountCode,
-      creditsGranted,
-      idea: sanitizedIdea,
-      useCase: sanitizedUseCase,
-    }).catch((emailErr) => console.warn("Email dispatch notice:", emailErr));
+    // ── 5. Welcome Email to Subscriber (Awaited for Vercel Serverless stability) ──
+    try {
+      await sendSubscriberWelcomeEmail({
+        email: normalizedEmail,
+        passCode,
+        discountCode,
+        creditsGranted,
+        idea: sanitizedIdea,
+        useCase: sanitizedUseCase,
+      });
+    } catch (emailErr) {
+      console.warn("Email dispatch notice:", emailErr);
+    }
 
     // ── 5. Optional Webhook Integration (if WEBHOOK_URL configured) ──
     const externalWebhook = process.env.WEBHOOK_URL;

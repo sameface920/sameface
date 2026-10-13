@@ -7,14 +7,19 @@ import path from "path";
 // Rate limiting, input sanitization, password hashing & sessions
 // ─────────────────────────────────────────────────────────────
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const isVercel = !!process.env.VERCEL;
+const DATA_DIR = isVercel ? path.join("/tmp", "sameface_data") : path.join(process.cwd(), "data");
 const ADMIN_CONFIG_FILE = path.join(DATA_DIR, "admin-config.json");
 const WAITLIST_FILE = path.join(DATA_DIR, "waitlist.json");
 
 // Ensure data directory exists
 function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  } catch {
+    // Graceful fallback for serverless read-only filesystem
   }
 }
 
