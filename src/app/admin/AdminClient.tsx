@@ -220,7 +220,7 @@ export default function AdminClient() {
             <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-2 border border-blue-400/40 shadow-lg mb-4">
               <img src="/sameface-logo.svg" alt="SameFace" className="h-full w-full object-contain" />
             </div>
-            <h1 className="text-2xl font-black text-white tracking-tight">Enterprise Admin Console</h1>
+            <h1 className="text-2xl font-black text-white tracking-tight">Founder Admin Console</h1>
             <p className="text-xs text-zinc-400 mt-1 font-mono">
               Protected by PBKDF2 &amp; HMAC Session Tokens
             </p>
@@ -280,7 +280,7 @@ export default function AdminClient() {
               <span className="font-black text-lg tracking-wider">SAMEFACE</span>
             </Link>
             <span className="px-2.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[10px] font-mono font-bold uppercase">
-              ENTERPRISE ADMIN
+              FOUNDER ADMIN
             </span>
           </div>
 
@@ -321,9 +321,9 @@ export default function AdminClient() {
           </div>
 
           <div className="p-5 rounded-2xl bg-zinc-950/80 border border-zinc-800">
-            <span className="text-xs font-mono text-zinc-400 uppercase">Google Workspace Sync</span>
+            <span className="text-xs font-mono text-zinc-400 uppercase">Creator Contact &amp; Support</span>
             <div className="text-sm font-bold text-blue-300 mt-2 truncate">work@sameface.in</div>
-            <div className="text-[11px] text-zinc-500 mt-1 font-mono">Google Sheets Webhook Active</div>
+            <div className="text-[11px] text-emerald-400 mt-1 font-mono">Phone: +91 9901337379</div>
           </div>
 
           <div className="p-5 rounded-2xl bg-zinc-950/80 border border-zinc-800">
@@ -410,7 +410,7 @@ export default function AdminClient() {
                           <div className="text-3xl">🎯</div>
                           <div className="text-zinc-300 font-bold">No live submissions yet</div>
                           <div className="text-xs text-zinc-500 max-w-sm mx-auto">
-                            Mock data has been completely eliminated. Real visitors claiming passes on your landing page will appear here immediately and sync to Google Workspace!
+                            Mock data has been completely eliminated. Real visitors claiming passes on your landing page will appear here immediately in real-time!
                           </div>
                         </div>
                       )}

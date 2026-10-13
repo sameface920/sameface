@@ -242,6 +242,19 @@ export default function FounderPassSection() {
                 {copiedToken ? "✓ Token 'FOUNDER50' Copied!" : "📋 Copy Token: FOUNDER50"}
               </button>
             </div>
+
+            {/* Direct idea hotline note */}
+            <div className="pt-2 text-xs text-zinc-400 flex flex-wrap items-center gap-2">
+              <span>💡 If you have any idea please email me:</span>
+              <a href="mailto:work@sameface.in" className="text-amber-300 font-bold underline hover:text-amber-200">
+                work@sameface.in
+              </a>
+              <span className="text-zinc-600 hidden sm:inline">|</span>
+              <span>📞 Phone/WA:</span>
+              <a href="tel:9901337379" className="text-emerald-400 font-bold font-mono hover:text-emerald-300">
+                +91 9901337379
+              </a>
+            </div>
           </div>
         </div>
       </div>

@@ -1,8 +1,87 @@
 // ─────────────────────────────────────────────────────────────
-// ENTERPRISE EMAIL DELIVERY ENGINE (> 50,000+ Users Scalable)
-// Multi-Provider: Resend / SMTP / Google Workspace Webhook
-// Responsive, dark-mode optimized, inbox-deliverable HTML
+// SAMEFACE EMAIL ENGINE (> 50,000+ Users Scalable)
+// Multi-Transport: Nodemailer Direct SMTP / Resend API / Brevo API
+// Outbox Queue: Bulletproof fallback storing pending emails if credentials not yet configured
+// Direct Creator Contacts: work@sameface.in | +91 9901337379
 // ─────────────────────────────────────────────────────────────
+
+import nodemailer from "nodemailer";
+import fs from "fs";
+import path from "path";
+
+const DATA_DIR = path.join(process.cwd(), "data");
+const EMAIL_CONFIG_FILE = path.join(DATA_DIR, "email_config.json");
+const EMAIL_OUTBOX_FILE = path.join(DATA_DIR, "email_outbox.json");
+
+function ensureDataDir() {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+}
+
+export interface EmailConfig {
+  smtpUser?: string;
+  smtpPass?: string;
+  smtpHost?: string;
+  smtpPort?: number;
+  resendApiKey?: string;
+  brevoApiKey?: string;
+  fromEmail?: string;
+}
+
+export function getSavedEmailConfig(): EmailConfig {
+  ensureDataDir();
+  if (fs.existsSync(EMAIL_CONFIG_FILE)) {
+    try {
+      return JSON.parse(fs.readFileSync(EMAIL_CONFIG_FILE, "utf-8"));
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+export function saveEmailConfig(config: EmailConfig) {
+  ensureDataDir();
+  fs.writeFileSync(EMAIL_CONFIG_FILE, JSON.stringify(config, null, 2));
+}
+
+export interface OutboxEmailRecord {
+  id: string;
+  to: string;
+  passCode: string;
+  discountCode: string;
+  creditsGranted: number;
+  idea: string;
+  timestamp: string;
+  status: "pending_credentials" | "sent" | "failed";
+  attempts: number;
+  lastError?: string;
+}
+
+export function getOutbox(): OutboxEmailRecord[] {
+  ensureDataDir();
+  if (fs.existsSync(EMAIL_OUTBOX_FILE)) {
+    try {
+      return JSON.parse(fs.readFileSync(EMAIL_OUTBOX_FILE, "utf-8"));
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+export function saveToOutbox(record: OutboxEmailRecord) {
+  ensureDataDir();
+  const list = getOutbox();
+  const existingIdx = list.findIndex((x) => x.to === record.to);
+  if (existingIdx >= 0) {
+    list[existingIdx] = record;
+  } else {
+    list.unshift(record);
+  }
+  fs.writeFileSync(EMAIL_OUTBOX_FILE, JSON.stringify(list, null, 2));
+}
 
 export interface WelcomeEmailData {
   email: string;
@@ -15,9 +94,9 @@ export interface WelcomeEmailData {
 
 export function generateFounderEmailHtml(data: WelcomeEmailData): string {
   const isIndic = data.idea === "bhasha";
-  const brandName = "SameFace AI Studio";
   const launchDate = "November 5, 2026";
-  const adminEmail = process.env.GOOGLE_WORKSPACE_EMAIL || "work@sameface.in";
+  const supportEmail = "work@sameface.in";
+  const supportPhone = "+91 9901337379";
 
   return `
 <!DOCTYPE html>
@@ -26,11 +105,6 @@ export function generateFounderEmailHtml(data: WelcomeEmailData): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Official SameFace VIP Founder Pass</title>
-  <!--[if mso]>
-  <style type="text/css">
-    body, table, td, a { font-family: Arial, sans-serif !important; }
-  </style>
-  <![endif]-->
 </head>
 <body style="margin: 0; padding: 0; background-color: #050814; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f8fafc; -webkit-font-smoothing: antialiased;">
   <!-- Email Container Wrapper -->
@@ -59,62 +133,77 @@ export function generateFounderEmailHtml(data: WelcomeEmailData): string {
 
               <div style="margin-top: 24px;">
                 <span style="display: inline-block; padding: 4px 14px; border-radius: 9999px; background-color: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 11px; font-weight: 800; font-family: monospace; letter-spacing: 1px; text-transform: uppercase;">
-                  OFFICIAL VIP FOUNDER ALLOCATION
+                  🔥 OFFICIAL VIP FOUNDER PASS CONFIRMED
                 </span>
               </div>
 
-              <h1 style="color: #ffffff; font-size: 28px; font-weight: 900; margin: 16px 0 8px 0; letter-spacing: -0.5px; line-height: 1.2;">
-                ${isIndic ? "आपका फाउंडर पास सुरक्षित हो गया!" : "Your VIP Founder Pass Is Locked!"}
+              <h1 style="color: #ffffff; font-size: 26px; font-weight: 900; line-height: 1.25; margin: 16px 0 8px 0; letter-spacing: -0.5px;">
+                ${isIndic ? "बधाई हो! आपका फाउंडर पास सुरक्षित कर लिया गया है" : "Welcome, Founder! Your 50% Lifetime Rate is Locked"}
               </h1>
-              <p style="color: #94a3b8; font-size: 15px; margin: 0 auto; max-width: 480px; line-height: 1.6;">
-                Welcome to the exclusive batch of 10,000 creators. Your lifetime 50% discount and launch day perks are officially secured.
+
+              <p style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 0; max-width: 480px; display: inline-block;">
+                ${
+                  isIndic
+                    ? "५ नवंबर २०२६ को भारत का सबसे उन्नत एआई कार्टून स्टूडियो लाइव होगा। आपके कार्टून कैरेक्टर का चेहरा हर एपिसोड में 100% एक जैसा रहेगा।"
+                    : "You are officially part of our exclusive Day-1 Pioneer cohort. Your character geometry and identity will never change between prompts."
+                }
               </p>
             </td>
           </tr>
 
-          <!-- Digital Holographic Pass Card -->
+          <!-- Digital Metallic Founder Card -->
           <tr>
-            <td style="padding: 10px 36px 30px 36px;">
-              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background: linear-gradient(135deg, #0b1432 0%, #080d1e 50%, #03050c 100%); border: 2px solid rgba(245, 158, 11, 0.5); border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);">
+            <td style="padding: 10px 32px 24px 32px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background: linear-gradient(135deg, #0f172a, #070b19); border: 2px solid rgba(245, 158, 11, 0.35); border-radius: 20px; padding: 24px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);">
                 <tr>
-                  <td>
-                    <!-- Card Top Row -->
-                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 16px;">
+                  <td style="padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
                       <tr>
                         <td align="left">
-                          <span style="font-size: 10px; font-family: monospace; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px;">VERIFIED SERIAL:</span>
-                          <div style="font-size: 18px; font-family: monospace; font-weight: 900; color: #fbbf24; margin-top: 2px;">
-                            ${data.passCode}
-                          </div>
+                          <span style="font-size: 10px; font-family: monospace; color: #64748b; letter-spacing: 1.5px; text-transform: uppercase; display: block;">AUTHORIZED PASS HOLDER</span>
+                          <span style="font-size: 15px; font-weight: bold; color: #f1f5f9; display: block; margin-top: 2px;">${data.email}</span>
                         </td>
                         <td align="right">
-                          <span style="display: inline-block; padding: 4px 10px; background-color: #10b981; color: #000000; font-size: 11px; font-weight: 900; font-family: monospace; border-radius: 6px;">
-                            ACTIVE 50% LOCK
-                          </span>
+                          <span style="font-size: 10px; font-family: monospace; color: #64748b; letter-spacing: 1.5px; text-transform: uppercase; display: block;">SERIAL CODE</span>
+                          <span style="font-size: 15px; font-family: monospace; font-weight: 900; color: #fbbf24; display: block; margin-top: 2px;">${data.passCode}</span>
                         </td>
                       </tr>
                     </table>
+                  </td>
+                </tr>
 
-                    <!-- Card Body Details -->
-                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 16px;">
+                <!-- Promo Token Highlight Box -->
+                <tr>
+                  <td style="padding: 20px 0 16px 0;">
+                    <div style="background-color: #050814; border: 1px dashed #3b82f6; border-radius: 14px; padding: 16px; text-align: center;">
+                      <span style="font-size: 11px; font-family: monospace; color: #60a5fa; text-transform: uppercase; letter-spacing: 1px; display: block;">
+                        YOUR 50% LIFETIME TOKEN (APPLY AT LAUNCH)
+                      </span>
+                      <span style="font-size: 26px; font-family: monospace; font-weight: 900; letter-spacing: 3px; color: #ffffff; display: block; margin: 8px 0;">
+                        ${data.discountCode}
+                      </span>
+                      <span style="font-size: 11px; color: #10b981; font-weight: bold;">
+                        ✓ Valid Forever • Never Expires • World Premiere: ${launchDate}
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Benefits Metrics Grid -->
+                <tr>
+                  <td>
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
                       <tr>
-                        <td style="padding: 8px 0;">
-                          <span style="font-size: 11px; font-family: monospace; color: #64748b; text-transform: uppercase;">PASS HOLDER:</span>
-                          <div style="font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 2px;">${data.email}</div>
+                        <td width="50%" style="padding: 10px; background-color: rgba(255, 255, 255, 0.02); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                          <span style="font-size: 10px; font-family: monospace; color: #64748b; text-transform: uppercase; display: block;">FREE CREDITS</span>
+                          <span style="font-size: 16px; font-weight: 900; color: #34d399; display: block; margin-top: 2px;">${data.creditsGranted} 4K UHD</span>
+                          <span style="font-size: 10px; color: #94a3b8; display: block;">$120 Market Value</span>
                         </td>
-                        <td style="padding: 8px 0;">
-                          <span style="font-size: 11px; font-family: monospace; color: #64748b; text-transform: uppercase;">LAUNCH DATE:</span>
-                          <div style="font-size: 14px; font-weight: 700; color: #60a5fa; margin-top: 2px;">${launchDate}</div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style="padding: 8px 0;">
-                          <span style="font-size: 11px; font-family: monospace; color: #64748b; text-transform: uppercase;">AIRDROP CREDITS:</span>
-                          <div style="font-size: 14px; font-weight: 900; color: #34d399; margin-top: 2px;">${data.creditsGranted.toLocaleString()} 4K UHD Credits</div>
-                        </td>
-                        <td style="padding: 8px 0;">
-                          <span style="font-size: 11px; font-family: monospace; color: #64748b; text-transform: uppercase;">PROMO TOKEN:</span>
-                          <div style="font-size: 15px; font-family: monospace; font-weight: 900; color: #f59e0b; margin-top: 2px;">${data.discountCode}</div>
+                        <td width="10"></td>
+                        <td width="50%" style="padding: 10px; background-color: rgba(255, 255, 255, 0.02); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                          <span style="font-size: 10px; font-family: monospace; color: #64748b; text-transform: uppercase; display: block;">QUEUE PRIORITY</span>
+                          <span style="font-size: 16px; font-weight: 900; color: #a78bfa; display: block; margin-top: 2px;">Day-1 VIP Fastlane</span>
+                          <span style="font-size: 10px; color: #94a3b8; display: block;">Skip all waiting queues</span>
                         </td>
                       </tr>
                     </table>
@@ -124,119 +213,110 @@ export function generateFounderEmailHtml(data: WelcomeEmailData): string {
             </td>
           </tr>
 
-          <!-- VIP Benefits Matrix -->
+          <!-- Privileges Summary -->
           <tr>
-            <td style="padding: 0 36px 30px 36px;">
-              <h3 style="color: #ffffff; font-size: 16px; font-weight: 800; margin: 0 0 16px 0; text-transform: uppercase; letter-spacing: 0.5px;">
-                Your Guaranteed VIP Privileges:
+            <td style="padding: 0 36px 24px 36px;">
+              <h3 style="color: #ffffff; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 14px 0; border-bottom: 1px solid #1e293b; padding-bottom: 8px;">
+                Your Pioneer Privileges Include:
               </h3>
 
-              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size: 13px; color: #cbd5e1; line-height: 1.8;">
                 <tr>
-                  <td style="padding: 10px 14px; background-color: #0d1428; border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(255, 255, 255, 0.05);">
-                    <span style="color: #fbbf24; font-weight: bold; margin-right: 8px;">💎</span>
-                    <strong style="color: #ffffff; font-size: 13px;">50% Lifetime Price Lock Forever:</strong>
-                    <span style="color: #94a3b8; font-size: 12px; display: block; margin-top: 2px;">Grandfathered rate immune to any future subscription increases.</span>
-                  </td>
+                  <td width="22" valign="top" style="color: #10b981; font-weight: bold;">✓</td>
+                  <td><strong>100% Consistent Mascot DNA:</strong> Design your cartoon character once; face, geometry, and styling stay 100% consistent across every episode.</td>
                 </tr>
-                <tr><td height="8"></td></tr>
                 <tr>
-                  <td style="padding: 10px 14px; background-color: #0d1428; border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(255, 255, 255, 0.05);">
-                    <span style="color: #3b82f6; font-weight: bold; margin-right: 8px;">⚡</span>
-                    <strong style="color: #ffffff; font-size: 13px;">1,000 Free 4K Render Credits ($120 Value):</strong>
-                    <span style="color: #94a3b8; font-size: 12px; display: block; margin-top: 2px;">Automatically credited to your account on launch day (November 5, 2026).</span>
-                  </td>
+                  <td width="22" valign="top" style="color: #10b981; font-weight: bold;">✓</td>
+                  <td><strong>14+ Indian Dialects &amp; Lip-Sync:</strong> Natural Indic phoneme timing in Hindi, Tamil, Telugu, Bhojpuri, Bengali, and Marathi.</td>
                 </tr>
-                <tr><td height="8"></td></tr>
                 <tr>
-                  <td style="padding: 10px 14px; background-color: #0d1428; border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(255, 255, 255, 0.05);">
-                    <span style="color: #8b5cf6; font-weight: bold; margin-right: 8px;">🚀</span>
-                    <strong style="color: #ffffff; font-size: 13px;">Day-1 Dedicated GPU Queue:</strong>
-                    <span style="color: #94a3b8; font-size: 12px; display: block; margin-top: 2px;">Skip public wait lines with sub-minute high-velocity character generation.</span>
-                  </td>
+                  <td width="22" valign="top" style="color: #10b981; font-weight: bold;">✓</td>
+                  <td><strong>1-Click Social Auto-Publisher:</strong> Auto-render and publish directly to YouTube Shorts, Instagram Reels, and TikTok without manual export.</td>
                 </tr>
-                <tr><td height="8"></td></tr>
                 <tr>
-                  <td style="padding: 10px 14px; background-color: #0d1428; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
-                    <span style="color: #10b981; font-weight: bold; margin-right: 8px;">🇮🇳</span>
-                    <strong style="color: #ffffff; font-size: 13px;">14+ Indian Languages & Auto-Post Suite:</strong>
-                    <span style="color: #94a3b8; font-size: 12px; display: block; margin-top: 2px;">Hindi, Tamil, Telugu lip-sync and 1-click publishing to YouTube Shorts, IG & TikTok.</span>
+                  <td width="22" valign="top" style="color: #10b981; font-weight: bold;">✓</td>
+                  <td><strong>Full Commercial Rights:</strong> 100% intellectual property ownership of all generated cartoon characters and video episodes.</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Direct Creator Contact & Idea Hotline Card -->
+          <tr>
+            <td style="padding: 0 36px 28px 36px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #0b1120; border: 1px solid #334155; border-radius: 16px; padding: 20px;">
+                <tr>
+                  <td>
+                    <span style="font-size: 12px; font-weight: 900; color: #fbbf24; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px;">
+                      💡 HAVE ANY IDEA OR FEEDBACK?
+                    </span>
+                    <p style="font-size: 13px; color: #e2e8f0; margin: 0 0 12px 0; line-height: 1.5;">
+                      If you have any idea, feedback, or custom feature request, please email or call directly:
+                    </p>
+                    <table cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="padding-right: 18px;">
+                          <span style="font-size: 11px; color: #94a3b8; display: block;">Email:</span>
+                          <a href="mailto:${supportEmail}" style="font-size: 13px; font-weight: bold; color: #60a5fa; text-decoration: underline;">
+                            ${supportEmail}
+                          </a>
+                        </td>
+                        <td>
+                          <span style="font-size: 11px; color: #94a3b8; display: block;">Phone / WhatsApp:</span>
+                          <a href="tel:9901337379" style="font-size: 13px; font-weight: bold; color: #34d399; text-decoration: none;">
+                            ${supportPhone}
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
 
-          <!-- Primary CTA Button -->
+          <!-- Official Social Links -->
           <tr>
-            <td style="padding: 0 36px 36px 36px; text-align: center;">
+            <td style="padding: 0 36px 32px 36px; text-align: center; border-top: 1px solid #1e293b; pt: 20px;">
+              <span style="font-size: 11px; font-family: monospace; color: #64748b; letter-spacing: 1.5px; text-transform: uppercase; display: block; margin: 20px 0 12px 0;">
+                FOLLOW OFFICIAL UPDATES &amp; EPISODES
+              </span>
               <table align="center" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td align="center" style="background: linear-gradient(90deg, #f59e0b, #ea580c); border-radius: 14px; box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);">
-                    <a href="https://sameface.in/#signup" target="_blank" style="display: inline-block; padding: 16px 36px; color: #000000; font-size: 14px; font-weight: 900; text-decoration: none; text-transform: uppercase; letter-spacing: 1px; font-family: -apple-system, sans-serif;">
-                      View Live Launch Countdown →
+                  <td style="padding: 0 8px;">
+                    <a href="https://youtube.com/@samefaceai" style="color: #ef4444; font-size: 12px; font-weight: bold; text-decoration: none; padding: 6px 12px; background-color: #0f172a; border-radius: 8px; border: 1px solid #1e293b; display: inline-block;">
+                      YouTube
+                    </a>
+                  </td>
+                  <td style="padding: 0 8px;">
+                    <a href="https://instagram.com/sameface.ai" style="color: #ec4899; font-size: 12px; font-weight: bold; text-decoration: none; padding: 6px 12px; background-color: #0f172a; border-radius: 8px; border: 1px solid #1e293b; display: inline-block;">
+                      Instagram
+                    </a>
+                  </td>
+                  <td style="padding: 0 8px;">
+                    <a href="https://x.com/sameface_ai" style="color: #f8fafc; font-size: 12px; font-weight: bold; text-decoration: none; padding: 6px 12px; background-color: #0f172a; border-radius: 8px; border: 1px solid #1e293b; display: inline-block;">
+                      X (Twitter)
+                    </a>
+                  </td>
+                  <td style="padding: 0 8px;">
+                    <a href="https://discord.gg/sameface" style="color: #818cf8; font-size: 12px; font-weight: bold; text-decoration: none; padding: 6px 12px; background-color: #0f172a; border-radius: 8px; border: 1px solid #1e293b; display: inline-block;">
+                      Discord
                     </a>
                   </td>
                 </tr>
               </table>
-              <div style="color: #64748b; font-size: 12px; margin-top: 12px; font-family: monospace;">
-                Target Premiere: November 5, 2026 (00:00 IST)
-              </div>
             </td>
           </tr>
 
-          <!-- Social Media Hub Row -->
+          <!-- Footer Legal -->
           <tr>
-            <td style="background-color: #050917; border-top: 1px solid #1e293b; padding: 28px 36px; text-align: center;">
-              <div style="font-size: 12px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">
-                CONNECT WITH SAMEFACE CORE STUDIO
-              </div>
-
-              <!-- Social Icons Table -->
-              <table align="center" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <!-- YouTube -->
-                  <td style="padding: 0 8px;">
-                    <a href="https://youtube.com/@samefaceai" target="_blank" style="display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; background-color: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #ef4444; text-decoration: none; font-size: 14px; font-weight: bold;">
-                      YT
-                    </a>
-                  </td>
-                  <!-- Instagram -->
-                  <td style="padding: 0 8px;">
-                    <a href="https://instagram.com/sameface.ai" target="_blank" style="display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; background-color: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #ec4899; text-decoration: none; font-size: 14px; font-weight: bold;">
-                      IG
-                    </a>
-                  </td>
-                  <!-- X / Twitter -->
-                  <td style="padding: 0 8px;">
-                    <a href="https://x.com/sameface_ai" target="_blank" style="display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; background-color: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #38bdf8; text-decoration: none; font-size: 14px; font-weight: bold;">
-                      X
-                    </a>
-                  </td>
-                  <!-- Discord -->
-                  <td style="padding: 0 8px;">
-                    <a href="https://discord.gg/sameface" target="_blank" style="display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; background-color: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #818cf8; text-decoration: none; font-size: 14px; font-weight: bold;">
-                      DC
-                    </a>
-                  </td>
-                  <!-- LinkedIn -->
-                  <td style="padding: 0 8px;">
-                    <a href="https://linkedin.com/company/sameface-ai" target="_blank" style="display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; background-color: #0f172a; border: 1px solid #334155; border-radius: 10px; color: #60a5fa; text-decoration: none; font-size: 14px; font-weight: bold;">
-                      IN
-                    </a>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Trust & Security Details -->
-              <div style="margin-top: 20px; font-size: 11px; color: #64748b; line-height: 1.6;">
-                Official Inquiries: <a href="mailto:${adminEmail}" style="color: #60a5fa; text-decoration: none;">${adminEmail}</a><br>
-                🔒 256-Bit SSL Encrypted Record · Google Workspace Verified · SOC-2 Ready<br>
-                © 2026 ${brandName}. All rights reserved.
-              </div>
+            <td style="padding: 24px 36px; background-color: #04060d; text-align: center; border-top: 1px solid #1e293b;">
+              <p style="color: #64748b; font-size: 11px; margin: 0; line-height: 1.5;">
+                You received this priority confirmation because you reserved a Founder Pass on SameFace AI.<br>
+                © 2026 SameFace AI Studio. Launch Date: ${launchDate}. Direct contact: ${supportEmail} | ${supportPhone}
+              </p>
             </td>
           </tr>
-
         </table>
       </td>
     </tr>
@@ -247,21 +327,68 @@ export function generateFounderEmailHtml(data: WelcomeEmailData): string {
 }
 
 /**
- * Enterprise Non-Blocking Email Dispatcher
- * Multi-Provider Architecture:
- * 1. Resend API (if RESEND_API_KEY is configured)
- * 2. External Webhook (if GOOGLE_WORKSPACE_WEBHOOK_URL is configured)
- * 3. Log event fallback
+ * Enterprise Multi-Transport Email Dispatcher
  */
-export async function sendSubscriberWelcomeEmail(data: WelcomeEmailData): Promise<{ success: boolean; provider: string; error?: string }> {
+export async function sendSubscriberWelcomeEmail(
+  data: WelcomeEmailData
+): Promise<{ success: boolean; provider: string; error?: string }> {
   const htmlContent = generateFounderEmailHtml(data);
   const subject = `🔥 Your Official VIP Founder Pass #${data.passCode} (50% Lifetime Discount Locked)`;
 
-  // Provider 1: Resend API (High-velocity transactional mailer, 50k+ daily capacity)
-  const resendApiKey = process.env.RESEND_API_KEY;
+  const savedCfg = getSavedEmailConfig();
+  const smtpUser = process.env.SMTP_USER || savedCfg.smtpUser;
+  const smtpPass = process.env.SMTP_PASS || savedCfg.smtpPass;
+  const resendApiKey = process.env.RESEND_API_KEY || savedCfg.resendApiKey;
+  const brevoApiKey = process.env.BREVO_API_KEY || savedCfg.brevoApiKey;
+
+  // ── Transport 1: Nodemailer Direct SMTP (Gmail / Google Workspace / SES / Custom) ──
+  if (smtpUser && smtpPass) {
+    try {
+      const smtpHost = process.env.SMTP_HOST || savedCfg.smtpHost || "smtp.gmail.com";
+      const smtpPort = parseInt(
+        (process.env.SMTP_PORT || savedCfg.smtpPort || "465").toString(),
+        10
+      );
+
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `SameFace AI Studio <${smtpUser}>`,
+        to: data.email,
+        subject,
+        html: htmlContent,
+      });
+
+      console.info(`✓ [Nodemailer SMTP] Real email dispatched to ${data.email} via ${smtpHost}`);
+      saveToOutbox({
+        id: crypto.randomUUID(),
+        to: data.email,
+        passCode: data.passCode,
+        discountCode: data.discountCode,
+        creditsGranted: data.creditsGranted,
+        idea: data.idea,
+        timestamp: new Date().toISOString(),
+        status: "sent",
+        attempts: 1,
+      });
+      return { success: true, provider: "smtp" };
+    } catch (smtpErr: any) {
+      console.warn(`[SMTP Delivery Notice] ${smtpErr?.message}`);
+    }
+  }
+
+  // ── Transport 2: Resend API (3,000 free emails/month, 50k+ daily capacity) ──
   if (resendApiKey) {
     try {
-      const fromEmail = process.env.EMAIL_FROM || "SameFace AI Studio <founder@sameface.in>";
+      const fromEmail = process.env.EMAIL_FROM || savedCfg.fromEmail || "SameFace AI Studio <founder@sameface.in>";
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -271,52 +398,114 @@ export async function sendSubscriberWelcomeEmail(data: WelcomeEmailData): Promis
         body: JSON.stringify({
           from: fromEmail,
           to: [data.email],
-          subject: subject,
+          subject,
           html: htmlContent,
         }),
       });
 
       if (res.ok) {
-        console.info(`✓ [Resend Enterprise] Welcome email dispatched to ${data.email}`);
+        console.info(`✓ [Resend API] Real email dispatched to ${data.email}`);
+        saveToOutbox({
+          id: crypto.randomUUID(),
+          to: data.email,
+          passCode: data.passCode,
+          discountCode: data.discountCode,
+          creditsGranted: data.creditsGranted,
+          idea: data.idea,
+          timestamp: new Date().toISOString(),
+          status: "sent",
+          attempts: 1,
+        });
         return { success: true, provider: "resend" };
       } else {
         const errJson = await res.json().catch(() => ({}));
         console.warn("[Resend Warning] API response:", errJson);
       }
     } catch (resendErr: any) {
-      console.warn("[Resend Exception] Falling back:", resendErr?.message);
+      console.warn("[Resend Exception] Notice:", resendErr?.message);
     }
   }
 
-  // Provider 2: Google Workspace Apps Script Webhook (Sends via MailApp.sendEmail)
-  const googleSheetWebhook = process.env.GOOGLE_WORKSPACE_WEBHOOK_URL || process.env.GOOGLE_SHEETS_WEBHOOK_URL;
-  if (googleSheetWebhook) {
+  // ── Transport 3: Brevo API (Free 300 emails/day) ──
+  if (brevoApiKey) {
     try {
-      const res = await fetch(googleSheetWebhook, {
+      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "api-key": brevoApiKey,
+          "Content-Type": "application/json",
+          accept: "application/json",
+        },
         body: JSON.stringify({
-          action: "SEND_SUBSCRIBER_EMAIL",
-          email: data.email,
-          passCode: data.passCode,
-          discountCode: data.discountCode,
-          creditsGranted: data.creditsGranted,
-          idea: data.idea,
-          subject: subject,
-          htmlBody: htmlContent,
+          sender: { name: "SameFace AI Studio", email: "work@sameface.in" },
+          to: [{ email: data.email }],
+          subject,
+          htmlContent: htmlContent,
         }),
       });
 
       if (res.ok) {
-        console.info(`✓ [Google Workspace] Dispatched confirmation email via Webhook to ${data.email}`);
-        return { success: true, provider: "google_workspace" };
+        console.info(`✓ [Brevo API] Real email dispatched to ${data.email}`);
+        saveToOutbox({
+          id: crypto.randomUUID(),
+          to: data.email,
+          passCode: data.passCode,
+          discountCode: data.discountCode,
+          creditsGranted: data.creditsGranted,
+          idea: data.idea,
+          timestamp: new Date().toISOString(),
+          status: "sent",
+          attempts: 1,
+        });
+        return { success: true, provider: "brevo" };
       }
-    } catch (gwErr: any) {
-      console.warn("[Google Workspace Email Notice]:", gwErr?.message);
+    } catch (brevoErr: any) {
+      console.warn("[Brevo Warning] Notice:", brevoErr?.message);
     }
   }
 
-  // Fallback: Log email ready for dispatch
-  console.info(`ℹ️ [Email Engine Ready] Founder Welcome Email generated for ${data.email} (Pass: ${data.passCode})`);
-  return { success: true, provider: "internal_queue" };
+  // ── Fallback Queue: If no credentials configured yet, save to pending outbox ──
+  console.info(`ℹ️ [Email Saved in Outbox] Waiting for SMTP or Resend credentials for ${data.email} (Pass: ${data.passCode})`);
+  saveToOutbox({
+    id: crypto.randomUUID(),
+    to: data.email,
+    passCode: data.passCode,
+    discountCode: data.discountCode,
+    creditsGranted: data.creditsGranted,
+    idea: data.idea,
+    timestamp: new Date().toISOString(),
+    status: "pending_credentials",
+    attempts: 0,
+    lastError: "Credentials not yet configured. Please add SMTP_PASS or RESEND_API_KEY.",
+  });
+
+  return { success: false, provider: "outbox_pending", error: "Awaiting credentials" };
+}
+
+/**
+ * Dispatch all pending emails in the outbox once credentials are configured
+ */
+export async function dispatchPendingOutbox(): Promise<{ sent: number; failed: number }> {
+  const outbox = getOutbox();
+  const pending = outbox.filter((x) => x.status === "pending_credentials" || x.status === "failed");
+  let sent = 0;
+  let failed = 0;
+
+  for (const record of pending) {
+    const res = await sendSubscriberWelcomeEmail({
+      email: record.to,
+      passCode: record.passCode,
+      discountCode: record.discountCode,
+      creditsGranted: record.creditsGranted,
+      idea: record.idea,
+    });
+
+    if (res.success) {
+      sent++;
+    } else {
+      failed++;
+    }
+  }
+
+  return { sent, failed };
 }

@@ -16,8 +16,8 @@ export async function GET(req: Request) {
     return NextResponse.json({
       ok: true,
       waitlist: realWaitlist,
-      totalCount: realWaitlist.length,
-      syncedWorkspaceEmail: process.env.GOOGLE_WORKSPACE_EMAIL || "work@sameface.in",
+      creatorEmail: "work@sameface.in",
+      creatorPhone: "9901337379",
       launchDate: "November 5, 2026",
     });
   } catch (err: any) {

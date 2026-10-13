@@ -96,50 +96,17 @@ export async function POST(req: Request) {
       useCase: sanitizedUseCase,
     }).catch((emailErr) => console.warn("Email dispatch notice:", emailErr));
 
-    // ── 5. Enterprise Google Sheets / Google Workspace Webhook ──
-    const googleSheetWebhook =
-      process.env.GOOGLE_WORKSPACE_WEBHOOK_URL ||
-      process.env.GOOGLE_SHEETS_WEBHOOK_URL;
-
-    if (googleSheetWebhook) {
+    // ── 5. Optional Webhook Integration (if WEBHOOK_URL configured) ──
+    const externalWebhook = process.env.WEBHOOK_URL;
+    if (externalWebhook) {
       try {
-        await fetch(googleSheetWebhook, {
+        await fetch(externalWebhook, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...leadRecord,
-            forwardTo: "work@sameface.in",
-            googleWorkspaceSynced: true,
-          }),
+          body: JSON.stringify(leadRecord),
         });
-        console.info("✓ Synced lead to Google Workspace Webhook.");
       } catch (webhookErr) {
-        console.warn("Notice: Google Workspace webhook call deferred:", webhookErr);
-      }
-    }
-
-    // ── 6. Direct Google Form Submission Support (if GOOGLE_FORM_URL is configured) ──
-    const googleFormUrl = process.env.GOOGLE_FORM_URL;
-    if (googleFormUrl) {
-      try {
-        const formData = new URLSearchParams();
-        // Common Google Form entry IDs can be configured via env
-        const emailEntry = process.env.GOOGLE_FORM_EMAIL_ENTRY || "entry.1045781291";
-        const useCaseEntry = process.env.GOOGLE_FORM_USECASE_ENTRY || "entry.2005620554";
-        const passEntry = process.env.GOOGLE_FORM_PASS_ENTRY || "entry.1166974658";
-
-        formData.append(emailEntry, normalizedEmail);
-        formData.append(useCaseEntry, sanitizedUseCase);
-        formData.append(passEntry, passCode);
-
-        await fetch(googleFormUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: formData.toString(),
-        });
-        console.info("✓ Synced lead to Google Form endpoint.");
-      } catch (formErr) {
-        console.warn("Notice: Google Form sync notice:", formErr);
+        console.warn("Notice: External webhook call deferred:", webhookErr);
       }
     }
 
@@ -148,7 +115,7 @@ export async function POST(req: Request) {
       passCode,
       discountCode,
       creditsGranted,
-      googleWorkspaceStatus: "Synced to work@sameface.in",
+      emailStatus: "Dispatched to subscriber",
       launchDate: "November 5, 2026",
     });
   } catch (err: any) {

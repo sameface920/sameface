@@ -725,7 +725,7 @@ export const SITE = {
       { label: "TikTok Content Posting API", href: "#social-automation" },
       { label: "Facebook Pages Manager", href: "#social-automation" },
       { label: "WhatsApp Direct Share", href: "#social-automation" },
-      { label: "Zapier & Webhook Sync", href: "#pricing" },
+      { label: "Zapier & Webhook Integrations", href: "#pricing" },
     ],
     solutions: [
       { label: "Faceless Creator Studios", href: "#use-cases" },
@@ -733,7 +733,7 @@ export const SITE = {
       { label: "EdTech & Kids Channels", href: "#use-cases" },
       { label: "Regional Language Networks", href: "#use-cases" },
       { label: "Brand Mascot Marketing", href: "#use-cases" },
-      { label: "Enterprise Custom Deployment", href: "#pricing" },
+      { label: "Custom Studio Deployment", href: "#pricing" },
     ],
     resources: [
       { label: "Early Access Documentation", href: "#faq" },

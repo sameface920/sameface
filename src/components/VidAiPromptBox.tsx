@@ -158,7 +158,7 @@ export default function VidAiPromptBox({
           <div className="text-right">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 font-semibold shadow-inner">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Synced: Google Workspace
+              Status: Verified &amp; Reserved
             </span>
           </div>
         </div>
@@ -212,7 +212,13 @@ export default function VidAiPromptBox({
           </div>
           <div className="flex items-center gap-2.5">
             <span className="text-emerald-400 font-bold">✓</span>
-            <span>{isIndic ? "सुरक्षित रूप से Google Sheets व डेटाबेस में पंजीकृत" : "Enterprise Encrypted & Synced to Google Workspace (work@sameface.in)"}</span>
+            <span>
+              {isIndic ? (
+                <>अगर कोई सुझाव या विचार है तो हमें ईमेल करें: <a href="mailto:work@sameface.in" className="text-amber-300 font-bold underline">work@sameface.in</a> या कॉल करें: <a href="tel:9901337379" className="text-emerald-300 font-bold">9901337379</a></>
+              ) : (
+                <>If you have any idea please email me: <a href="mailto:work@sameface.in" className="text-amber-300 font-bold underline">work@sameface.in</a> · Phone/WhatsApp: <a href="tel:9901337379" className="text-emerald-300 font-bold">9901337379</a></>
+              )}
+            </span>
           </div>
         </div>
 
@@ -422,11 +428,15 @@ export default function VidAiPromptBox({
           </p>
         )}
 
-        {/* Security & Trust Microcopy */}
+        {/* Security & Direct Contact Microcopy */}
         <div className="mt-3 flex flex-wrap items-center justify-between text-xs text-zinc-400">
           <span className="flex items-center gap-1.5">
             <span className="text-emerald-400">🔒</span>
-            {isIndic ? "256-बिट सुरक्षा · Google Sheets सिंक · शून्य स्पैम" : "256-Bit SSL Encrypted · Direct Google Sheet Sync · Zero Spam"}
+            {isIndic ? (
+              <span>256-बिट सुरक्षित · विचार या प्रश्न? <a href="mailto:work@sameface.in" className="text-amber-300 font-bold underline">work@sameface.in</a> · 📞 <a href="tel:9901337379" className="text-zinc-200 font-bold">9901337379</a></span>
+            ) : (
+              <span>256-Bit SSL Encrypted · Questions or ideas? <a href="mailto:work@sameface.in" className="text-amber-300 font-bold underline">work@sameface.in</a> · 📞 <a href="tel:9901337379" className="text-zinc-200 font-bold">9901337379</a></span>
+            )}
           </span>
           <span className="text-amber-300 font-mono">Launch: Nov 5, 2026</span>
         </div>
