@@ -95,13 +95,6 @@ export default function Navbar({
           >
             FAQ
           </a>
-          <a
-            href="#connect"
-            className="hover:text-amber-300 transition-colors duration-200 flex items-center gap-1 font-semibold text-amber-200"
-          >
-            <span>💬</span>
-            <span>Connect</span>
-          </a>
         </nav>
 
         {/* Right CTA Button */}
@@ -176,13 +169,6 @@ export default function Navbar({
             className="block text-gray-200 font-medium py-1 text-sm hover:text-white"
           >
             ❓ FAQ
-          </a>
-          <a
-            href="#connect"
-            onClick={() => setMobileOpen(false)}
-            className="block text-amber-300 font-semibold py-1 text-sm hover:text-white"
-          >
-            💬 Connect &amp; Ideas (work@sameface.in)
           </a>
           <div className="pt-2 border-t border-white/10">
             <a

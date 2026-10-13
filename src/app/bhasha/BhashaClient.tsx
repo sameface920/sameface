@@ -10,7 +10,6 @@ import TestimonialMarquee from "@/components/TestimonialMarquee";
 import SocialAutomationSection from "@/components/SocialAutomationSection";
 import EnterpriseFooter from "@/components/EnterpriseFooter";
 import LiveLeadToast from "@/components/LiveLeadToast";
-import ConnectSection from "@/components/ConnectSection";
 
 const c = SITE.bhasha;
 
@@ -501,9 +500,6 @@ export default function BhashaClient() {
           </div>
         </div>
       </section>
-
-      {/* ──── DIRECT CREATOR CONNECT & IDEA SECTION ──── */}
-      <ConnectSection isIndic={true} />
 
       {/* ──── FOOTER ──── */}
       <EnterpriseFooter

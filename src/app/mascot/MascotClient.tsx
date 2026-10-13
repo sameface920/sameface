@@ -13,7 +13,6 @@ import EnterpriseFooter from "@/components/EnterpriseFooter";
 import LiveLeadToast from "@/components/LiveLeadToast";
 import LaunchCountdown from "@/components/LaunchCountdown";
 import FounderPassSection from "@/components/FounderPassSection";
-import ConnectSection from "@/components/ConnectSection";
 
 const c = SITE.mascot;
 
@@ -476,9 +475,6 @@ export default function MascotClient() {
           </div>
         </div>
       </section>
-
-      {/* ──── DIRECT CREATOR CONNECT & IDEA SECTION ──── */}
-      <ConnectSection />
 
       {/* ──── FOOTER ──── */}
       <EnterpriseFooter
