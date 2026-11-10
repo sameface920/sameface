@@ -1,0 +1,88 @@
+{
+  "name": "@sameface/shared",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Sameface shared Zod schemas, domain logic, enums, primitives — single source of truth for all data shapes",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./entities": {
+      "types": "./dist/entities/index.d.ts",
+      "import": "./dist/entities/index.mjs",
+      "require": "./dist/entities/index.cjs"
+    },
+    "./domain": {
+      "types": "./dist/domain/index.d.ts",
+      "import": "./dist/domain/index.mjs",
+      "require": "./dist/domain/index.cjs"
+    },
+    "./errors": {
+      "types": "./dist/errors/index.d.ts",
+      "import": "./dist/errors/index.mjs",
+      "require": "./dist/errors/index.cjs"
+    },
+    "./primitives": {
+      "types": "./dist/primitives/index.d.ts",
+      "import": "./dist/primitives/index.mjs",
+      "require": "./dist/primitives/index.cjs"
+    },
+    "./enums": {
+      "types": "./dist/enums/index.d.ts",
+      "import": "./dist/enums/index.mjs",
+      "require": "./dist/enums/index.cjs"
+    },
+    "./limits": {
+      "types": "./dist/limits.d.ts",
+      "import": "./dist/limits.mjs",
+      "require": "./dist/limits.cjs"
+    },
+    "./meta": {
+      "types": "./dist/meta/index.d.ts",
+      "import": "./dist/meta/index.mjs",
+      "require": "./dist/meta/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:node": "vitest run --environment node",
+    "test:jsdom": "vitest run --environment jsdom",
+    "gen:dictionary": "tsx scripts/gen-dictionary.ts",
+    "gen:rules-fields": "tsx scripts/gen-rules-fields.ts",
+    "check:deps": "node --eval \"const pkg=JSON.parse(require('fs').readFileSync('./package.json','utf8')); const deps=Object.keys(pkg.dependencies??{}); const bad=deps.filter(d=>d!=='zod'); if(bad.length){console.error('Non-zod runtime deps:',bad); process.exit(1);}else{console.log('Dep check: OK (zod only)');}\"",
+    "size-report": "tsup --metafile && node scripts/size-report.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "^5.1.0",
+    "expect-type": "^1.4.0",
+    "fast-check": "^4.10.2",
+    "tsup": "^9.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

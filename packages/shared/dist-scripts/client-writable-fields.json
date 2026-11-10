@@ -1,0 +1,42 @@
+{
+  "user": [
+    "displayName",
+    "photoUrl",
+    "locale",
+    "theme",
+    "onboarding",
+    "marketingOptIn"
+  ],
+  "workspace": [
+    "name"
+  ],
+  "member": [
+    "role"
+  ],
+  "character": [
+    "name",
+    "description",
+    "styleId"
+  ],
+  "series": [
+    "title",
+    "characterIds",
+    "styleId"
+  ],
+  "project": [
+    "title",
+    "seriesId",
+    "characterIds",
+    "script",
+    "aspect",
+    "voiceSettings",
+    "styleId"
+  ],
+  "scene": [
+    "orderKey",
+    "text",
+    "durationSec",
+    "backgroundRef",
+    "characterId"
+  ]
+}

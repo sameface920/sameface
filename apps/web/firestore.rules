@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// ─── Sameface Firestore Security Rules ───────────────────────────────────────
+//
+// Principle: server wins. The Firebase Admin SDK (used by all API routes)
+// bypasses these rules entirely. These rules protect direct client-SDK reads
+// only — browsers and mobile apps should NEVER write directly to Firestore.
+//
+// Rule of thumb:
+//   - users/{uid}         → owner read-only; server writes
+//   - workspaces/{wsId}   → members read; server writes
+//   - members/{uid}       → members read; server writes
+//   - creditLedger/{id}   → owner read; server writes only
+//   - auditLogs/{id}      → no client access (server read/write only)
+//
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isMember(workspaceId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid));
+    }
+
+    // ── users ─────────────────────────────────────────────────────────────────
+    // Users can read their own document. No client writes — server-only.
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false; // Admin SDK only
+    }
+
+    // ── workspaces ────────────────────────────────────────────────────────────
+    // Workspace members can read the workspace document. No client writes.
+
+    match /workspaces/{workspaceId} {
+      allow read: if isMember(workspaceId);
+      allow write: if false; // Admin SDK only
+
+      // members sub-collection: members can list/read their own membership
+      match /members/{memberId} {
+        allow read: if isMember(workspaceId);
+        allow write: if false; // Admin SDK only
+      }
+    }
+
+    // ── creditLedger ──────────────────────────────────────────────────────────
+    // A user can read their own ledger entries. No client writes.
+
+    match /creditLedger/{entryId} {
+      allow read: if isSignedIn() &&
+        resource.data.userId == request.auth.uid;
+      allow write: if false; // Admin SDK only
+    }
+
+    // ── auditLogs ─────────────────────────────────────────────────────────────
+    // No client access at all. Admin SDK only.
+
+    match /auditLogs/{logId} {
+      allow read, write: if false;
+    }
+
+    // ── Catch-all: deny everything not explicitly matched ─────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "user": [
+    "id",
+    "email",
+    "displayName",
+    "photoUrl",
+    "legal.acceptedAt"
+  ],
+  "workspace": [
+    "billing.stripeCustomerId",
+    "billing.subscriptionId"
+  ],
+  "member": [
+    "invitedEmail"
+  ],
+  "character": [
+    "profileVersions.*.referenceAssetIds",
+    "structuredDescription.face"
+  ],
+  "project": [
+    "script"
+  ],
+  "scene": [
+    "text"
+  ],
+  "asset": [
+    "storageKey"
+  ],
+  "ledger": [
+    "stripeEventId"
+  ],
+  "audit": [
+    "actor.id",
+    "ipTruncated",
+    "userAgentFamily"
+  ]
+}

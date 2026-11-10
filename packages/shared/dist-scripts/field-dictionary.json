@@ -1,0 +1,2132 @@
+[
+  {
+    "entity": "user",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Firebase UID. Server-set. PII.",
+    "serverOnly": true,
+    "pii": true,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "email",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Primary email address. Server-set from auth. PII.",
+    "serverOnly": true,
+    "pii": true,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "emailVerified",
+    "zodType": "boolean",
+    "required": true,
+    "description": "Whether the email has been verified. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "displayName",
+    "zodType": "optional",
+    "required": false,
+    "description": "User-chosen display name. Client-writable. PII.",
+    "serverOnly": false,
+    "pii": true,
+    "clientWritable": true
+  },
+  {
+    "entity": "user",
+    "field": "photoUrl",
+    "zodType": "optional",
+    "required": false,
+    "description": "Profile photo URL (HTTPS). Client-writable. PII.",
+    "serverOnly": false,
+    "pii": true,
+    "clientWritable": true
+  },
+  {
+    "entity": "user",
+    "field": "locale",
+    "zodType": "string",
+    "required": true,
+    "description": "BCP-47 locale preference. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "user",
+    "field": "theme",
+    "zodType": "enum",
+    "required": true,
+    "description": "UI colour theme preference. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "user",
+    "field": "defaultWorkspaceId",
+    "zodType": "optional",
+    "required": false,
+    "description": "Default workspace for this user. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "authProviders",
+    "zodType": "array",
+    "required": true,
+    "description": "Active auth providers. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "onboarding",
+    "zodType": "object",
+    "required": true,
+    "description": "Onboarding state. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "user",
+    "field": "onboarding.done",
+    "zodType": "boolean",
+    "required": true,
+    "description": "Whether the onboarding flow has been completed.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "onboarding.step",
+    "zodType": "number",
+    "required": true,
+    "description": "Current onboarding step index.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "onboarding.goal",
+    "zodType": "optional",
+    "required": false,
+    "description": "User-stated goal from onboarding.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "onboarding.platform",
+    "zodType": "optional",
+    "required": false,
+    "description": "Target platform from onboarding.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "flags",
+    "zodType": "record",
+    "required": true,
+    "description": "Feature flags (bounded). Server-set, never client-writable.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "legal",
+    "zodType": "optional",
+    "required": false,
+    "description": "Legal acceptance. Server-set after first login. PII.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "legal.termsVersion",
+    "zodType": "string",
+    "required": true,
+    "description": "Version of Terms accepted.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "legal.privacyVersion",
+    "zodType": "string",
+    "required": true,
+    "description": "Version of Privacy Policy accepted.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "legal.acceptedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "When the user accepted. PII — server-set.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "marketingOptIn",
+    "zodType": "boolean",
+    "required": true,
+    "description": "Marketing email opt-in. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "user",
+    "field": "deletedAt",
+    "zodType": "optional",
+    "required": false,
+    "description": "Soft-delete timestamp. Server-set. When set, account is inactive.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Account creation time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "updatedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Last update time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Workspace identifier.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "name",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Workspace display name. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "workspace",
+    "field": "ownerUid",
+    "zodType": "string",
+    "required": true,
+    "description": "UID of the workspace owner. Server-only.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "plan",
+    "zodType": "enum",
+    "required": true,
+    "description": "Subscription plan tier. Server-only.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "credits",
+    "zodType": "object",
+    "required": true,
+    "description": "Credit accounting. Server-only.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "credits.balance",
+    "zodType": "number",
+    "required": true,
+    "description": "Usable credit balance (non-negative integer).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "credits.reserved",
+    "zodType": "number",
+    "required": true,
+    "description": "Credits currently reserved by running jobs (non-negative integer).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "credits.monthlyAllowance",
+    "zodType": "number",
+    "required": true,
+    "description": "Credits granted per billing cycle.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "credits.resetAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "When the monthly allowance next resets. Server-set.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "billing",
+    "zodType": "object",
+    "required": true,
+    "description": "Stripe billing data. Server-only. PII.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "billing.stripeCustomerId",
+    "zodType": "optional",
+    "required": false,
+    "description": "Stripe customer ID. PII.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "billing.subscriptionId",
+    "zodType": "optional",
+    "required": false,
+    "description": "Stripe subscription ID.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "billing.status",
+    "zodType": "enum",
+    "required": true,
+    "description": "Subscription status.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "billing.currentPeriodEnd",
+    "zodType": "optional",
+    "required": false,
+    "description": "End of current billing period.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "billing.cancelAtPeriodEnd",
+    "zodType": "boolean",
+    "required": true,
+    "description": "Scheduled for cancellation at period end.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "limits",
+    "zodType": "object",
+    "required": true,
+    "description": "Capability limits. Server-only.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "limits.maxConcurrentJobs",
+    "zodType": "number",
+    "required": true,
+    "description": "Max concurrent render jobs.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "limits.maxResolution",
+    "zodType": "number",
+    "required": true,
+    "description": "Max render height in pixels.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "limits.watermark",
+    "zodType": "boolean",
+    "required": true,
+    "description": "Whether exports include a watermark.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "limits.maxCharacters",
+    "zodType": "number",
+    "required": true,
+    "description": "Max characters in this workspace.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "limits.overrideFlag",
+    "zodType": "optional",
+    "required": false,
+    "description": "Set by admin to override plan defaults.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "region",
+    "zodType": "optional",
+    "required": false,
+    "description": "Cloud region pin (future). Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "deletedAt",
+    "zodType": "optional",
+    "required": false,
+    "description": "Soft-delete time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Creation time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "updatedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Last update time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "workspace",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "member",
+    "field": "uid",
+    "zodType": "string",
+    "required": true,
+    "description": "Member user UID.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "member",
+    "field": "workspaceId",
+    "zodType": "string",
+    "required": true,
+    "description": "Parent workspace ID.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "member",
+    "field": "role",
+    "zodType": "enum",
+    "required": true,
+    "description": "Member role.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "member",
+    "field": "status",
+    "zodType": "enum",
+    "required": true,
+    "description": "Membership status.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "member",
+    "field": "invitedBy",
+    "zodType": "optional",
+    "required": false,
+    "description": "UID of the user who sent the invite.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "member",
+    "field": "invitedEmail",
+    "zodType": "optional",
+    "required": false,
+    "description": "Email used in the invite (pending only). PII.",
+    "serverOnly": false,
+    "pii": true,
+    "clientWritable": false
+  },
+  {
+    "entity": "member",
+    "field": "joinedAt",
+    "zodType": "optional",
+    "required": false,
+    "description": "When the user accepted the invite.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "member",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Record creation time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "member",
+    "field": "updatedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Last update time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "member",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "character",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Character identifier.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "character",
+    "field": "workspaceId",
+    "zodType": "string",
+    "required": true,
+    "description": "Owning workspace.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "character",
+    "field": "name",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Character display name. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "character",
+    "field": "description",
+    "zodType": "string",
+    "required": true,
+    "description": "Free-text character description. Max 2000 chars. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "character",
+    "field": "status",
+    "zodType": "enum",
+    "required": true,
+    "description": "Character lifecycle status.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "character",
+    "field": "styleId",
+    "zodType": "enum",
+    "required": true,
+    "description": "Active visual style.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "character",
+    "field": "activeProfileVersion",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Version number of the active profile version. Null while generating.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "character",
+    "field": "thumbnailAssetId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Asset ID of the latest thumbnail. Nullable until generated.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "character",
+    "field": "archivedAt",
+    "zodType": "optional",
+    "required": false,
+    "description": "When the character was archived. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "character",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Creation time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "character",
+    "field": "updatedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Last update time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "character",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "version",
+    "zodType": "number",
+    "required": true,
+    "description": "Monotonically increasing version number.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "referenceAssetIds",
+    "zodType": "array",
+    "required": true,
+    "description": "Reference image asset IDs (max 8).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "structuredDescription",
+    "zodType": "object",
+    "required": true,
+    "description": "Structured character description used for consistent generation.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "structuredDescription.face",
+    "zodType": "string",
+    "required": true,
+    "description": "Face and head description.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "structuredDescription.body",
+    "zodType": "string",
+    "required": true,
+    "description": "Body type and proportions.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "structuredDescription.outfit",
+    "zodType": "string",
+    "required": true,
+    "description": "Clothing and accessories.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "structuredDescription.colors",
+    "zodType": "array",
+    "required": true,
+    "description": "Dominant colour palette (hex, max 8).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "structuredDescription.accessories",
+    "zodType": "array",
+    "required": true,
+    "description": "List of notable accessories (max 20).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "styleId",
+    "zodType": "enum",
+    "required": true,
+    "description": "Visual style applied to this version.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "seed",
+    "zodType": "number",
+    "required": true,
+    "description": "Generation seed for reproducibility.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "negativeConstraints",
+    "zodType": "array",
+    "required": true,
+    "description": "Negative prompt constraints (max 10).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "consistencyThreshold",
+    "zodType": "number",
+    "required": true,
+    "description": "Character consistency threshold as integer 0–100 (100 = strictest).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "createdBy",
+    "zodType": "string",
+    "required": true,
+    "description": "UID of user who created this version.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Creation time (immutable). Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "contentHash",
+    "zodType": "string",
+    "required": true,
+    "description": "SHA-256 of canonical(structuredDescription). Used for dedup.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "characterProfileVersion",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "series",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Series identifier.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "series",
+    "field": "workspaceId",
+    "zodType": "string",
+    "required": true,
+    "description": "Owning workspace.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "series",
+    "field": "title",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Series title. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "series",
+    "field": "characterIds",
+    "zodType": "array",
+    "required": true,
+    "description": "Character IDs associated with this series.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "series",
+    "field": "styleId",
+    "zodType": "enum",
+    "required": true,
+    "description": "Default style for new episodes. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "series",
+    "field": "episodeCount",
+    "zodType": "number",
+    "required": true,
+    "description": "Denormalized project count. Server-maintained.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "series",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Creation time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "series",
+    "field": "updatedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Last update time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "series",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Project (episode) identifier.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "workspaceId",
+    "zodType": "string",
+    "required": true,
+    "description": "Owning workspace.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "seriesId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Parent series ID. Null for standalone episodes.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "project",
+    "field": "title",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Episode title. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "project",
+    "field": "characterIds",
+    "zodType": "array",
+    "required": true,
+    "description": "Characters featured in this episode (max 6).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "project",
+    "field": "script",
+    "zodType": "string",
+    "required": true,
+    "description": "Full episode script. Max 20000 chars. Client-writable. PII.",
+    "serverOnly": false,
+    "pii": true,
+    "clientWritable": true
+  },
+  {
+    "entity": "project",
+    "field": "aspect",
+    "zodType": "enum",
+    "required": true,
+    "description": "Output video aspect ratio. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "project",
+    "field": "voiceSettings",
+    "zodType": "object",
+    "required": true,
+    "description": "TTS settings. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "project",
+    "field": "voiceSettings.voiceId",
+    "zodType": "string",
+    "required": true,
+    "description": "Provider voice ID.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "voiceSettings.language",
+    "zodType": "string",
+    "required": true,
+    "description": "BCP-47 language tag for TTS.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "voiceSettings.speed",
+    "zodType": "number",
+    "required": true,
+    "description": "Playback speed (50–150 integer percent).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "styleId",
+    "zodType": "enum",
+    "required": true,
+    "description": "Visual style. Client-writable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "project",
+    "field": "status",
+    "zodType": "enum",
+    "required": true,
+    "description": "Episode lifecycle status. Server-managed.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "version",
+    "zodType": "number",
+    "required": true,
+    "description": "Optimistic concurrency version. Server-incremented on each patch.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "latestJobId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "ID of the most recent render job. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "sceneCount",
+    "zodType": "number",
+    "required": true,
+    "description": "Denormalized scene count. Server-maintained.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Creation time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "updatedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Last update time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "project",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Scene identifier.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "projectId",
+    "zodType": "string",
+    "required": true,
+    "description": "Parent project ID.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "orderKey",
+    "zodType": "string",
+    "required": true,
+    "description": "Fractional index for ordering scenes.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "scene",
+    "field": "text",
+    "zodType": "string",
+    "required": true,
+    "description": "Scene narration/dialogue text. Max 1000 chars. PII.",
+    "serverOnly": false,
+    "pii": true,
+    "clientWritable": true
+  },
+  {
+    "entity": "scene",
+    "field": "durationSec",
+    "zodType": "number",
+    "required": true,
+    "description": "Scene duration in integer seconds (2–30).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "scene",
+    "field": "backgroundRef",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Background reference description or asset key. Nullable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "scene",
+    "field": "keyframeAssetId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Generated keyframe asset. Null until generated.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "clipAssetId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Generated video clip asset. Null until generated.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "voiceAssetId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Generated voice audio asset. Null until generated.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "characterId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Character featured in this scene. Nullable.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": true
+  },
+  {
+    "entity": "scene",
+    "field": "moderation",
+    "zodType": "object",
+    "required": true,
+    "description": "Content moderation state.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "moderation.status",
+    "zodType": "enum",
+    "required": true,
+    "description": "Moderation decision for this scene.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "moderation.reason",
+    "zodType": "optional",
+    "required": false,
+    "description": "Reason if flagged or blocked.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Creation time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "updatedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Last update time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "scene",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Asset identifier.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "workspaceId",
+    "zodType": "string",
+    "required": true,
+    "description": "Owning workspace.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "type",
+    "zodType": "enum",
+    "required": true,
+    "description": "Asset type (determines size limit and MIME allowlist).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "mime",
+    "zodType": "string",
+    "required": true,
+    "description": "MIME type. Validated against per-type allowlist. Server-set.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "bytes",
+    "zodType": "number",
+    "required": true,
+    "description": "File size in bytes. Server-set.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "sha256",
+    "zodType": "string",
+    "required": true,
+    "description": "SHA-256 hex digest of the raw file. Server-computed.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "storageKey",
+    "zodType": "string",
+    "required": true,
+    "description": "Server-generated storage object path. Never user-supplied.",
+    "serverOnly": true,
+    "pii": true,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "createdBy",
+    "zodType": "string",
+    "required": true,
+    "description": "UID of the uploading user. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "source",
+    "zodType": "enum",
+    "required": true,
+    "description": "Whether the asset was uploaded or generated.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "moderation",
+    "zodType": "object",
+    "required": true,
+    "description": "Moderation state. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "moderation.status",
+    "zodType": "enum",
+    "required": true,
+    "description": "Content moderation decision.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "moderation.reason",
+    "zodType": "optional",
+    "required": false,
+    "description": "",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "expiresAt",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Expiry time for temporary assets (keyframes, drafts). Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Upload/generation time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "updatedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Last update time. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "asset",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Job identifier.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "workspaceId",
+    "zodType": "string",
+    "required": true,
+    "description": "Owning workspace.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "type",
+    "zodType": "enum",
+    "required": true,
+    "description": "Type of work this job performs.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "projectId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Associated project. Null for character jobs.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "characterId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Associated character. Null for episode jobs.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "status",
+    "zodType": "enum",
+    "required": true,
+    "description": "Current job status.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "steps",
+    "zodType": "record",
+    "required": true,
+    "description": "Step-level status and accounting.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "progress",
+    "zodType": "number",
+    "required": true,
+    "description": "Overall job progress (0–100 int).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "quoteId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Quote that was accepted for this job.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "creditsReserved",
+    "zodType": "number",
+    "required": true,
+    "description": "Credits reserved at job start.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "creditsCommitted",
+    "zodType": "number",
+    "required": true,
+    "description": "Credits permanently consumed.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "creditsReleased",
+    "zodType": "number",
+    "required": true,
+    "description": "Credits returned (unused reservation).",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "costEstimateMicros",
+    "zodType": "number",
+    "required": true,
+    "description": "Estimated provider cost in micro-USD.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "costActualMicros",
+    "zodType": "number",
+    "required": true,
+    "description": "Actual provider cost in micro-USD.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "idempotencyKey",
+    "zodType": "string",
+    "required": true,
+    "description": "Client or server idempotency key (UUID v4 or server format).",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "traceId",
+    "zodType": "string",
+    "required": true,
+    "description": "32-hex distributed trace ID.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "lease",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Worker lease. Non-null while status=running.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "lease.workerId",
+    "zodType": "string",
+    "required": true,
+    "description": "Worker instance identifier.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "lease.expiresAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Lease expiry time. Worker must renew before this.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "error",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Error info. Required when status=failed.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "error.code",
+    "zodType": "enum",
+    "required": true,
+    "description": "Stable error code.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "error.retryable",
+    "zodType": "boolean",
+    "required": true,
+    "description": "Whether the job can be retried.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "error.messageKey",
+    "zodType": "string",
+    "required": true,
+    "description": "Stable i18n key for the error message.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "requestedBy",
+    "zodType": "string",
+    "required": true,
+    "description": "UID of the user who triggered this job.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "queuedAt",
+    "zodType": "optional",
+    "required": false,
+    "description": "When the job entered the queue.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "startedAt",
+    "zodType": "optional",
+    "required": false,
+    "description": "When the worker began processing.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "endedAt",
+    "zodType": "optional",
+    "required": false,
+    "description": "When the job reached a terminal status. Required for terminal states.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Document creation time. Server-set.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "updatedAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Last update time. Server-set.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "job",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Ledger entry identifier.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "workspaceId",
+    "zodType": "string",
+    "required": true,
+    "description": "Owning workspace.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "type",
+    "zodType": "enum",
+    "required": true,
+    "description": "Entry type (determines sign and constraints).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "amount",
+    "zodType": "number",
+    "required": true,
+    "description": "Positive integer amount. Direction is determined by type (reserve/commit/expire/refund = debit-side; grant/topup/release/adjust = credit-side).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "jobId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Associated job. Required for reserve, commit, release. Null for topup/grant/adjust.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "stripeEventId",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Stripe event ID for topup/refund. PII.",
+    "serverOnly": false,
+    "pii": true,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "idempotencyKey",
+    "zodType": "string",
+    "required": true,
+    "description": "Idempotency key. Format: reserve:{jobId}, commit:{jobId}, release:{jobId}, stripe:{eventId}, adjust:{auditId}, grant:{reason}, expire:{period}.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "actor",
+    "zodType": "object",
+    "required": true,
+    "description": "Who triggered this ledger entry.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "actor.type",
+    "zodType": "enum",
+    "required": true,
+    "description": "The type of actor that performed an action.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "actor.id",
+    "zodType": "string",
+    "required": true,
+    "description": "Actor UID, service ID, or webhook ID.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "reason",
+    "zodType": "optional",
+    "required": false,
+    "description": "Required for adjust, refund, expire. Admin must provide at least 10 chars.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "balanceAfter",
+    "zodType": "number",
+    "required": true,
+    "description": "Workspace balance after this entry. Server-computed.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "reservedAfter",
+    "zodType": "number",
+    "required": true,
+    "description": "Workspace reserved after this entry. Server-computed.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "createdAt",
+    "zodType": "pipe",
+    "required": true,
+    "description": "Entry creation time (immutable). Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "ledger",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "id",
+    "zodType": "string",
+    "required": true,
+    "description": "Audit log entry identifier.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "at",
+    "zodType": "pipe",
+    "required": true,
+    "description": "When the action occurred. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "actor",
+    "zodType": "object",
+    "required": true,
+    "description": "Audit actor (hashed/opaque, never plaintext UID).",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "actor.type",
+    "zodType": "enum",
+    "required": true,
+    "description": "The type of actor that performed an action.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "actor.id",
+    "zodType": "string",
+    "required": true,
+    "description": "Hashed or opaque actor ID. Never plaintext UID in audit.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "actor.role",
+    "zodType": "optional",
+    "required": false,
+    "description": "Actor role at the time of the action.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "action",
+    "zodType": "enum",
+    "required": true,
+    "description": "Typed audit action. Never use string literals outside this registry.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "target",
+    "zodType": "object",
+    "required": true,
+    "description": "The entity affected by the audit action.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "target.type",
+    "zodType": "string",
+    "required": true,
+    "description": "Entity type (e.g., \"user\", \"workspace\", \"character\").",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "target.id",
+    "zodType": "string",
+    "required": true,
+    "description": "Target entity ID.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "target.workspaceId",
+    "zodType": "optional",
+    "required": false,
+    "description": "Workspace context.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "before",
+    "zodType": "optional",
+    "required": false,
+    "description": "State before the action (redacted, max AUDIT_DIFF_MAX_BYTES as canonical JSON). Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "after",
+    "zodType": "optional",
+    "required": false,
+    "description": "State after the action (redacted, max AUDIT_DIFF_MAX_BYTES as canonical JSON). Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "reason",
+    "zodType": "optional",
+    "required": false,
+    "description": "Required for admin actions. Human-readable justification.",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "traceId",
+    "zodType": "string",
+    "required": true,
+    "description": "Distributed trace ID for log correlation.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "ipTruncated",
+    "zodType": "optional",
+    "required": false,
+    "description": "Truncated IP: IPv4 drops last octet (1.2.3.0), IPv6 keeps first 48 bits. Never a full IP. PII.",
+    "serverOnly": false,
+    "pii": true,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "userAgentFamily",
+    "zodType": "optional",
+    "required": false,
+    "description": "Coarse browser family (not the full user-agent string). PII.",
+    "serverOnly": false,
+    "pii": true,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "prevHash",
+    "zodType": "nullable",
+    "required": false,
+    "description": "Hash of the previous audit entry (null for first entry).",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "hash",
+    "zodType": "string",
+    "required": true,
+    "description": "SHA-256 of this entry + prevHash for tamper evidence.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "audit",
+    "field": "schemaVersion",
+    "zodType": "number",
+    "required": true,
+    "description": "Schema version. Current: 1.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  }
+]

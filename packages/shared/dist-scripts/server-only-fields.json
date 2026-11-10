@@ -1,0 +1,128 @@
+{
+  "user": [
+    "id",
+    "email",
+    "emailVerified",
+    "defaultWorkspaceId",
+    "authProviders",
+    "flags",
+    "legal",
+    "deletedAt",
+    "createdAt",
+    "updatedAt",
+    "schemaVersion"
+  ],
+  "workspace": [
+    "ownerUid",
+    "plan",
+    "credits",
+    "billing",
+    "limits",
+    "region",
+    "deletedAt",
+    "createdAt",
+    "updatedAt",
+    "schemaVersion"
+  ],
+  "member": [
+    "uid",
+    "workspaceId",
+    "joinedAt",
+    "createdAt",
+    "updatedAt",
+    "schemaVersion"
+  ],
+  "character": [
+    "id",
+    "workspaceId",
+    "status",
+    "activeProfileVersion",
+    "thumbnailAssetId",
+    "archivedAt",
+    "createdAt",
+    "updatedAt",
+    "schemaVersion"
+  ],
+  "characterProfileVersion": [
+    "version",
+    "createdBy",
+    "createdAt",
+    "contentHash",
+    "schemaVersion"
+  ],
+  "series": [
+    "id",
+    "workspaceId",
+    "episodeCount",
+    "createdAt",
+    "updatedAt",
+    "schemaVersion"
+  ],
+  "project": [
+    "id",
+    "workspaceId",
+    "status",
+    "version",
+    "latestJobId",
+    "sceneCount",
+    "createdAt",
+    "updatedAt",
+    "schemaVersion"
+  ],
+  "scene": [
+    "id",
+    "projectId",
+    "keyframeAssetId",
+    "clipAssetId",
+    "voiceAssetId",
+    "moderation",
+    "createdAt",
+    "updatedAt",
+    "schemaVersion"
+  ],
+  "asset": [
+    "id",
+    "workspaceId",
+    "sha256",
+    "storageKey",
+    "createdBy",
+    "moderation",
+    "expiresAt",
+    "createdAt",
+    "updatedAt",
+    "schemaVersion"
+  ],
+  "job": [
+    "workspaceId",
+    "steps",
+    "quoteId",
+    "creditsReserved",
+    "creditsCommitted",
+    "creditsReleased",
+    "costEstimateMicros",
+    "costActualMicros",
+    "idempotencyKey",
+    "traceId",
+    "lease",
+    "requestedBy",
+    "schemaVersion"
+  ],
+  "ledger": [
+    "id",
+    "workspaceId",
+    "balanceAfter",
+    "reservedAfter",
+    "createdAt",
+    "schemaVersion"
+  ],
+  "audit": [
+    "id",
+    "at",
+    "before",
+    "after",
+    "traceId",
+    "prevHash",
+    "hash",
+    "schemaVersion"
+  ]
+}

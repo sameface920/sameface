@@ -1,0 +1,12 @@
+{
+  "name": "sameface-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "devDependencies": {
+    "@typescript/typescript6": "^6.0.2",
+    "typescript": "^5.9.3"
+  }
+}
