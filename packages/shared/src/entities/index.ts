@@ -1,6 +1,7 @@
 export type {
   Onboarding,
   LegalAcceptance,
+  Attribution,
   UserDoc,
   UserCreateInput,
   UserUpdateInput,
@@ -10,6 +11,7 @@ export type {
 export {
   OnboardingSchema,
   LegalAcceptanceSchema,
+  AttributionSchema,
   UserDocSchema,
   UserCreateInputSchema,
   UserUpdateInputSchema,
@@ -164,4 +166,5 @@ export {
   verifyAuditChain,
   truncateIPv4,
   truncateIPv6,
+  truncateIp,
 } from './audit.js';

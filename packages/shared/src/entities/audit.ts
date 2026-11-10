@@ -43,6 +43,8 @@ export const AUDIT_ACTIONS = [
   'data.deleted',
   'moderation.decision',
   'plan.changed',
+  'user.created',
+  'workspace.created',
 ] as const;
 
 export const AuditActionSchema = z.enum(AUDIT_ACTIONS).describe(
@@ -235,4 +237,51 @@ export function truncateIPv4(ip: string): string {
 export function truncateIPv6(ip: string): string {
   const expanded = ip.split(':').slice(0, 3);
   return `${expanded.join(':')}::`;
+}
+
+/**
+ * Truncate an IP address for privacy-safe storage:
+ * - IPv4: drops last octet (e.g. "1.2.3.4" -> "1.2.3.0")
+ * - IPv6: keeps first 48 bits (first 3 hextets, e.g. "2001:db8:1:2:3:4:5:6" -> "2001:db8:1::")
+ * - IPv4-mapped IPv6: "::ffff:1.2.3.4" -> "1.2.3.0"
+ * - Garbage / invalid input: returns undefined
+ */
+export function truncateIp(ip: string | undefined | null): string | undefined {
+  if (!ip || typeof ip !== 'string') return undefined;
+  const trimmed = ip.trim();
+  if (!trimmed) return undefined;
+
+  // IPv4-mapped IPv6 (::ffff:192.0.2.1 or ::ffff:1.2.3.4)
+  const v4Mapped = trimmed.match(/^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/i);
+  const candidate = v4Mapped ? v4Mapped[1]! : trimmed;
+
+  // IPv4 validation and truncation
+  if (/^(\d{1,3}\.){3}\d{1,3}$/.test(candidate)) {
+    const octets = candidate.split('.').map(Number);
+    if (octets.every((o) => !isNaN(o) && o >= 0 && o <= 255)) {
+      return `${octets[0]}.${octets[1]}.${octets[2]}.0`;
+    }
+    return undefined;
+  }
+
+  // IPv6 validation and truncation
+  if (candidate.includes(':')) {
+    // Cannot have multiple double colons
+    if ((candidate.match(/::/g) || []).length > 1) return undefined;
+    const parts = candidate.split(':');
+    const validHex = parts.every((p) => p === '' || /^[0-9a-fA-F]{1,4}$/.test(p));
+    if (!validHex || parts.length < 3 || parts.length > 8) return undefined;
+
+    const nonZeroGroups: string[] = [];
+    for (const p of parts) {
+      if (p !== '') nonZeroGroups.push(p);
+      if (nonZeroGroups.length === 3) break;
+    }
+    if (nonZeroGroups.length >= 1) {
+      return `${nonZeroGroups.slice(0, 3).join(':')}::`;
+    }
+    return undefined;
+  }
+
+  return undefined;
 }

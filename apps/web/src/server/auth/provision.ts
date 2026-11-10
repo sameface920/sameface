@@ -1,196 +1,624 @@
 /**
  * provision.ts — Atomic "provision on first login" transaction.
  *
- * Creates user document, personal workspace, owner membership,
- * trial credit ledger entry, and an audit log record in ONE
- * atomic Firestore transaction. Every subsequent call is a
- * safe no-op that only refreshes a small set of session fields.
- *
  * Guarantees:
  *  - Idempotent: safe to call on every login.
- *  - Race-safe: Firestore transactions retry automatically on
- *    contention; the user.exists check is inside the transaction.
+ *  - Race-safe: bounded retry on contention; user.exists check is inside the transaction.
  *  - Atomic: all-or-nothing — partial state is never written.
  *  - Server-only: `import "server-only"` prevents client bundling.
+ *  - Schemas enforced: every document is validated with @sameface/shared parse().
+ *  - Privacy: no raw IP or PII stored on user document; audit IPs truncated; structured logging with HMAC-hashed UID.
  *
  * @module
  */
 import "server-only";
-
-import { FieldValue } from "firebase-admin/firestore";
+import { createHash } from "node:crypto";
 import { getAdminDb } from "@/lib/firebase/admin";
-
-// ─── Types ───────────────────────────────────────────────────────────────────
-
-export interface ProvisionInput {
-  /** Firebase Auth UID */
-  uid: string;
-  /** Email from the verified Firebase ID token */
-  email: string;
-  /** Display name (may be undefined for email-only sign-ups) */
-  displayName?: string | null;
-  /** Photo URL from OAuth provider (may be undefined) */
-  photoURL?: string | null;
-  /** IP address of the incoming request (for audit log) */
-  clientIp: string;
-}
-
-export interface ProvisionResult {
-  /** Whether this was the very first login (true) or a returning login (false) */
-  isNewUser: boolean;
-  /** Firestore document ID of the user document */
-  userId: string;
-  /** Firestore document ID of the personal workspace */
-  workspaceId: string;
-}
+import {
+  TRIAL_CREDITS,
+  MONTHLY_CREDITS_BY_PLAN,
+  SCHEMA_VERSION_CURRENT,
+  UserDocSchema,
+  WorkspaceDocSchema,
+  MemberDocSchema,
+  LedgerEntryDocSchema,
+  AuditLogDocSchema,
+  defaultLimitsForPlan,
+  truncateIp,
+  auditHashInput,
+  type UserDoc,
+  type WorkspaceDoc,
+  type MemberDoc,
+  type LedgerEntryDoc,
+  type AuditLogDoc,
+  type UserId,
+  type WorkspaceId,
+  type LedgerId,
+  type AuditId,
+} from "@sameface/shared";
+import { logger } from "@/server/logging/logger";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-/** Trial credit amount granted on account creation (in credits). */
-const TRIAL_CREDITS = 100;
+/** Stale token window: 5 minutes in seconds. */
+export const MAX_TOKEN_AGE_SECONDS = 5 * 60;
 
-/** Workspace tier granted to new accounts. */
-const TRIAL_PLAN = "free" as const;
+/** Throttling window for lastLoginAt: 1 hour in ms. */
+export const LAST_LOGIN_THROTTLE_MS = 60 * 60 * 1000;
 
-// ─── Main function ────────────────────────────────────────────────────────────
+/** Whether trial credits require email verification. Defaults to true. */
+export const TRIAL_REQUIRES_VERIFIED_EMAIL =
+  process.env.TRIAL_REQUIRES_VERIFIED_EMAIL !== "false";
 
-/**
- * Provisions a new user (first login) or refreshes session metadata
- * (subsequent logins) in a single atomic Firestore transaction.
- *
- * @throws {ProvisionError} on validation failure or unrecoverable DB error.
- */
-export async function provisionOnFirstLogin(
-  input: ProvisionInput
-): Promise<ProvisionResult> {
-  const { uid, email, displayName, photoURL, clientIp } = input;
-
-  if (!uid || typeof uid !== "string" || uid.trim() === "") {
-    throw new ProvisionError("INVALID_INPUT", "uid must be a non-empty string");
-  }
-  if (!email || !email.includes("@")) {
-    throw new ProvisionError("INVALID_INPUT", "email is invalid");
-  }
-
-  const db = getAdminDb();
-  const now = FieldValue.serverTimestamp();
-  const userRef = db.collection("users").doc(uid);
-
-  // Personal workspace ID is deterministic from the uid so it is stable
-  // across retries and can be computed without reading the DB first.
-  const workspaceId = `ws_${uid}`;
-  const workspaceRef = db.collection("workspaces").doc(workspaceId);
-  const memberRef = workspaceRef.collection("members").doc(uid);
-  const ledgerRef = db.collection("creditLedger").doc();
-  const auditRef = db.collection("auditLogs").doc();
-
-  let isNewUser = false;
-
-  await db.runTransaction(async (tx) => {
-    const userSnap = await tx.get(userRef);
-
-    if (!userSnap.exists) {
-      // ── First login: create everything ────────────────────────────────
-      isNewUser = true;
-
-      // 1. User document
-      tx.set(userRef, {
-        uid,
-        email,
-        displayName: displayName ?? null,
-        photoURL: photoURL ?? null,
-        plan: TRIAL_PLAN,
-        creditBalance: TRIAL_CREDITS,
-        personalWorkspaceId: workspaceId,
-        createdAt: now,
-        updatedAt: now,
-        lastLoginAt: now,
-        lastLoginIp: clientIp,
-        schemaVersion: 1,
-      });
-
-      // 2. Personal workspace document
-      tx.set(workspaceRef, {
-        id: workspaceId,
-        name: `${displayName ?? email.split("@")[0]}'s Workspace`,
-        slug: `personal-${uid}`,
-        ownerId: uid,
-        plan: TRIAL_PLAN,
-        memberCount: 1,
-        createdAt: now,
-        updatedAt: now,
-        schemaVersion: 1,
-      });
-
-      // 3. Owner membership document (sub-collection)
-      tx.set(memberRef, {
-        userId: uid,
-        workspaceId,
-        role: "owner",
-        joinedAt: now,
-        updatedAt: now,
-        schemaVersion: 1,
-      });
-
-      // 4. Trial credit ledger entry
-      tx.set(ledgerRef, {
-        userId: uid,
-        workspaceId,
-        type: "credit",
-        amount: TRIAL_CREDITS,
-        reason: "trial_grant",
-        balanceAfter: TRIAL_CREDITS,
-        createdAt: now,
-        schemaVersion: 1,
-      });
-
-      // 5. Audit log
-      tx.set(auditRef, {
-        actor: uid,
-        action: "user.provisioned",
-        targetType: "user",
-        targetId: uid,
-        metadata: {
-          workspaceId,
-          plan: TRIAL_PLAN,
-          trialCredits: TRIAL_CREDITS,
-          clientIp,
-        },
-        createdAt: now,
-        schemaVersion: 1,
-      });
-    } else {
-      // ── Subsequent login: refresh session metadata only ───────────────
-      tx.update(userRef, {
-        lastLoginAt: now,
-        lastLoginIp: clientIp,
-        // Refresh displayName / photoURL in case the user updated their
-        // OAuth profile since the last login.
-        ...(displayName !== undefined && { displayName: displayName ?? null }),
-        ...(photoURL !== undefined && { photoURL: photoURL ?? null }),
-        updatedAt: now,
-      });
-    }
-  });
-
-  return { isNewUser, userId: uid, workspaceId };
-}
-
-// ─── Error class ─────────────────────────────────────────────────────────────
+// ─── Error Handling ──────────────────────────────────────────────────────────
 
 export type ProvisionErrorCode =
   | "INVALID_INPUT"
+  | "STALE_TOKEN"
+  | "ACCOUNT_DELETED"
   | "TRANSACTION_FAILED"
-  | "RATE_LIMITED"
+  | "SCHEMA_VALIDATION_FAILED"
   | "INTERNAL";
 
 export class ProvisionError extends Error {
   readonly code: ProvisionErrorCode;
+  readonly status: number;
+  readonly retryable: boolean;
 
-  constructor(code: ProvisionErrorCode, message: string, cause?: unknown) {
+  constructor(
+    code: ProvisionErrorCode,
+    message: string,
+    options?: { status?: number; retryable?: boolean; cause?: unknown }
+  ) {
     super(message);
     this.name = "ProvisionError";
     this.code = code;
-    this.cause = cause;
+    this.status =
+      options?.status ??
+      (code === "ACCOUNT_DELETED"
+        ? 403
+        : code === "INVALID_INPUT"
+        ? 422
+        : code === "STALE_TOKEN"
+        ? 401
+        : 503);
+    this.retryable = options?.retryable ?? (this.status >= 500);
+    this.cause = options?.cause;
   }
+}
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+export interface AttributionInput {
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmTerm?: string;
+  utmContent?: string;
+  referrer?: string;
+}
+
+export interface ProvisionInput {
+  uid: string;
+  email: string;
+  emailVerified?: boolean;
+  authTime?: number; // in seconds
+  signInProvider?: string;
+  displayName?: string | null;
+  photoURL?: string | null;
+  clientIp?: string;
+  attribution?: AttributionInput;
+  traceId?: string;
+}
+
+export interface ProvisionResult {
+  userId: string;
+  workspaceId: string;
+  created: boolean;
+  trialGranted: boolean;
+  waitlistMatched?: boolean;
+  isNewUser: boolean; // deprecated alias for created
+}
+
+// ─── Pure Helpers ────────────────────────────────────────────────────────────
+
+function sha256(input: string): string {
+  return createHash("sha256").update(input).digest("hex");
+}
+
+/**
+ * Normalizes email: trimmed, lowercased, and validates format.
+ */
+export function normalizeEmail(email: string): string {
+  const clean = (email ?? "").trim().toLowerCase();
+  if (!clean || !clean.includes("@") || clean.startsWith("@") || clean.endsWith("@")) {
+    throw new ProvisionError("INVALID_INPUT", "email is invalid", { status: 422 });
+  }
+  return clean;
+}
+
+/**
+ * Strips zero-width characters, trims, and bounds length.
+ */
+export function sanitizeDisplayName(displayName?: string | null): string | undefined {
+  if (!displayName) return undefined;
+  const cleaned = displayName.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+  if (!cleaned) return undefined;
+  return cleaned.slice(0, 80);
+}
+
+/**
+ * Validates photo URL protocol and bounds length.
+ */
+export function sanitizePhotoUrl(photoURL?: string | null): string | undefined {
+  if (!photoURL) return undefined;
+  const trimmed = photoURL.trim();
+  if (!trimmed) return undefined;
+  try {
+    const url = new URL(trimmed);
+    if (
+      url.protocol === "https:" ||
+      (process.env.NODE_ENV !== "production" && url.protocol === "http:")
+    ) {
+      return trimmed.slice(0, 2048);
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Derives personal workspace name without leaking email local-part.
+ */
+export function sanitizeWorkspaceName(displayName?: string | null): string {
+  const clean = sanitizeDisplayName(displayName);
+  if (clean) {
+    const firstWord = clean.split(/\s+/)[0];
+    if (firstWord && firstWord.length >= 2) {
+      return `${firstWord}'s workspace`;
+    }
+  }
+  return "My workspace";
+}
+
+/**
+ * Bounded retry wrapper for transient transaction contention.
+ */
+export async function withContentionRetry<T>(
+  operation: () => Promise<T>,
+  maxRetries = 3,
+  baseDelayMs = 50
+): Promise<T> {
+  let attempt = 0;
+  while (true) {
+    try {
+      return await operation();
+    } catch (err: unknown) {
+      attempt++;
+      if (err instanceof ProvisionError && !err.retryable) {
+        throw err;
+      }
+      if (attempt >= maxRetries) {
+        throw err;
+      }
+      const delay = Math.random() * baseDelayMs * Math.pow(2, attempt);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+}
+
+function computeAuditRecord(
+  id: AuditId,
+  action: "user.created" | "workspace.created",
+  actorId: string,
+  targetType: "user" | "workspace",
+  targetId: string,
+  now: Date,
+  ipTruncated?: string,
+  traceId?: string,
+  prevHash: string | null = null
+): AuditLogDoc {
+  const base: Omit<AuditLogDoc, "hash"> = {
+    id,
+    at: now,
+    actor: { type: "system", id: actorId },
+    action,
+    target: { type: targetType, id: targetId },
+    traceId: traceId && /^[0-9a-f]{32}$/i.test(traceId) ? traceId : "0".repeat(32),
+    ipTruncated,
+    userAgentFamily: "other",
+    prevHash,
+    schemaVersion: SCHEMA_VERSION_CURRENT,
+  };
+  const hash = sha256(auditHashInput(base, prevHash));
+  return AuditLogDocSchema.parse({ ...base, hash });
+}
+
+// ─── Main Provisioning Function ──────────────────────────────────────────────
+
+/**
+ * Ensures a user is provisioned in Firestore.
+ * Atomic, idempotent, race-safe, and validated with Zod schemas.
+ */
+export async function ensureUserProvisioned(
+  input: ProvisionInput
+): Promise<ProvisionResult> {
+  const startTime = Date.now();
+  const {
+    uid,
+    email,
+    emailVerified = false,
+    authTime,
+    signInProvider = "google",
+    displayName,
+    photoURL,
+    clientIp,
+    attribution,
+    traceId,
+  } = input;
+
+  logger.info({
+    event: "auth.provision.start",
+    uid,
+    traceId,
+  });
+
+  // 1. Validate inputs
+  if (!uid || typeof uid !== "string" || uid.trim() === "") {
+    throw new ProvisionError("INVALID_INPUT", "uid must be a non-empty string", {
+      status: 422,
+    });
+  }
+  const cleanEmail = normalizeEmail(email);
+
+  // 2. Reject stale tokens (> 5 minutes)
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  if (authTime && nowSeconds - authTime > MAX_TOKEN_AGE_SECONDS) {
+    throw new ProvisionError(
+      "STALE_TOKEN",
+      "Authentication token is older than 5 minutes. Please sign in again.",
+      { status: 401 }
+    );
+  }
+
+  const cleanDisplayName = sanitizeDisplayName(displayName);
+  const cleanPhotoUrl = sanitizePhotoUrl(photoURL);
+
+  const db = getAdminDb();
+  const userRef = db.collection("users").doc(uid);
+  const workspaceId = `ws_${uid}`;
+  const workspaceRef = db.collection("workspaces").doc(workspaceId);
+  const memberRef = workspaceRef.collection("members").doc(uid);
+  const idempotencyKey = `grant:trial:${uid}`;
+  const idempotencyRef = db.collection("idempotency").doc(idempotencyKey.replace(/:/g, "_"));
+  const waitlistRef = db.collection("waitlist").doc(cleanEmail);
+
+  let created = false;
+  let trialGranted = false;
+  let waitlistMatched = false;
+
+  try {
+    await withContentionRetry(async () => {
+      await db.runTransaction(async (tx) => {
+        const userSnap = await tx.get(userRef);
+
+        if (userSnap.exists) {
+          // Check for soft-deleted account
+          const userData = userSnap.data();
+          if (userData?.deletedAt) {
+            throw new ProvisionError("ACCOUNT_DELETED", "Account is deleted", {
+              status: 403,
+            });
+          }
+
+          // Subsequent login: safe metadata refresh
+          const existingProviders = Array.isArray(userData?.authProviders)
+            ? userData.authProviders
+            : [];
+          const providerName = signInProvider === "password" ? "password" : "google";
+          const mergedProviders = Array.from(new Set([...existingProviders, providerName]));
+
+          const now = new Date();
+          const lastLogin = userData?.lastLoginAt ? new Date(userData.lastLoginAt) : null;
+          const shouldUpdateLoginAt =
+            !lastLogin || now.getTime() - lastLogin.getTime() >= LAST_LOGIN_THROTTLE_MS;
+
+          const updates: Record<string, unknown> = {
+            ...(shouldUpdateLoginAt ? { lastLoginAt: now } : {}),
+            emailVerified: emailVerified ?? userData?.emailVerified ?? false,
+            authProviders: mergedProviders,
+            updatedAt: now,
+          };
+
+          if (cleanDisplayName && cleanDisplayName !== userData?.displayName) {
+            updates.displayName = cleanDisplayName;
+          }
+          if (cleanPhotoUrl && cleanPhotoUrl !== userData?.photoUrl) {
+            updates.photoUrl = cleanPhotoUrl;
+          }
+
+          tx.update(userRef, updates);
+
+          created = false;
+          trialGranted = false;
+          return;
+        }
+
+        // ── First login: create in one atomic transaction ────────────────────
+        created = true;
+        const now = new Date();
+        const ipTrunc = truncateIp(clientIp);
+
+        // Check waitlist match
+        const waitlistSnap = await tx.get(waitlistRef);
+        waitlistMatched = waitlistSnap.exists;
+        if (waitlistMatched) {
+          tx.update(waitlistRef, {
+            convertedAt: now,
+            userId: uid,
+          });
+        }
+
+        const grantTrialNow = TRIAL_REQUIRES_VERIFIED_EMAIL ? emailVerified : true;
+
+        // 1. User document
+        const userDocData: UserDoc = UserDocSchema.parse({
+          id: uid as UserId,
+          email: cleanEmail,
+          emailVerified: Boolean(emailVerified),
+          displayName: cleanDisplayName,
+          photoUrl: cleanPhotoUrl,
+          locale: "en",
+          theme: "system",
+          defaultWorkspaceId: workspaceId as WorkspaceId,
+          authProviders: [signInProvider === "password" ? "password" : "google"],
+          onboarding: { done: false, step: 0 },
+          flags: {
+            ...(grantTrialNow ? {} : { trialPending: true }),
+            ...(waitlistMatched ? { waitlistMatched: true } : {}),
+          },
+          marketingOptIn: false,
+          lastLoginAt: now,
+          attribution: attribution
+            ? {
+                utmSource: attribution.utmSource?.slice(0, 100),
+                utmMedium: attribution.utmMedium?.slice(0, 100),
+                utmCampaign: attribution.utmCampaign?.slice(0, 100),
+                utmTerm: attribution.utmTerm?.slice(0, 100),
+                utmContent: attribution.utmContent?.slice(0, 100),
+                referrer: attribution.referrer?.slice(0, 500),
+              }
+            : undefined,
+          createdAt: now,
+          updatedAt: now,
+          schemaVersion: SCHEMA_VERSION_CURRENT,
+        });
+
+        // 2. Personal workspace document
+        const workspaceDocData: WorkspaceDoc = WorkspaceDocSchema.parse({
+          id: workspaceId as WorkspaceId,
+          name: sanitizeWorkspaceName(cleanDisplayName),
+          ownerUid: uid as UserId,
+          plan: "free",
+          credits: {
+            balance: grantTrialNow ? TRIAL_CREDITS : 0,
+            reserved: 0,
+            monthlyAllowance: MONTHLY_CREDITS_BY_PLAN.free,
+            resetAt: now,
+          },
+          billing: {
+            status: "none",
+            cancelAtPeriodEnd: false,
+          },
+          limits: defaultLimitsForPlan("free"),
+          createdAt: now,
+          updatedAt: now,
+          schemaVersion: SCHEMA_VERSION_CURRENT,
+        });
+
+        // 3. Owner member document
+        const memberDocData: MemberDoc = MemberDocSchema.parse({
+          uid: uid as UserId,
+          workspaceId: workspaceId as WorkspaceId,
+          role: "owner",
+          status: "active",
+          joinedAt: now,
+          createdAt: now,
+          updatedAt: now,
+          schemaVersion: SCHEMA_VERSION_CURRENT,
+        });
+
+        // 4. Trial grant ledger entry (if granted)
+        let ledgerDocData: LedgerEntryDoc | null = null;
+        if (grantTrialNow) {
+          const idempSnap = await tx.get(idempotencyRef);
+          if (!idempSnap.exists) {
+            const ledgerRef = db.collection("creditLedger").doc();
+            ledgerDocData = LedgerEntryDocSchema.parse({
+              id: ledgerRef.id as LedgerId,
+              workspaceId: workspaceId as WorkspaceId,
+              type: "grant",
+              amount: TRIAL_CREDITS,
+              jobId: null,
+              stripeEventId: null,
+              idempotencyKey,
+              actor: { type: "system", id: "system:provisioning" },
+              reason: "signup_trial",
+              balanceAfter: TRIAL_CREDITS,
+              reservedAfter: 0,
+              createdAt: now,
+              schemaVersion: SCHEMA_VERSION_CURRENT,
+            });
+            tx.set(ledgerRef, ledgerDocData);
+            tx.set(idempotencyRef, {
+              key: idempotencyKey,
+              grantedAt: now,
+              amount: TRIAL_CREDITS,
+            });
+            trialGranted = true;
+          }
+        }
+
+        // 5. Two audit entries with cryptographic hash chaining
+        const userAuditRef = db.collection("auditLogs").doc();
+        const userAuditData = computeAuditRecord(
+          userAuditRef.id as AuditId,
+          "user.created",
+          "system:provisioning",
+          "user",
+          uid,
+          now,
+          ipTrunc,
+          traceId,
+          null
+        );
+
+        const wsAuditRef = db.collection("auditLogs").doc();
+        const wsAuditData = computeAuditRecord(
+          wsAuditRef.id as AuditId,
+          "workspace.created",
+          "system:provisioning",
+          "workspace",
+          workspaceId,
+          now,
+          ipTrunc,
+          traceId,
+          userAuditData.hash // Hash-chained to user.created record
+        );
+
+        // Commit sets
+        tx.set(userRef, userDocData);
+        tx.set(workspaceRef, workspaceDocData);
+        tx.set(memberRef, memberDocData);
+        tx.set(userAuditRef, userAuditData);
+        tx.set(wsAuditRef, wsAuditData);
+      });
+    });
+
+    const durationMs = Date.now() - startTime;
+    logger.info({
+      event: created ? "auth.provision.created" : "auth.provision.refreshed",
+      uid,
+      traceId,
+      durationMs,
+      outcome: created ? "created" : "refreshed",
+      isNewUser: created,
+      trialGranted,
+      waitlistMatched,
+    });
+  } catch (err: unknown) {
+    const durationMs = Date.now() - startTime;
+    const errorCode = (err as ProvisionError).code || "INTERNAL";
+
+    logger.error({
+      event: "auth.provision.failed",
+      uid,
+      traceId,
+      durationMs,
+      outcome: "error",
+      errorCode,
+      error: (err as Error).message,
+    });
+
+    if (err instanceof ProvisionError) throw err;
+    throw new ProvisionError(
+      "TRANSACTION_FAILED",
+      `Provisioning transaction failed: ${(err as Error).message}`,
+      { status: 503, retryable: true, cause: err }
+    );
+  }
+
+  return {
+    userId: uid,
+    workspaceId,
+    created,
+    trialGranted,
+    waitlistMatched,
+    isNewUser: created,
+  };
+}
+
+/** Deprecated alias for backwards compatibility. */
+export const provisionOnFirstLogin = ensureUserProvisioned;
+
+// ─── Later Trial Grant ───────────────────────────────────────────────────────
+
+/**
+ * Grants the trial credit exactly once when an unverified user verifies their email later.
+ */
+export async function ensureTrialGrant(uid: string): Promise<boolean> {
+  const db = getAdminDb();
+  const userRef = db.collection("users").doc(uid);
+  const workspaceId = `ws_${uid}`;
+  const workspaceRef = db.collection("workspaces").doc(workspaceId);
+  const idempotencyKey = `grant:trial:${uid}`;
+  const idempotencyRef = db.collection("idempotency").doc(idempotencyKey.replace(/:/g, "_"));
+
+  let granted = false;
+
+  await withContentionRetry(async () => {
+    await db.runTransaction(async (tx) => {
+      const userSnap = await tx.get(userRef);
+      if (!userSnap.exists) return;
+      const userData = userSnap.data();
+      if (userData?.deletedAt) {
+        throw new ProvisionError("ACCOUNT_DELETED", "Account is deleted", {
+          status: 403,
+        });
+      }
+
+      if (!userData?.flags?.trialPending) return;
+
+      const idempSnap = await tx.get(idempotencyRef);
+      if (idempSnap.exists) {
+        tx.update(userRef, { "flags.trialPending": false, updatedAt: new Date() });
+        return;
+      }
+
+      const wsSnap = await tx.get(workspaceRef);
+      if (!wsSnap.exists) return;
+      const wsData = wsSnap.data();
+
+      const currentBalance = wsData?.credits?.balance ?? 0;
+      const currentReserved = wsData?.credits?.reserved ?? 0;
+      const newBalance = currentBalance + TRIAL_CREDITS;
+      const now = new Date();
+
+      const ledgerRef = db.collection("creditLedger").doc();
+      const ledgerDocData = LedgerEntryDocSchema.parse({
+        id: ledgerRef.id as LedgerId,
+        workspaceId: workspaceId as WorkspaceId,
+        type: "grant",
+        amount: TRIAL_CREDITS,
+        jobId: null,
+        stripeEventId: null,
+        idempotencyKey,
+        actor: { type: "system", id: "system:trial_verification" },
+        reason: "signup_trial",
+        balanceAfter: newBalance,
+        reservedAfter: currentReserved,
+        createdAt: now,
+        schemaVersion: SCHEMA_VERSION_CURRENT,
+      });
+
+      tx.set(ledgerRef, ledgerDocData);
+      tx.set(idempotencyRef, {
+        key: idempotencyKey,
+        grantedAt: now,
+        amount: TRIAL_CREDITS,
+      });
+      tx.update(workspaceRef, {
+        "credits.balance": newBalance,
+        updatedAt: now,
+      });
+      tx.update(userRef, {
+        "flags.trialPending": false,
+        updatedAt: now,
+      });
+      granted = true;
+    });
+  });
+
+  return granted;
 }

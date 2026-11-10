@@ -119,6 +119,12 @@ export const CREDITS_BALANCE_MAX = 10_000_000;
 /** Maximum credit reservation for any single job. CONFIRM WITH FOUNDER */
 export const JOB_CREDIT_RESERVE_MAX = 50_000;
 
+/**
+ * Initial trial credit grant for new accounts.
+ * CONFIRM WITH FOUNDER: currently set to 100 credits for free tier trial.
+ */
+export const TRIAL_CREDITS = 100; // CONFIRM WITH FOUNDER
+
 /** Monthly credits granted by plan.  CONFIRM WITH FOUNDER */
 export const MONTHLY_CREDITS_BY_PLAN: Readonly<Record<string, number>> = {
   free: 50, //          CONFIRM WITH FOUNDER

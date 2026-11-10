@@ -19,25 +19,52 @@ import { z } from "zod";
 
 import { getAdminAuth } from "@/lib/firebase/admin";
 import { SESSION_COOKIE_OPTIONS, SESSION_DURATION_MS } from "@/lib/firebase/session";
-import { provisionOnFirstLogin, ProvisionError } from "@/server/auth/provision";
+import {
+  ensureUserProvisioned,
+  ensureTrialGrant,
+  ProvisionError,
+  MAX_TOKEN_AGE_SECONDS,
+} from "@/server/auth/provision";
 import { ipRateLimiter } from "@/server/auth/rate-limiter";
+
+export const runtime = "nodejs";
 
 // ─── Input validation ─────────────────────────────────────────────────────────
 
 const BodySchema = z.object({
   idToken: z.string().min(1, "idToken is required"),
+  attribution: z
+    .object({
+      utmSource: z.string().max(100).optional(),
+      utmMedium: z.string().max(100).optional(),
+      utmCampaign: z.string().max(100).optional(),
+      utmTerm: z.string().max(100).optional(),
+      utmContent: z.string().max(100).optional(),
+      referrer: z.string().max(500).optional(),
+    })
+    .optional(),
 });
 
 // ─── Route handler ────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
-  // 1. Rate limit
+  // 1. Rate limit (10 req/min per IP)
   const clientIp =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const traceId =
+    req.headers.get("x-trace-id") ||
+    req.headers.get("x-request-id") ||
+    undefined;
+
   if (!ipRateLimiter.allow(clientIp)) {
     return NextResponse.json(
       { ok: false, error: "RATE_LIMITED", message: "Too many requests" },
-      { status: 429 }
+      {
+        status: 429,
+        headers: {
+          "Retry-After": "60",
+        },
+      }
     );
   }
 
@@ -73,7 +100,90 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 4. Create a Firebase session cookie (long-lived, HttpOnly)
+  // 4. Validate token staleness (> 5 minutes old)
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  if (
+    decodedToken.auth_time &&
+    nowSeconds - decodedToken.auth_time > MAX_TOKEN_AGE_SECONDS
+  ) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "STALE_TOKEN",
+        message: "Authentication token is older than 5 minutes. Please sign in again.",
+      },
+      { status: 401 }
+    );
+  }
+
+  // 5. Provision user BEFORE creating session cookie.
+  // If provisioning fails, we MUST withhold the session cookie.
+  let isNewUser = false;
+  try {
+    const result = await ensureUserProvisioned({
+      uid: decodedToken.uid,
+      email: decodedToken.email ?? "",
+      emailVerified: Boolean(decodedToken.email_verified),
+      authTime: decodedToken.auth_time,
+      signInProvider: decodedToken.firebase?.sign_in_provider,
+      displayName: decodedToken.name ?? null,
+      photoURL: decodedToken.picture ?? null,
+      clientIp,
+      attribution: body.attribution,
+      traceId,
+    });
+    isNewUser = result.created;
+
+    // If existing user verified their email on this login, ensure trial credit is granted
+    if (!result.created && decodedToken.email_verified) {
+      await ensureTrialGrant(decodedToken.uid).catch((err) => {
+        console.warn("[session] ensureTrialGrant failed (non-blocking):", err);
+      });
+    }
+  } catch (err: unknown) {
+    if (err instanceof ProvisionError) {
+      if (err.code === "ACCOUNT_DELETED") {
+        return NextResponse.json(
+          { ok: false, error: "ACCOUNT_DELETED", message: err.message },
+          { status: 403 }
+        );
+      }
+      if (err.code === "INVALID_INPUT") {
+        return NextResponse.json(
+          { ok: false, error: "INVALID_INPUT", message: err.message },
+          { status: 422 }
+        );
+      }
+      if (err.code === "STALE_TOKEN") {
+        return NextResponse.json(
+          { ok: false, error: "STALE_TOKEN", message: err.message },
+          { status: 401 }
+        );
+      }
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "PROVISIONING_FAILED",
+          message: err.message,
+          retryable: err.retryable,
+        },
+        { status: err.status || 503 }
+      );
+    }
+
+    console.error("[session] unexpected provision error:", err);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "PROVISIONING_FAILED",
+        message: "Failed to provision user",
+        retryable: true,
+      },
+      { status: 503 }
+    );
+  }
+
+  // 6. Create a Firebase session cookie (long-lived, HttpOnly) ONLY after successful provisioning
   let sessionCookie: string;
   try {
     sessionCookie = await auth.createSessionCookie(body.idToken, {
@@ -86,29 +196,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 5. Provision user on first login (idempotent)
-  let isNewUser = false;
-  try {
-    const result = await provisionOnFirstLogin({
-      uid: decodedToken.uid,
-      email: decodedToken.email ?? "",
-      displayName: decodedToken.name ?? null,
-      photoURL: decodedToken.picture ?? null,
-      clientIp,
-    });
-    isNewUser = result.isNewUser;
-  } catch (err) {
-    if (err instanceof ProvisionError && err.code === "INVALID_INPUT") {
-      return NextResponse.json(
-        { ok: false, error: "BAD_REQUEST", message: err.message },
-        { status: 400 }
-      );
-    }
-    // Don't block login if provisioning fails — log and continue.
-    console.error("[session] provision error:", err);
-  }
-
-  // 6. Set cookie and return
+  // 7. Set cookie and return
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_OPTIONS.name, sessionCookie, {
     httpOnly: SESSION_COOKIE_OPTIONS.httpOnly,

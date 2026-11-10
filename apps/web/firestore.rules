@@ -54,12 +54,28 @@ service cloud.firestore {
     }
 
     // ── creditLedger ──────────────────────────────────────────────────────────
-    // A user can read their own ledger entries. No client writes.
+    // A user can read ledger entries for workspaces they belong to. No client writes.
 
     match /creditLedger/{entryId} {
-      allow read: if isSignedIn() &&
-        resource.data.userId == request.auth.uid;
+      allow read: if isSignedIn() && (
+        (resource.data.workspaceId != null && isMember(resource.data.workspaceId)) ||
+        (resource.data.userId != null && resource.data.userId == request.auth.uid)
+      );
       allow write: if false; // Admin SDK only
+    }
+
+    // ── idempotency ───────────────────────────────────────────────────────────
+    // Internal server deduplication records. No client access at all.
+
+    match /idempotency/{id} {
+      allow read, write: if false; // Admin SDK only
+    }
+
+    // ── waitlist ──────────────────────────────────────────────────────────────
+    // Pre-launch waitlist records. No client access.
+
+    match /waitlist/{email} {
+      allow read, write: if false; // Admin SDK only
     }
 
     // ── auditLogs ─────────────────────────────────────────────────────────────

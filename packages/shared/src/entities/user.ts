@@ -38,6 +38,19 @@ export const LegalAcceptanceSchema = z
 
 export type LegalAcceptance = z.infer<typeof LegalAcceptanceSchema>;
 
+export const AttributionSchema = z
+  .object({
+    utmSource: z.string().max(100).optional(),
+    utmMedium: z.string().max(100).optional(),
+    utmCampaign: z.string().max(100).optional(),
+    utmTerm: z.string().max(100).optional(),
+    utmContent: z.string().max(100).optional(),
+    referrer: z.string().max(500).optional(),
+  })
+  .describe('Attribution and marketing metadata. Server-set on signup.');
+
+export type Attribution = z.infer<typeof AttributionSchema>;
+
 // ---------------------------------------------------------------------------
 // Stored document schema (strip unknown keys on read)
 // ---------------------------------------------------------------------------
@@ -74,6 +87,12 @@ export const UserDocSchema = z
     marketingOptIn: z
       .boolean()
       .describe('Marketing email opt-in. Client-writable.'),
+    lastLoginAt: TimestampSchema.optional().describe(
+      'Last login timestamp. Server-set.'
+    ),
+    attribution: AttributionSchema.optional().describe(
+      'Marketing attribution metadata. Server-set on signup.'
+    ),
     deletedAt: TimestampSchema.optional().describe(
       'Soft-delete timestamp. Server-set. When set, account is inactive.'
     ),
@@ -99,6 +118,8 @@ export const UserCreateInputSchema = UserDocSchema.omit({
   defaultWorkspaceId: true,
   flags: true,
   legal: true,
+  lastLoginAt: true,
+  attribution: true,
   deletedAt: true,
   createdAt: true,
   updatedAt: true,
@@ -158,6 +179,8 @@ export const USER_SERVER_ONLY_FIELDS = [
   'authProviders',
   'flags',
   'legal',
+  'lastLoginAt',
+  'attribution',
   'deletedAt',
   'createdAt',
   'updatedAt',
