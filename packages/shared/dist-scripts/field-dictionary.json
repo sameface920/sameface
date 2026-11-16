@@ -201,6 +201,86 @@
   },
   {
     "entity": "user",
+    "field": "lastLoginAt",
+    "zodType": "optional",
+    "required": false,
+    "description": "Last login timestamp. Server-set.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "attribution",
+    "zodType": "optional",
+    "required": false,
+    "description": "Marketing attribution metadata. Server-set on signup.",
+    "serverOnly": true,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "attribution.utmSource",
+    "zodType": "optional",
+    "required": false,
+    "description": "",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "attribution.utmMedium",
+    "zodType": "optional",
+    "required": false,
+    "description": "",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "attribution.utmCampaign",
+    "zodType": "optional",
+    "required": false,
+    "description": "",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "attribution.utmTerm",
+    "zodType": "optional",
+    "required": false,
+    "description": "",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "attribution.utmContent",
+    "zodType": "optional",
+    "required": false,
+    "description": "",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
+    "field": "attribution.referrer",
+    "zodType": "optional",
+    "required": false,
+    "description": "",
+    "serverOnly": false,
+    "pii": false,
+    "clientWritable": false
+  },
+  {
+    "entity": "user",
     "field": "deletedAt",
     "zodType": "optional",
     "required": false,

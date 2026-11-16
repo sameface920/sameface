@@ -21,6 +21,11 @@ export default defineConfig({
   target: 'es2022',
   outDir: 'dist',
   tsconfig: 'tsconfig.json',
+  outExtension({ format }) {
+    return {
+      js: format === 'esm' ? '.mjs' : '.cjs',
+    };
+  },
   esbuildOptions(options) {
     options.conditions = ['import', 'default'];
   },

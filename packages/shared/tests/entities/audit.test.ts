@@ -4,6 +4,7 @@ import {
   auditHashInput,
   truncateIPv4,
   truncateIPv6,
+  truncateIp,
 } from '../../src/entities/audit.js';
 import type { AuditLogDoc } from '../../src/entities/audit.js';
 import { createHash } from 'node:crypto';
@@ -109,6 +110,35 @@ describe('Audit log chain', () => {
     it('truncates IPv6 to first 48 bits', () => {
       const result = truncateIPv6('2001:db8:1:2:3:4:5:6');
       expect(result).toBe('2001:db8:1::');
+    });
+
+    describe('truncateIp', () => {
+      it('truncates standard IPv4 addresses', () => {
+        expect(truncateIp('1.2.3.4')).toBe('1.2.3.0');
+        expect(truncateIp('192.168.1.254')).toBe('192.168.1.0');
+        expect(truncateIp('10.0.0.1')).toBe('10.0.0.0');
+      });
+
+      it('truncates IPv6 addresses to first 48 bits', () => {
+        expect(truncateIp('2001:db8:85a3:8d3:1319:8a2e:370:7348')).toBe('2001:db8:85a3::');
+        expect(truncateIp('2001:db8:1:2:3:4:5:6')).toBe('2001:db8:1::');
+      });
+
+      it('truncates IPv4-mapped IPv6 addresses', () => {
+        expect(truncateIp('::ffff:1.2.3.4')).toBe('1.2.3.0');
+        expect(truncateIp('::ffff:192.0.2.128')).toBe('192.0.2.0');
+      });
+
+      it('returns undefined for garbage or invalid input', () => {
+        expect(truncateIp(undefined)).toBeUndefined();
+        expect(truncateIp(null)).toBeUndefined();
+        expect(truncateIp('')).toBeUndefined();
+        expect(truncateIp('   ')).toBeUndefined();
+        expect(truncateIp('not-an-ip')).toBeUndefined();
+        expect(truncateIp('999.999.999.999')).toBeUndefined();
+        expect(truncateIp('1.2.3')).toBeUndefined();
+        expect(truncateIp('1.2.3.4.5')).toBeUndefined();
+      });
     });
 
     it('handles sparse array gracefully in verifyAuditChain', () => {

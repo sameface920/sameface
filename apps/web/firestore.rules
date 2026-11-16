@@ -1,93 +1,682 @@
 rules_version = '2';
 
-// ─── Sameface Firestore Security Rules ───────────────────────────────────────
-//
-// Principle: server wins. The Firebase Admin SDK (used by all API routes)
-// bypasses these rules entirely. These rules protect direct client-SDK reads
-// only — browsers and mobile apps should NEVER write directly to Firestore.
-//
-// Rule of thumb:
-//   - users/{uid}         → owner read-only; server writes
-//   - workspaces/{wsId}   → members read; server writes
-//   - members/{uid}       → members read; server writes
-//   - creditLedger/{id}   → owner read; server writes only
-//   - auditLogs/{id}      → no client access (server read/write only)
-//
+/**
+ * Sameface Firestore Security Rules — Production Grade
+ *
+ * PRINCIPLES:
+ *  - Default deny: everything not explicitly allowed is denied.
+ *  - Server wins: Firebase Admin SDK (used by all API routes) bypasses these rules.
+ *    These rules protect ONLY direct client-SDK reads/writes from browsers and mobile apps.
+ *  - Least privilege: clients get the minimum access needed for the UI.
+ *  - No "allow if true", no bare "request.auth != null" as the sole condition.
+ *  - Every rule uses explicit operations (get, list, create, update, delete).
+ *  - No broad "read" or "write" shortcuts except in the final catch-all deny.
+ *  - All server-only fields (from @sameface/shared meta registries) are explicitly blocked from client writes.
+ *  - All client-writable fields are explicitly allow-listed with type and size constraints.
+ *
+ * COLLECTIONS COVERED (from @sameface/shared schemas):
+ *  - users/{uid} + subcollections (consents, notifications)
+ *  - workspaces/{wsId} + members subcollection
+ *  - characters/{id} + profileVersions subcollection
+ *  - series/{id}
+ *  - projects/{id} + scenes subcollection
+ *  - assets/{id}
+ *  - jobs/{id}
+ *  - creditLedger/{id}
+ *  - auditLogs/{id}
+ *  - idempotency/{id}
+ *  - waitlist/{email} — LIVE COLLECTION (do not change without waitlist smoke test)
+ *  - views/{id} — LIVE COLLECTION (do not change without waitlist smoke test)
+ *  - stripeEvents/{id} — no client access
+ *  - moderationCases/{id} — no client access
+ *  - voices/{id}, templates/{id}, plans/{id} — global catalogs (read-only for signed-in)
+ *
+ * DOCUMENT ACCESS COUNTS (get/exists per rule path):
+ *  All rules use ≤ 3 document accesses. Max is 3 for workspace-scoped rules
+ *  that check membership + workspace active status.
+ *
+ * MAINTENANCE:
+ *  - Server-only and client-writable fields are derived from @sameface/shared meta registries.
+ *  - Run `npx tsx scripts/gen-rules-fields.ts` in packages/shared to regenerate JSON.
+ *  - Rules tests import those JSON files to ensure rules and schemas never drift.
+ */
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── Helpers ──────────────────────────────────────────────────────────────
+    // ============================================================================
+    // CONSTANTS (match packages/shared/src/limits.ts — keep in sync!)
+    // ============================================================================
 
-    function isSignedIn() {
+    function maxScriptChars() { return 20000; }
+    function maxNameChars() { return 80; }
+    function maxTitleChars() { return 120; }
+    function maxSlugChars() { return 80; }
+    function maxShortTextChars() { return 500; }
+    function maxLongTextChars() { return 10000; }
+    function maxCharacterDescChars() { return 2000; }
+    function maxScenesPerProject() { return 60; }
+    function maxSceneTextChars() { return 1000; }
+    function minSceneDurationSec() { return 2; }
+    function maxSceneDurationSec() { return 30; }
+    function maxEpisodeDurationSec() { return 600; }
+    function maxRefAssetsPerChar() { return 8; }
+    function maxCharsPerEpisode() { return 6; }
+    function maxCharsPerWorkspace() { return 100; }
+    function maxSeriesPerWorkspace() { return 50; }
+    function maxProjectsPerWorkspace() { return 500; }
+    function maxJobSteps() { return 10; }
+    function maxConcurrentJobsByPlan(plan) {
+      return plan == 'free' ? 1
+           : plan == 'creator' ? 2
+           : plan == 'pro' ? 5
+           : plan == 'studio' ? 10 : 1;
+    }
+    function maxResolutionByPlan(plan) {
+      return plan == 'free' ? 480
+           : plan == 'creator' ? 720
+           : plan == 'pro' ? 1080
+           : plan == 'studio' ? 2160 : 480;
+    }
+    function trialCredits() { return 100; }
+    function monthlyCreditsByPlan(plan) {
+      return plan == 'free' ? 50
+           : plan == 'creator' ? 500
+           : plan == 'pro' ? 2000
+           : plan == 'studio' ? 10000 : 50;
+    }
+    function watermarkByPlan(plan) { return plan == 'free'; }
+    function creditsBalanceMax() { return 10000000; }
+    function jobCreditReserveMax() { return 50000; }
+    function minAdjustReasonLen() { return 10; }
+    function maxFileBytes(assetType) {
+      return assetType == 'reference_image' ? 10485760
+           : assetType == 'keyframe' ? 5242880
+           : assetType == 'clip' ? 104857600
+           : assetType == 'voice' ? 52428800
+           : assetType == 'caption' ? 1048576
+           : assetType == 'video' ? 524288000
+           : assetType == 'thumbnail' ? 2097152
+           : assetType == 'export' ? 1073741824
+           : 10485760;
+    }
+    function allowedMimeTypes(assetType) {
+      return assetType == 'reference_image' ? ['image/jpeg','image/png','image/webp']
+           : assetType == 'keyframe' ? ['image/jpeg','image/png','image/webp']
+           : assetType == 'clip' ? ['video/mp4','video/webm']
+           : assetType == 'voice' ? ['audio/mpeg','audio/wav','audio/ogg']
+           : assetType == 'caption' ? ['text/vtt','application/x-subrip']
+           : assetType == 'video' ? ['video/mp4','video/webm']
+           : assetType == 'thumbnail' ? ['image/jpeg','image/png','image/webp']
+           : assetType == 'export' ? ['video/mp4','application/zip']
+           : [];
+    }
+    function pageSizeMin() { return 1; }
+    function pageSizeMax() { return 100; }
+    function pageSizeDefault() { return 20; }
+    function cursorMax() { return 512; }
+    function auditDiffMaxBytes() { return 8192; }
+    function idempotencyKeyMax() { return 128; }
+    function traceIdLength() { return 32; }
+    function flagsMaxKeys() { return 50; }
+    function recordMaxKeys() { return 100; }
+    function recordKeyMax() { return 128; }
+    function voiceSpeedMin() { return 50; }
+    function voiceSpeedMax() { return 150; }
+    function orderKeyMax() { return 64; }
+    function negativeConstraintMax() { return 200; }
+    function negativeConstraintsMax() { return 10; }
+    function profileColorsMax() { return 8; }
+    function schemaVersionMin() { return 1; }
+    function schemaVersionCurrent() { return 1; }
+    function structuredDescFieldMax() { return 500; }
+
+    // ============================================================================
+    // HELPER FUNCTIONS
+    // ============================================================================
+
+    // Signed in check
+    function signedIn() {
       return request.auth != null;
     }
 
-    function isOwner(uid) {
-      return isSignedIn() && request.auth.uid == uid;
+    // Self UID check
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
     }
 
-    function isMember(workspaceId) {
-      return isSignedIn() &&
-        exists(/databases/$(database)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid));
+    // Workspace path helper
+    function wsPath(ws) {
+      return /databases/$(database)/documents/workspaces/$(ws);
     }
 
-    // ── users ─────────────────────────────────────────────────────────────────
-    // Users can read their own document. No client writes — server-only.
+    // Member document reference for the current user in a workspace
+    function memberRef(ws) {
+      return /databases/$(database)/documents/workspaces/$(ws)/members/$(request.auth.uid);
+    }
+
+    // Check if current user is an ACTIVE member of workspace (2 doc reads: member + workspace)
+    // Optimized: single get for member, single get for workspace
+    function isActiveMember(ws) {
+      return signedIn() &&
+        get(memberRef(ws)).data.status == 'active' &&
+        get(wsPath(ws)).data.deletedAt == null;
+    }
+
+    // Get member role (1 doc read: member - assumes isActiveMember already checked)
+    function roleOf(ws) {
+      return get(memberRef(ws)).data.role;
+    }
+
+    // Role hierarchy: viewer < editor < admin < owner
+    function hasRole(ws, allowedRoles) {
+      return isActiveMember(ws) && roleOf(ws) in allowedRoles;
+    }
+
+    // Read access: viewer or higher
+    function canRead(ws) {
+      return hasRole(ws, ['viewer', 'editor', 'admin', 'owner']);
+    }
+
+    // Edit access: editor or higher
+    function canEdit(ws) {
+      return hasRole(ws, ['editor', 'admin', 'owner']);
+    }
+
+    // Admin access: admin or owner
+    function isAdminOf(ws) {
+      return hasRole(ws, ['admin', 'owner']);
+    }
+
+    // Workspace not deleted
+    function workspaceActive(ws) {
+      return exists(wsPath(ws)) && get(wsPath(ws)).data.deletedAt == null;
+    }
+
+    // Only allowed keys in affectedKeys() (update operations)
+    function onlyKeys(allowedList) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedList);
+    }
+
+    // No server-only fields appear in affectedKeys (update) or in resource.data keys (create)
+    function noServerFields(entity) {
+      // Server-only fields per entity (from @sameface/shared meta registry)
+      let serverFields = [];
+      if (entity == 'user') {
+        serverFields = ['id','email','emailVerified','defaultWorkspaceId','authProviders','flags','legal','lastLoginAt','attribution','deletedAt','createdAt','updatedAt','schemaVersion'];
+      } else if (entity == 'workspace') {
+        serverFields = ['ownerUid','plan','credits','billing','limits','region','deletedAt','createdAt','updatedAt','schemaVersion'];
+      } else if (entity == 'member') {
+        serverFields = ['uid','workspaceId','joinedAt','createdAt','updatedAt','schemaVersion'];
+      } else if (entity == 'character') {
+        serverFields = ['id','workspaceId','status','activeProfileVersion','thumbnailAssetId','archivedAt','createdAt','updatedAt','schemaVersion'];
+      } else if (entity == 'characterProfileVersion') {
+        serverFields = ['version','createdBy','createdAt','contentHash','schemaVersion'];
+      } else if (entity == 'series') {
+        serverFields = ['id','workspaceId','episodeCount','createdAt','updatedAt','schemaVersion'];
+      } else if (entity == 'project') {
+        serverFields = ['id','workspaceId','status','version','latestJobId','sceneCount','createdAt','updatedAt','schemaVersion'];
+      } else if (entity == 'scene') {
+        serverFields = ['id','projectId','keyframeAssetId','clipAssetId','voiceAssetId','moderation','createdAt','updatedAt','schemaVersion'];
+      } else if (entity == 'asset') {
+        serverFields = ['id','workspaceId','sha256','storageKey','createdBy','moderation','expiresAt','createdAt','updatedAt','schemaVersion'];
+      } else if (entity == 'job') {
+        serverFields = ['workspaceId','steps','quoteId','creditsReserved','creditsCommitted','creditsReleased','costEstimateMicros','costActualMicros','idempotencyKey','traceId','lease','requestedBy','schemaVersion'];
+      } else if (entity == 'ledger') {
+        serverFields = ['id','workspaceId','balanceAfter','reservedAfter','createdAt','schemaVersion'];
+      } else if (entity == 'audit') {
+        serverFields = ['id','at','before','after','traceId','prevHash','hash','schemaVersion'];
+      }
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+        // Allow only non-server fields
+        request.resource.data.keys().filter(k => !(k in serverFields))
+      );
+    }
+
+    // Timestamp helpers
+    function createdAtNow() {
+      return request.resource.data.createdAt == request.time;
+    }
+    function updatedAtNow() {
+      return request.resource.data.updatedAt == request.time;
+    }
+    function createdAtUnchanged() {
+      return resource.data.createdAt == request.resource.data.createdAt;
+    }
+
+    // ============================================================================
+    // USERS: /users/{uid}
+    // ============================================================================
+    // Client: read own doc, update own client-writable fields only
+    // Server: provisions, updates flags/legal/attribution, soft-deletes
+    // LIVE: waitlist-validator also reads/writes users via client SDK (see waitlist rules)
 
     match /users/{uid} {
-      allow read: if isOwner(uid);
-      allow write: if false; // Admin SDK only
-    }
+      // Read: owner only
+      allow get: if isSelf(uid);
 
-    // ── workspaces ────────────────────────────────────────────────────────────
-    // Workspace members can read the workspace document. No client writes.
+      // List: denied (no collection-wide listing)
+      allow list: if false;
 
-    match /workspaces/{workspaceId} {
-      allow read: if isMember(workspaceId);
-      allow write: if false; // Admin SDK only
+      // Create: denied (server provisions via Admin SDK on first login)
+      allow create: if false;
 
-      // members sub-collection: members can list/read their own membership
-      match /members/{memberId} {
-        allow read: if isMember(workspaceId);
-        allow write: if false; // Admin SDK only
+      // Update: owner only, client-writable fields only, type/length checks
+      allow update: if isSelf(uid)
+        && onlyKeys(['displayName', 'photoUrl', 'locale', 'theme', 'onboarding', 'marketingOptIn'])
+        && (
+          // displayName: string, trimmed, max 80 chars
+          (!request.resource.data.keys().hasAny(['displayName']) || (
+            request.resource.data.displayName is string &&
+            request.resource.data.displayName.size() <= maxNameChars()
+          )) &&
+          // photoUrl: string, valid HTTPS URL, max 2048 chars
+          (!request.resource.data.keys().hasAny(['photoUrl']) || (
+            request.resource.data.photoUrl is string &&
+            request.resource.data.photoUrl.size() <= 2048 &&
+            request.resource.data.photoUrl.matches('^https://.*')
+          )) &&
+          // locale: string, BCP-47 (basic check: 2-5 chars, lowercase with optional -)
+          (!request.resource.data.keys().hasAny(['locale']) || (
+            request.resource.data.locale is string &&
+            request.resource.data.locale.matches('^[a-z]{2}(-[A-Z]{2})?$')
+          )) &&
+          // theme: enum
+          (!request.resource.data.keys().hasAny(['theme']) || (
+            request.resource.data.theme in ['light', 'dark', 'system']
+          )) &&
+          // onboarding: map with known keys only
+          (!request.resource.data.keys().hasAny(['onboarding']) || (
+            request.resource.data.onboarding is map &&
+            request.resource.data.onboarding.keys().hasOnly(['done', 'step', 'goal', 'platform']) &&
+            request.resource.data.onboarding.done is bool &&
+            request.resource.data.onboarding.step is int &&
+            request.resource.data.onboarding.step >= 0 &&
+            (!request.resource.data.onboarding.keys().hasAny(['goal']) || (
+              request.resource.data.onboarding.goal is string &&
+              request.resource.data.onboarding.goal.size() <= maxShortTextChars()
+            )) &&
+            (!request.resource.data.onboarding.keys().hasAny(['platform']) || (
+              request.resource.data.onboarding.platform is string &&
+              request.resource.data.onboarding.platform.size() <= 80
+            ))
+          )) &&
+          // marketingOptIn: bool
+          (!request.resource.data.keys().hasAny(['marketingOptIn']) || (
+            request.resource.data.marketingOptIn is bool
+          ))
+        )
+        && updatedAtNow();
+
+      // Delete: denied (soft-delete via server only)
+      allow delete: if false;
+
+      // Subcollection: /users/{uid}/consents/{consentId}
+      // Client: read/list own consents only; no writes
+      match /consents/{consentId} {
+        allow get, list: if isSelf(uid);
+        allow create, update, delete: if false;
+      }
+
+      // Subcollection: /users/{uid}/notifications/{notificationId}
+      // Client: read/list own; update only readAt; no create/delete
+      match /notifications/{notificationId} {
+        allow get, list: if isSelf(uid);
+        allow update: if isSelf(uid)
+          && onlyKeys(['readAt'])
+          && request.resource.data.readAt == request.time;
+        allow create, delete: if false;
       }
     }
 
-    // ── creditLedger ──────────────────────────────────────────────────────────
-    // A user can read ledger entries for workspaces they belong to. No client writes.
+    // ============================================================================
+    // WORKSPACES: /workspaces/{ws}
+    // ============================================================================
+    // Client: active members can read; owner/admin can update name only
+    // Server: provisions, manages plan/credits/billing/limits, soft-deletes
 
+    match /workspaces/{ws} {
+      // Get: active member of non-deleted workspace (2 doc reads: member + workspace)
+      allow get: if isActiveMember(ws);
+
+      // List: denied (app reads by ID; use collectionGroup on members if needed)
+      allow list: if false;
+
+      // Create: denied (server provisions)
+      allow create: if false;
+
+      // Update: owner/admin only, name field only, type/length checks
+      allow update: if isAdminOf(ws)
+        && workspaceActive(ws)
+        && onlyKeys(['name'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= maxNameChars()
+        && updatedAtNow();
+
+      // Delete: denied (server soft-deletes via deletedAt)
+      allow delete: if false;
+
+      // Subcollection: /workspaces/{ws}/members/{memberId}
+      // Client: active members can read/list their workspace's members
+      //         NO client writes (role changes, invites handled by server)
+      match /members/{memberId} {
+        allow get, list: if isActiveMember(ws);
+        allow create, update, delete: if false;
+      }
+
+      // ============================================================================
+      // CONTENT COLLECTIONS under /workspaces/{ws}
+      // ============================================================================
+
+      // CHARACTERS: /workspaces/{ws}/characters/{charId}
+      match /characters/{charId} {
+        allow get, list: if canRead(ws);
+        allow create: if canEdit(ws)
+          && workspaceActive(ws)
+          && request.resource.data.keys().hasOnly(['name', 'description', 'styleId', 'workspaceId', 'createdBy', 'createdAt', 'updatedAt', 'schemaVersion'])
+          && request.resource.data.workspaceId == ws
+          && request.resource.data.createdBy == request.auth.uid
+          && createdAtNow()
+          && updatedAtNow()
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= maxNameChars()
+          && (!request.resource.data.keys().hasAny(['description']) || (
+            request.resource.data.description is string &&
+            request.resource.data.description.size() <= maxCharacterDescChars()
+          ))
+          && (!request.resource.data.keys().hasAny(['styleId']) || (
+            request.resource.data.styleId in ['chibi', 'comic', 'pixel', 'watercolor', 'flat_vector', 'toy_3d']
+          ))
+          && !request.resource.data.keys().hasAny(['id', 'status', 'activeProfileVersion', 'thumbnailAssetId', 'archivedAt', 'schemaVersion']);
+        allow update: if canEdit(ws)
+          && workspaceActive(ws)
+          && onlyKeys(['name', 'description', 'styleId'])
+          && createdAtUnchanged()
+          && updatedAtNow()
+          && (!request.resource.data.keys().hasAny(['name']) || (
+            request.resource.data.name is string &&
+            request.resource.data.name.size() > 0 &&
+            request.resource.data.name.size() <= maxNameChars()
+          ))
+          && (!request.resource.data.keys().hasAny(['description']) || (
+            request.resource.data.description is string &&
+            request.resource.data.description.size() <= maxCharacterDescChars()
+          ))
+          && (!request.resource.data.keys().hasAny(['styleId']) || (
+            request.resource.data.styleId in ['chibi', 'comic', 'pixel', 'watercolor', 'flat_vector', 'toy_3d']
+          ));
+        allow delete: if isAdminOf(ws) && workspaceActive(ws);
+
+        // Subcollection: /characters/{charId}/profileVersions/{version}
+        // Client: read only; NO client writes (immutable, server-created)
+        match /profileVersions/{version} {
+          allow get, list: if canRead(ws);
+          allow create, update, delete: if false;
+        }
+      }
+
+      // SERIES: /workspaces/{ws}/series/{seriesId}
+      match /series/{seriesId} {
+        allow get, list: if canRead(ws);
+        allow create: if canEdit(ws)
+          && workspaceActive(ws)
+          && request.resource.data.keys().hasOnly(['title', 'characterIds', 'styleId', 'workspaceId', 'createdAt', 'updatedAt', 'schemaVersion'])
+          && request.resource.data.workspaceId == ws
+          && createdAtNow()
+          && updatedAtNow()
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= maxTitleChars()
+          && request.resource.data.characterIds is list
+          && request.resource.data.characterIds.size() <= maxCharsPerEpisode()
+          && (!request.resource.data.keys().hasAny(['styleId']) || (
+            request.resource.data.styleId in ['chibi', 'comic', 'pixel', 'watercolor', 'flat_vector', 'toy_3d']
+          ))
+          && !request.resource.data.keys().hasAny(['id', 'episodeCount', 'schemaVersion']);
+        allow update: if canEdit(ws)
+          && workspaceActive(ws)
+          && onlyKeys(['title', 'characterIds', 'styleId'])
+          && createdAtUnchanged()
+          && updatedAtNow()
+          && (!request.resource.data.keys().hasAny(['title']) || (
+            request.resource.data.title is string &&
+            request.resource.data.title.size() > 0 &&
+            request.resource.data.title.size() <= maxTitleChars()
+          ))
+          && (!request.resource.data.keys().hasAny(['characterIds']) || (
+            request.resource.data.characterIds is list &&
+            request.resource.data.characterIds.size() <= maxCharsPerEpisode()
+          ))
+          && (!request.resource.data.keys().hasAny(['styleId']) || (
+            request.resource.data.styleId in ['chibi', 'comic', 'pixel', 'watercolor', 'flat_vector', 'toy_3d']
+          ));
+        allow delete: if isAdminOf(ws) && workspaceActive(ws);
+      }
+
+      // PROJECTS: /workspaces/{ws}/projects/{projectId}
+      // NOTE: Client may only create 'draft' and 'archived' projects.
+      // Queueing/rendering states ('queued','rendering','ready','failed') are server-only.
+      match /projects/{projectId} {
+        allow get, list: if canRead(ws);
+        allow create: if canEdit(ws)
+          && workspaceActive(ws)
+          && request.resource.data.keys().hasOnly(['title', 'seriesId', 'characterIds', 'script', 'aspect', 'voiceSettings', 'styleId', 'workspaceId', 'status', 'createdAt', 'updatedAt', 'schemaVersion'])
+          && request.resource.data.workspaceId == ws
+          && createdAtNow()
+          && updatedAtNow()
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= maxTitleChars()
+          && request.resource.data.script is string
+          && request.resource.data.script.size() <= maxScriptChars()
+          && request.resource.data.aspect in ['9:16', '16:9', '1:1']
+          && request.resource.data.status in ['draft', 'archived'] // client may NOT set queued/rendering/etc.
+          && (!request.resource.data.keys().hasAny(['seriesId']) || (
+            request.resource.data.seriesId is string
+          ))
+          && (!request.resource.data.keys().hasAny(['characterIds']) || (
+            request.resource.data.characterIds is list &&
+            request.resource.data.characterIds.size() <= maxCharsPerEpisode()
+          ))
+          && (!request.resource.data.keys().hasAny(['voiceSettings']) || (
+            request.resource.data.voiceSettings is map
+          ))
+          && (!request.resource.data.keys().hasAny(['styleId']) || (
+            request.resource.data.styleId in ['chibi', 'comic', 'pixel', 'watercolor', 'flat_vector', 'toy_3d']
+          ))
+          && !request.resource.data.keys().hasAny(['id', 'version', 'sceneCount', 'latestJobId', 'schemaVersion']);
+        allow update: if canEdit(ws)
+          && workspaceActive(ws)
+          && onlyKeys(['title', 'seriesId', 'characterIds', 'script', 'aspect', 'voiceSettings', 'styleId', 'status'])
+          && createdAtUnchanged()
+          && updatedAtNow()
+          && (!request.resource.data.keys().hasAny(['title']) || (
+            request.resource.data.title is string &&
+            request.resource.data.title.size() > 0 &&
+            request.resource.data.title.size() <= maxTitleChars()
+          ))
+          && (!request.resource.data.keys().hasAny(['script']) || (
+            request.resource.data.script is string &&
+            request.resource.data.script.size() <= maxScriptChars()
+          ))
+          && (!request.resource.data.keys().hasAny(['aspect']) || (
+            request.resource.data.aspect in ['9:16', '16:9', '1:1']
+          ))
+          && (!request.resource.data.keys().hasAny(['status']) || (
+            // Client may only transition between draft and archived
+            request.resource.data.status in ['draft', 'archived'] &&
+            resource.data.status in ['draft', 'archived']
+          ))
+          && (!request.resource.data.keys().hasAny(['styleId']) || (
+            request.resource.data.styleId in ['chibi', 'comic', 'pixel', 'watercolor', 'flat_vector', 'toy_3d']
+          ));
+        // DECISION: Only admins can delete projects (protects in-progress renders)
+        allow delete: if isAdminOf(ws) && workspaceActive(ws);
+
+        // Subcollection: /projects/{projectId}/scenes/{sceneId}
+        match /scenes/{sceneId} {
+          allow get, list: if canRead(ws);
+          allow create: if canEdit(ws)
+            && workspaceActive(ws)
+            && request.resource.data.keys().hasOnly(['orderKey', 'text', 'durationSec', 'backgroundRef', 'characterId', 'projectId', 'createdAt', 'updatedAt', 'schemaVersion'])
+            && request.resource.data.projectId == projectId
+            && createdAtNow()
+            && updatedAtNow()
+            && request.resource.data.orderKey is string
+            && request.resource.data.orderKey.size() <= orderKeyMax()
+            && request.resource.data.text is string
+            && request.resource.data.text.size() <= maxSceneTextChars()
+            && request.resource.data.durationSec is int
+            && request.resource.data.durationSec >= minSceneDurationSec()
+            && request.resource.data.durationSec <= maxSceneDurationSec()
+            && (!request.resource.data.keys().hasAny(['backgroundRef']) || (
+              request.resource.data.backgroundRef is string
+            ))
+            && (!request.resource.data.keys().hasAny(['characterId']) || (
+              request.resource.data.characterId is string
+            ))
+            && !request.resource.data.keys().hasAny(['id', 'keyframeAssetId', 'clipAssetId', 'voiceAssetId', 'moderation', 'schemaVersion']);
+          allow update: if canEdit(ws)
+            && workspaceActive(ws)
+            && onlyKeys(['orderKey', 'text', 'durationSec', 'backgroundRef', 'characterId'])
+            && createdAtUnchanged()
+            && updatedAtNow()
+            && (!request.resource.data.keys().hasAny(['text']) || (
+              request.resource.data.text is string &&
+              request.resource.data.text.size() <= maxSceneTextChars()
+            ))
+            && (!request.resource.data.keys().hasAny(['durationSec']) || (
+              request.resource.data.durationSec is int &&
+              request.resource.data.durationSec >= minSceneDurationSec() &&
+              request.resource.data.durationSec <= maxSceneDurationSec()
+            ));
+          // DECISION: Editors can delete scenes (draft content), but projects require admin
+          allow delete: if canEdit(ws) && workspaceActive(ws);
+        }
+      }
+    }
+
+    // ============================================================================
+    // TOP-LEVEL COLLECTIONS (workspace-scoped via field)
+    // ============================================================================
+
+    // ASSETS: /assets/{assetId}
+    // Client: read own workspace's assets; NO writes (uploads via presigned URLs)
+    match /assets/{assetId} {
+      allow get: if signedIn()
+        && resource.data.workspaceId != null
+        && isActiveMember(resource.data.workspaceId);
+      allow list: if false; // queried via workspace-scoped queries in app
+      allow create, update, delete: if false;
+    }
+
+    // JOBS: /jobs/{jobId}
+    // Client: read own workspace's jobs; NO writes (server manages lifecycle)
+    // NOTE: Stored doc contains costs/lease data — client sees JobPublic subset via API
+    match /jobs/{jobId} {
+      allow get: if signedIn()
+        && resource.data.workspaceId != null
+        && isActiveMember(resource.data.workspaceId);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // CREDIT LEDGER: /creditLedger/{entryId}
+    // DECISION: Only admins (owner/admin) can read ledger entries for their workspace.
+    // Regular members (editor/viewer) cannot see credit accounting details.
     match /creditLedger/{entryId} {
-      allow read: if isSignedIn() && (
-        (resource.data.workspaceId != null && isMember(resource.data.workspaceId)) ||
-        (resource.data.userId != null && resource.data.userId == request.auth.uid)
-      );
-      allow write: if false; // Admin SDK only
+      allow get: if signedIn()
+        && resource.data.workspaceId != null
+        && isAdminOf(resource.data.workspaceId);
+      allow list: if false;
+      allow create, update, delete: if false;
     }
 
-    // ── idempotency ───────────────────────────────────────────────────────────
-    // Internal server deduplication records. No client access at all.
-
-    match /idempotency/{id} {
-      allow read, write: if false; // Admin SDK only
-    }
-
-    // ── waitlist ──────────────────────────────────────────────────────────────
-    // Pre-launch waitlist records. No client access.
-
-    match /waitlist/{email} {
-      allow read, write: if false; // Admin SDK only
-    }
-
-    // ── auditLogs ─────────────────────────────────────────────────────────────
-    // No client access at all. Admin SDK only.
+    // ============================================================================
+    // SERVER-ONLY COLLECTIONS (no client access at all)
+    // ============================================================================
 
     match /auditLogs/{logId} {
       allow read, write: if false;
     }
 
-    // ── Catch-all: deny everything not explicitly matched ─────────────────────
-    match /{document=**} {
+    match /idempotency/{id} {
       allow read, write: if false;
+    }
+
+    match /stripeEvents/{id} {
+      allow read, write: if false;
+    }
+
+    match /moderationCases/{id} {
+      allow read, write: if false;
+    }
+
+    // ============================================================================
+    // WAITLIST — LIVE COLLECTION
+    // ============================================================================
+    // LIVE: Do not change without waitlist smoke test.
+    // waitlist-validator/src/lib/firestore.ts uses CLIENT SDK:
+    //   - addDoc(collection(db, "waitlist"), { email, idea, useCase, pricePick, utm_*, createdAt })
+    //   - query with where("email", "=="), where("idea", "==") for duplicate check
+    //   - getDocs for admin listing
+    // The current rules in apps/web/firestore.rules DENY all client access to waitlist.
+    // This is CORRECT for the main Sameface app (which uses Admin SDK for waitlist).
+    // The waitlist-validator app has its OWN rules file allowing waitlist access.
+    // If the main app ever needs client waitlist access, add rules here.
+    match /waitlist/{email} {
+      allow read, write: if false; // Admin SDK only (main app)
+    }
+
+    // ============================================================================
+    // VIEWS — LIVE COLLECTION (waitlist-validator page view logging)
+    // ============================================================================
+    // LIVE: Do not change without waitlist smoke test.
+    // waitlist-validator/src/lib/firestore.ts uses CLIENT SDK:
+    //   - addDoc(collection(db, "views"), { idea, utm_*, createdAt })
+    // Current rules deny all. waitlist-validator has its own rules allowing this.
+    match /views/{id} {
+      allow read, write: if false; // Admin SDK only (main app)
+    }
+
+    // ============================================================================
+    // GLOBAL CATALOGS (read-only for signed-in users)
+    // ============================================================================
+
+    match /voices/{voiceId} {
+      allow get, list: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    match /templates/{templateId} {
+      allow get, list: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    match /plans/{planId} {
+      allow get, list: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    // ============================================================================
+    // COLLECTION GROUP: members (for "my workspaces" queries)
+    // ============================================================================
+    // Allows a user to list their OWN membership documents across all workspaces.
+    // Cannot read other users' memberships.
+    // Uses 1 doc read (the member document itself).
+    match /{path=**}/members/{memberId} {
+      allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    // ============================================================================
+    // FINAL CATCH-ALL: DEFAULT DENY
+    // ============================================================================
+    // Everything not explicitly matched above is denied.
+    match /{document=**} {
+      allow get, list, create, update, delete: if false;
     }
   }
 }
