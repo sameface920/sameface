@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "buildCommand": "npm run build",
-  "devCommand": "npm run dev",
-  "installCommand": "npm run install:all",
+  "buildCommand": "npm run build:waitlist",
+  "devCommand": "npm run dev:waitlist",
+  "installCommand": "npm run install:waitlist",
   "framework": "nextjs"
 }

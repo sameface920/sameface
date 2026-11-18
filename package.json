@@ -11,9 +11,9 @@
     "indexes:diff": "npx tsx scripts/diff-live-indexes.ts",
     "indexes:import-baseline": "npx tsx scripts/import-baseline-indexes.ts",
     "check-query-catalog": "npx tsx scripts/check-query-catalog.ts",
-    "build": "cd waitlist-validator && npm run build",
-    "dev": "cd waitlist-validator && npm run dev",
-    "install:all": "cd waitlist-validator && npm install --legacy-peer-deps"
+    "build:waitlist": "npm --prefix waitlist-validator run build",
+    "dev:waitlist": "npm --prefix waitlist-validator run dev",
+    "install:waitlist": "npm --prefix waitlist-validator install --legacy-peer-deps"
   },
   "devDependencies": {
     "@typescript/typescript6": "^6.0.2",
