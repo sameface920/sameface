@@ -1,10 +1,7 @@
 {
   "version": 2,
-  "projects": [
-    {
-      "name": "waitlist-validator",
-      "rootDirectory": "waitlist-validator",
-      "framework": "nextjs"
-    }
-  ]
+  "framework": "nextjs",
+  "buildCommand": "cd waitlist-validator && npm run build",
+  "devCommand": "cd waitlist-validator && npm run dev",
+  "installCommand": "cd waitlist-validator && npm install --legacy-peer-deps"
 }
