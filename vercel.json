@@ -1,7 +1,7 @@
 {
   "version": 2,
   "framework": "nextjs",
-  "buildCommand": "cd waitlist-validator && npm run build",
+  "buildCommand": "git submodule update --init --recursive && cd waitlist-validator && npm run build",
   "devCommand": "cd waitlist-validator && npm run dev",
-  "installCommand": "cd waitlist-validator && npm install --legacy-peer-deps"
+  "installCommand": "git submodule update --init --recursive && cd waitlist-validator && npm install --legacy-peer-deps"
 }
