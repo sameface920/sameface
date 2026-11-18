@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run build:waitlist",
+  "buildCommand": "git submodule update --init --recursive && npm run build:waitlist",
   "devCommand": "npm run dev:waitlist",
   "installCommand": "npm run install:waitlist",
   "framework": "nextjs"
