@@ -1,0 +1,22 @@
+{
+  "projects": [
+    {
+      "id": "demo-sameface",
+      "name": "Local Emulator",
+      "environment": "local",
+      "isDemo": true
+    },
+    {
+      "id": "sameface-staging",
+      "name": "Staging",
+      "environment": "staging",
+      "isDemo": false
+    },
+    {
+      "id": "sameface-production",
+      "name": "Production",
+      "environment": "production",
+      "isDemo": false
+    }
+  ]
+}

@@ -1,0 +1,551 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "waitlist",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "email",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "idea",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "waitlist",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "views",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "users",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "email",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "creditLedger",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "userId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "reason",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "scopeKey",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "seq",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "scopeKey",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "action",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "actor.id",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditChains",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditKeys",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditOutbox",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "nextAttemptAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditCheckpoints",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "scopeKey",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "seq",
+          "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "users",
+      "fieldPath": "onboarding.goal",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "onboarding.platform",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "attribution.referrer",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "flags",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "workspaces",
+      "fieldPath": "billing.stripeCustomerId",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "workspaces",
+      "fieldPath": "billing.subscriptionId",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "characters",
+      "fieldPath": "description",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "characters",
+      "fieldPath": "structuredDescription.face",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "characters",
+      "fieldPath": "structuredDescription.body",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "characters",
+      "fieldPath": "structuredDescription.outfit",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "projects",
+      "fieldPath": "script",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "projects",
+      "fieldPath": "voiceSettings",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "scenes",
+      "fieldPath": "text",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "scenes",
+      "fieldPath": "backgroundRef",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "assets",
+      "fieldPath": "storageKey",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "jobs",
+      "fieldPath": "steps",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "jobs",
+      "fieldPath": "lease",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "jobs",
+      "fieldPath": "error",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "creditLedger",
+      "fieldPath": "stripeEventId",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "before",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "after",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "ipTruncated",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "target",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "reason",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "traceId",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "requestId",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "criticality",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "prevHash",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "hash",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "schemaVersion",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "actor.id",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "target.id",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "target.workspaceId",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "auditLogs",
+      "fieldPath": "target.type",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "waitlist",
+      "fieldPath": "useCase",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "waitlist",
+      "fieldPath": "pricePick",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "waitlist",
+      "fieldPath": "utm_source",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "waitlist",
+      "fieldPath": "utm_medium",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "waitlist",
+      "fieldPath": "utm_campaign",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "waitlist",
+      "fieldPath": "referrer",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "views",
+      "fieldPath": "idea",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "views",
+      "fieldPath": "utm_source",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    },
+    {
+      "collectionGroup": "views",
+      "fieldPath": "referrer",
+      "indexes": [
+        "ASCENDING",
+        "DESCENDING",
+        "ARRAY"
+      ]
+    }
+  ]
+}

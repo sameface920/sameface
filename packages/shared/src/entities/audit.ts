@@ -17,14 +17,36 @@ import {
   WorkspaceIdSchema,
 } from '../primitives/ids.js';
 import { TimestampSchema } from '../primitives/timestamps.js';
-import { sha256Schema, traceIdSchema } from '../primitives/strings.js';
+import { sha256Schema, traceIdSchema, requestIdSchema } from '../primitives/strings.js';
 import { ActorTypeSchema, RoleSchema } from '../enums/index.js';
 import { UserAgentFamilySchema } from '../enums/statuses.js';
-import { SCHEMA_VERSION_CURRENT } from '../limits.js';
+import { SCHEMA_VERSION_CURRENT, AUDIT_DIFF_MAX_BYTES } from '../limits.js';
 
 // ---------------------------------------------------------------------------
-// Action registry
+// Criticality
 // ---------------------------------------------------------------------------
+
+export const CRITICALITY = ['critical', 'best-effort'] as const;
+
+export const CriticalitySchema = z.enum(CRITICALITY).describe(
+  'Audit criticality: critical = fail-closed (same transaction), best-effort = async outbox'
+);
+
+export type Criticality = z.infer<typeof CriticalitySchema>;
+
+// ---------------------------------------------------------------------------
+// Action metadata registry
+// ---------------------------------------------------------------------------
+
+export type RedactionProfile = 'minimal' | 'standard' | 'full' | 'admin';
+
+export interface AuditActionMeta {
+  name: string;
+  criticality: Criticality;
+  requiresReason: boolean;
+  redactionProfile: RedactionProfile;
+  description: string;
+}
 
 export const AUDIT_ACTIONS = [
   'auth.login',
@@ -45,6 +67,27 @@ export const AUDIT_ACTIONS = [
   'plan.changed',
   'user.created',
   'workspace.created',
+] as const;
+
+export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
+  'auth.login': { name: 'User login', criticality: 'best-effort', requiresReason: false, redactionProfile: 'minimal', description: 'User signed in' },
+  'auth.session.revoked': { name: 'Session revoked', criticality: 'critical', requiresReason: true, redactionProfile: 'standard', description: 'All user sessions revoked' },
+  'member.invited': { name: 'Member invited', criticality: 'critical', requiresReason: true, redactionProfile: 'standard', description: 'Member invited to workspace' },
+  'member.role_changed': { name: 'Member role changed', criticality: 'critical', requiresReason: true, redactionProfile: 'standard', description: 'Member role changed' },
+  'member.removed': { name: 'Member removed', criticality: 'critical', requiresReason: true, redactionProfile: 'standard', description: 'Member removed from workspace' },
+  'character.locked': { name: 'Character locked', criticality: 'critical', requiresReason: true, redactionProfile: 'standard', description: 'Character design locked for rendering' },
+  'project.deleted': { name: 'Project deleted', criticality: 'critical', requiresReason: true, redactionProfile: 'full', description: 'Project permanently deleted' },
+  'job.cancelled': { name: 'Job cancelled', criticality: 'best-effort', requiresReason: false, redactionProfile: 'minimal', description: 'Render job cancelled' },
+  'credits.adjusted': { name: 'Credits adjusted', criticality: 'critical', requiresReason: true, redactionProfile: 'admin', description: 'Workspace credits manually adjusted' },
+  'billing.refund': { name: 'Billing refund', criticality: 'critical', requiresReason: true, redactionProfile: 'admin', description: 'Refund issued' },
+  'admin.kill_switch': { name: 'Admin kill switch', criticality: 'critical', requiresReason: true, redactionProfile: 'admin', description: 'Platform kill switch activated' },
+  'admin.impersonation_started': { name: 'Admin impersonation', criticality: 'critical', requiresReason: true, redactionProfile: 'admin', description: 'Admin started impersonating user' },
+  'data.export_requested': { name: 'Data export requested', criticality: 'critical', requiresReason: false, redactionProfile: 'full', description: 'User requested data export' },
+  'data.deleted': { name: 'Data deleted', criticality: 'critical', requiresReason: true, redactionProfile: 'full', description: 'User data deleted per GDPR/privacy request' },
+  'moderation.decision': { name: 'Moderation decision', criticality: 'critical', requiresReason: true, redactionProfile: 'standard', description: 'Content moderation decision' },
+  'plan.changed': { name: 'Plan changed', criticality: 'critical', requiresReason: true, redactionProfile: 'admin', description: 'Workspace plan changed' },
+  'user.created': { name: 'User created', criticality: 'critical', requiresReason: false, redactionProfile: 'minimal', description: 'New user account created' },
+  'workspace.created': { name: 'Workspace created', criticality: 'critical', requiresReason: false, redactionProfile: 'minimal', description: 'New workspace created' },
 ] as const;
 
 export const AuditActionSchema = z.enum(AUDIT_ACTIONS).describe(
@@ -86,7 +129,9 @@ export const AuditTargetSchema = z
 
 export const AuditLogDocSchema = z
   .object({
-    id: AuditIdSchema.describe('Audit log entry identifier.'),
+    id: AuditIdSchema.describe('Audit log entry identifier. Format: {scopeKey}-{seq:12-digits}'),
+    scopeKey: z.string().max(128).describe('Scope key: workspaceId, "platform", or "platform-shard-N"'),
+    seq: z.number().int().positive().describe('Monotonically increasing sequence number within scope'),
     at: TimestampSchema.describe('When the action occurred. Server-set.'),
     actor: AuditActorSchema,
     action: AuditActionSchema,
@@ -109,6 +154,7 @@ export const AuditLogDocSchema = z
       .optional()
       .describe('Required for admin actions. Human-readable justification.'),
     traceId: traceIdSchema.describe('Distributed trace ID for log correlation.'),
+    requestId: requestIdSchema.optional().describe('Request correlation ID.'),
     ipTruncated: z
       .string()
       .max(45)
@@ -123,6 +169,7 @@ export const AuditLogDocSchema = z
       .nullable()
       .describe('Hash of the previous audit entry (null for first entry).'),
     hash: sha256Schema.describe('SHA-256 of this entry + prevHash for tamper evidence.'),
+    criticality: CriticalitySchema.describe('Audit criticality: critical = fail-closed, best-effort = async'),
     schemaVersion: z
       .number()
       .int()
@@ -139,12 +186,16 @@ export type AuditLogDoc = z.infer<typeof AuditLogDocSchema>;
 
 export const AUDIT_SERVER_ONLY_FIELDS = [
   'id',
+  'scopeKey',
+  'seq',
   'at',
   'before',
   'after',
   'traceId',
+  'requestId',
   'prevHash',
   'hash',
+  'criticality',
   'schemaVersion',
 ] as const;
 
@@ -156,6 +207,8 @@ export const AUDIT_PII_FIELDS = [
   'actor.id',
   'ipTruncated',
   'userAgentFamily',
+  'requestId',
+  'traceId',
 ] as const;
 
 // ---------------------------------------------------------------------------
@@ -165,7 +218,7 @@ export const AUDIT_PII_FIELDS = [
 /**
  * Computes the tamper-evident hash for an audit log entry.
  *
- * hash = sha256(JSON.stringify(entryWithoutHash) + "|" + (prevHash ?? ""))
+ * hash = sha256(canonicalJSON(entryWithoutHash) + "|" + (prevHash ?? ""))
  *
  * This is a pure function. The actual sha256 is computed by the caller
  * (server or test) to avoid importing crypto here (edge-runtime compat).
@@ -176,6 +229,8 @@ export function auditHashInput(
   entry: Omit<AuditLogDoc, 'hash'>,
   prevHash: string | null
 ): string {
+  // Canonical JSON: stable key order (sorted), no timestamps from client,
+  // seq and scopeKey included. The caller provides the entry without 'hash'.
   const stable = JSON.stringify(entry, Object.keys(entry).sort());
   return `${stable}|${prevHash ?? ''}`;
 }

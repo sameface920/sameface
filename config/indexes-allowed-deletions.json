@@ -1,0 +1,11 @@
+{
+  "allowedDeletions": [
+    // Example entry (remove this comment and add real entries when needed):
+    // {
+    //   "id": "old-index-id-from-normalization",
+    //   "reason": "Replaced by new-index-id after query refactor",
+    //   "approver": "your-name@company.com",
+    //   "date": "2025-11-17"
+    // }
+  ]
+}

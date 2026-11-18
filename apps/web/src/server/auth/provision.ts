@@ -37,6 +37,7 @@ import {
   type AuditId,
 } from "@sameface/shared";
 import { logger } from "@/server/logging/logger";
+import { createAuditWriter } from "@sameface/audit";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -208,32 +209,6 @@ export async function withContentionRetry<T>(
   }
 }
 
-function computeAuditRecord(
-  id: AuditId,
-  action: "user.created" | "workspace.created",
-  actorId: string,
-  targetType: "user" | "workspace",
-  targetId: string,
-  now: Date,
-  ipTruncated?: string,
-  traceId?: string,
-  prevHash: string | null = null
-): AuditLogDoc {
-  const base: Omit<AuditLogDoc, "hash"> = {
-    id,
-    at: now,
-    actor: { type: "system", id: actorId },
-    action,
-    target: { type: targetType, id: targetId },
-    traceId: traceId && /^[0-9a-f]{32}$/i.test(traceId) ? traceId : "0".repeat(32),
-    ipTruncated,
-    userAgentFamily: "other",
-    prevHash,
-    schemaVersion: SCHEMA_VERSION_CURRENT,
-  };
-  const hash = sha256(auditHashInput(base, prevHash));
-  return AuditLogDocSchema.parse({ ...base, hash });
-}
 
 // ─── Main Provisioning Function ──────────────────────────────────────────────
 
@@ -297,6 +272,12 @@ export async function ensureUserProvisioned(
   let created = false;
   let trialGranted = false;
   let waitlistMatched = false;
+
+  // Create audit writer
+  const auditWriter = createAuditWriter({
+    db: getAdminDb(),
+    logger,
+  });
 
   try {
     await withContentionRetry(async () => {
@@ -460,39 +441,64 @@ export async function ensureUserProvisioned(
           }
         }
 
-        // 5. Two audit entries with cryptographic hash chaining
-        const userAuditRef = db.collection("auditLogs").doc();
-        const userAuditData = computeAuditRecord(
-          userAuditRef.id as AuditId,
-          "user.created",
-          "system:provisioning",
-          "user",
-          uid,
-          now,
-          ipTrunc,
+        // 5. Audit entries using the new audit writer (transactional)
+        const auditHandle = await auditWriter.prepareAudit({
+          action: "user.created",
+          scopeKey: workspaceId,
+          actor: { type: "system", id: "system:provisioning" },
+          target: { type: "user", id: uid },
+          before: undefined,
+          after: undefined,
+          reason: "User account created on first login",
           traceId,
-          null
-        );
+          requestId: traceId,
+          clientIp: clientIp,
+          userAgentFamily: "other",
+          idempotencyKey: `audit:user.created:${uid}:${now.getTime()}`,
+          criticalityOverride: "critical",
+        });
 
-        const wsAuditRef = db.collection("auditLogs").doc();
-        const wsAuditData = computeAuditRecord(
-          wsAuditRef.id as AuditId,
-          "workspace.created",
-          "system:provisioning",
-          "workspace",
-          workspaceId,
-          now,
-          ipTrunc,
+        const wsAuditHandle = await auditWriter.prepareAudit({
+          action: "workspace.created",
+          scopeKey: workspaceId,
+          actor: { type: "system", id: "system:provisioning" },
+          target: { type: "workspace", id: workspaceId },
+          before: undefined,
+          after: undefined,
+          reason: "Workspace created on first login",
           traceId,
-          userAuditData.hash // Hash-chained to user.created record
-        );
+          requestId: traceId,
+          clientIp: clientIp,
+          userAgentFamily: "other",
+          idempotencyKey: `audit:workspace.created:${workspaceId}:${now.getTime()}`,
+          criticalityOverride: "critical",
+        });
+
+        // Get the audit data from handles
+        const userAuditData = {
+          entryId: auditHandle.entryId,
+          seq: auditHandle.seq,
+          hash: auditHandle.hash,
+          deduplicated: false,
+        };
+
+        const wsAuditData = {
+          entryId: wsAuditHandle.entryId,
+          seq: wsAuditHandle.seq,
+          hash: wsAuditHandle.hash,
+          deduplicated: false,
+        };
+
+        // Commit the audit entries within the same transaction
+        await auditHandle.commit(tx);
+        await wsAuditHandle.commit(tx);
 
         // Commit sets
         tx.set(userRef, userDocData);
         tx.set(workspaceRef, workspaceDocData);
         tx.set(memberRef, memberDocData);
-        tx.set(userAuditRef, userAuditData);
-        tx.set(wsAuditRef, wsAuditData);
+        tx.set(auditHandle.entryId, userAuditData);
+        tx.set(wsAuditHandle.entryId, wsAuditData);
       });
     });
 

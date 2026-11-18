@@ -5,6 +5,13 @@
     "packages/*",
     "apps/*"
   ],
+  "scripts": {
+    "indexes:gen": "npx tsx scripts/gen-firestore-indexes.ts",
+    "indexes:check": "npx tsx scripts/validate-firestore-indexes.ts",
+    "indexes:diff": "npx tsx scripts/diff-live-indexes.ts",
+    "indexes:import-baseline": "npx tsx scripts/import-baseline-indexes.ts",
+    "check-query-catalog": "npx tsx scripts/check-query-catalog.ts"
+  },
   "devDependencies": {
     "@typescript/typescript6": "^6.0.2",
     "typescript": "^5.9.3"
