@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "name": "waitlist-validator",
+  "buildCommand": "cd waitlist-validator && npm run build",
+  "devCommand": "cd waitlist-validator && npm run dev",
+  "installCommand": "cd waitlist-validator && npm install --legacy-peer-deps",
+  "framework": "nextjs",
+  "regions": ["iad1"]
+}
