@@ -1,15 +1,8 @@
 {
   "version": 2,
-  "builds": [
-    {
-      "src": "waitlist-validator/package.json",
-      "use": "@vercel/next"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "waitlist-validator/$1"
-    }
-  ]
+  "buildCommand": "cd waitlist-validator && npm run build",
+  "devCommand": "cd waitlist-validator && npm run dev",
+  "installCommand": "cd waitlist-validator && npm install --legacy-peer-deps",
+  "framework": "nextjs",
+  "outputDirectory": "waitlist-validator/.next"
 }
