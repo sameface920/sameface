@@ -3,5 +3,6 @@
   "buildCommand": "npm run build:waitlist",
   "devCommand": "npm run dev:waitlist",
   "installCommand": "npm run install:waitlist",
+  "outputDirectory": "waitlist-validator/.next",
   "framework": "nextjs"
 }
