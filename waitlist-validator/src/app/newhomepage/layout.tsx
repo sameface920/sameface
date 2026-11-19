@@ -5,8 +5,6 @@ import { cookies } from "next/headers";
 import "../../../styles/sf-tokens.css";
 import SfThemeScope from "@/components/sf/SfThemeScope";
 import type { SfThemeMode } from "../../../tokens/types";
-import MarketingLayout from "./components/MarketingLayout";
-import NewHomePageClient from "./NewHomePageClient";
 
 /**
  * src/app/newhomepage/layout.tsx
@@ -108,18 +106,10 @@ export default async function NewHomepageLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-      </head>
-      <body className={`${sfFredoka.variable} ${sfNunito.variable}`}>
-        <MarketingLayout>
-          <NewHomePageClient />
-        </MarketingLayout>
-      </body>
-    </html>
+    <div className={`${sfFredoka.variable} ${sfNunito.variable}`}>
+      <SfThemeScope>
+        {children}
+      </SfThemeScope>
+    </div>
   );
 }

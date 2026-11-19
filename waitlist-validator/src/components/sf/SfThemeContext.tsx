@@ -18,10 +18,16 @@ interface SfThemeContextValue {
 
 const SfThemeContext = createContext<SfThemeContextValue | null>(null);
 
+const defaultThemeContext: SfThemeContextValue = {
+  theme: "system",
+  resolvedTheme: "dark",
+  setTheme: () => {},
+};
+
 export function useSfTheme(): SfThemeContextValue {
   const ctx = useContext(SfThemeContext);
   if (!ctx) {
-    throw new Error("useSfTheme must be used within an SfThemeScope");
+    return defaultThemeContext;
   }
   return ctx;
 }

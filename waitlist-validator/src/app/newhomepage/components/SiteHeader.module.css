@@ -153,11 +153,6 @@
   flex-shrink: 0;
 }
 
-/* Theme Toggle */
-:global(.sfThemeToggle) {
-  /* Styles from SfThemeToggle component */
-}
-
 /* Language Selector */
 .languageSelect {
   appearance: none;
