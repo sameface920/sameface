@@ -52,7 +52,8 @@ export default function RefundPolicyClient({ title, description, contentKey, chi
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>4. Refund Process</h2>
             <ol className={styles.orderedList}>
-              <li>Contact support at <a href="mailto:billing@sameface.ai" className={styles.link}>billing@sameface.ai</a> within the eligible period.</            <li>Provide your account email, subscription ID, and reason for refund.</li>
+              <li>Contact support at <a href="mailto:billing@sameface.ai" className={styles.link}>billing@sameface.ai</a> within the eligible period.</li>
+              <li>Provide your account email, subscription ID, and reason for refund.</li>
               <li>Our billing team will review within 5 business days.</li>
               <li>Approved refunds are processed to the original payment method within 5-10 business days.</li>
             </ol>
@@ -60,16 +61,17 @@ export default function RefundPolicyClient({ title, description, contentKey, chi
 
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>5. Subscription Cancellation vs Refund</h2>
-            <p>Cancelling your subscription prevents future charges but does not automatically trigger a refund for the current billing period. You must request a refund separately if eligible.</            </section>
-
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>5. Disputed Charges</h2>
-            <p>If you believe a charge was made in error, contact us at <a href="mailto:billing@sameface.ai" className={styles.link}>billing@sameface.ai</a> within 30 days. We will investigate and resolve within 10 business days.</
+            <p>Cancelling your subscription prevents future charges but does not automatically trigger a refund for the current billing period. You must request a refund separately if eligible.</p>
           </section>
 
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>6. Changes to This Policy</h2>
-            <p>We may update this policy with 30 days' notice. Continued use constitutes acceptance of changes.
+            <h2 className={styles.sectionTitle}>6. Disputed Charges</h2>
+            <p>If you believe a charge was made in error, contact us at <a href="mailto:billing@sameface.ai" className={styles.link}>billing@sameface.ai</a> within 30 days. We will investigate and resolve within 10 business days.</p>
+          </section>
+
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>7. Changes to This Policy</h2>
+            <p>We may update this policy with 30 days' notice. Continued use constitutes acceptance of changes.</p>
           </section>
 
           <div className={styles.footer}>
@@ -79,10 +81,4 @@ export default function RefundPolicyClient({ title, description, contentKey, chi
       </div>
     </section>
   );
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === "live" ? "live" : "waitlist",
-  };
 }

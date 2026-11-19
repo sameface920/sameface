@@ -140,7 +140,7 @@ export default function HowItWorksClient() {
               </p>
             </div>
           </div>
-        )}
+        ))}
 
         {/* CTA */}
         <div className="mt-16 text-center">
@@ -155,10 +155,4 @@ export default function HowItWorksClient() {
       </div>
     </section>
   );
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === 'live' ? 'live' : 'waitlist',
-  };
 }

@@ -4,8 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { getLaunchConfig } from "@/config/launch-client";
 import { getFooterNavItems, getCtaConfig } from "@/config/marketing-routes";
-import { SfThemeToggle } from "@/components/sf/SfThemeToggle";
-import { SfLogo } from "@/components/sf/SfLogo";
+import SfThemeToggle from "@/components/sf/SfThemeToggle";
+import SfLogo from "@/components/sf/SfLogo";
 import styles from "./SiteFooter.module.css";
 
 interface SiteFooterProps {

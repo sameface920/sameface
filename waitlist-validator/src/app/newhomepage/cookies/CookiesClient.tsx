@@ -34,7 +34,8 @@ export default function CookiesClient({ title, description, contentKey, children
             <ul className={styles.list}>
               <li><strong>Essential Cookies:</strong> Required for the website to function (authentication, security, session management). Cannot be disabled.</li>
               <li><strong>Analytics Cookies:</strong> Help us understand how visitors use our site (pages visited, time spent, errors). We use anonymized data.</li>
-              <li><strong>Preference Cookies:</strong> Remember your preferences (theme, language, region) for a personalized experience.</              <li><strong>Marketing Cookies:</strong> Used to deliver relevant ads and measure campaign effectiveness (only with consent).</li>
+              <li><strong>Preference Cookies:</strong> Remember your preferences (theme, language, region) for a personalized experience.</li>
+              <li><strong>Marketing Cookies:</strong> Used to deliver relevant ads and measure campaign effectiveness (only with consent).</li>
             </ul>
           </section>
 
@@ -113,7 +114,7 @@ export default function CookiesClient({ title, description, contentKey, children
           </section>
 
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>5. Your Rights</h2>
+            <h2 className={styles.sectionTitle}>7. Your Rights</h2>
             <p>You have the right to:</p>
             <ul className={styles.list}>
               <li>Access and delete your cookie data</li>
@@ -121,11 +122,12 @@ export default function CookiesClient({ title, description, contentKey, children
               <li>Request information about data collected</li>
               <li>Lodge a complaint with a supervisory authority</li>
             </ul>
-            <p>Contact us at <a href="mailto:privacy@sameface.ai" className={styles.link}>privacy@sameface.ai</a> to exercise your rights.</          </section>
+            <p>Contact us at <a href="mailto:privacy@sameface.ai" className={styles.link}>privacy@sameface.ai</a> to exercise your rights.</p>
+          </section>
 
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>6. Changes to This Policy</h2>
-            <p>We may update this policy with 30 days' notice. Continued use constitutes acceptance of changes.
+            <h2 className={styles.sectionTitle}>8. Changes to This Policy</h2>
+            <p>We may update this policy with 30 days' notice. Continued use constitutes acceptance of changes.</p>
           </section>
 
           <div className={styles.footer}>
@@ -135,10 +137,4 @@ export default function CookiesClient({ title, description, contentKey, children
       </div>
     </section>
   );
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === "live" ? "live" : "waitlist",
-  };
 }

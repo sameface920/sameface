@@ -83,14 +83,8 @@ export default function FAQClient() {
               </div>
             )}
           </div>
-        )}
+        ))}
       </div>
     </section>
   );
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === "live" ? "live" : "waitlist",
-  };
 }

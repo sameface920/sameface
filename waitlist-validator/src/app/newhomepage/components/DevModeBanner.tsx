@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { getLaunchConfig } from "@/config/launch-client";
 import styles from "./DevModeBanner.module.css";
 
 /**
@@ -23,10 +24,4 @@ export function DevModeBanner() {
       </span>
     </div>
   );
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === "live" ? "live" : "waitlist",
-  };
 }

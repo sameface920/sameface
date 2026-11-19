@@ -62,7 +62,8 @@ export default function AcceptableUseClient({ title, description, contentKey, ch
             <ul className={styles.list}>
               <li>You retain ownership of content you create. Sameface claims no ownership over your outputs.</li>
               <li>You grant Sameface a license to host, process, and display your content solely to provide the Service.</li>
-              <li>You may not use Sameface's trademarks, logos, or branding without written permission.</              </ul>
+              <li>You may not use Sameface's trademarks, logos, or branding without written permission.</li>
+            </ul>
           </section>
 
           <section className={styles.section}>
@@ -74,15 +75,17 @@ export default function AcceptableUseClient({ title, description, contentKey, ch
               <li>Permanent termination of account for severe or repeated violations.</li>
               <li>Reporting illegal activity to law enforcement.</li>
             </ul>
-            <p>We reserve the right to suspend or terminate your access immediately for severe violations.</            </section>
+            <p>We reserve the right to suspend or terminate your access immediately for severe violations.</p>
+          </section>
 
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>4. Reporting Violations</h2>
-            <p>To report a violation, contact us at <a href="mailto:abuse@sameface.ai" className={styles.link}>abuse@sameface.ai</a>. Include details and evidence if possible.</          </section>
+            <h2 className={styles.sectionTitle}>6. Reporting Violations</h2>
+            <p>To report a violation, contact us at <a href="mailto:abuse@sameface.ai" className={styles.link}>abuse@sameface.ai</a>. Include details and evidence if possible.</p>
+          </section>
 
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>5. Changes to This Policy</h2>
-            <p>We may update this policy with 30 days' notice. Continued use constitutes acceptance of changes.
+            <h2 className={styles.sectionTitle}>7. Changes to This Policy</h2>
+            <p>We may update this policy with 30 days' notice. Continued use constitutes acceptance of changes.</p>
           </section>
 
           <div className={styles.footer}>
@@ -92,10 +95,4 @@ export default function AcceptableUseClient({ title, description, contentKey, ch
       </div>
     </section>
   );
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === "live" ? "live" : "waitlist",
-  };
 }

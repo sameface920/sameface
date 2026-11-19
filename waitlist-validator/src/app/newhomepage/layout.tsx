@@ -100,32 +100,8 @@ export const metadata: Metadata = {
       "th-TH": "https://sameface.in/th-TH/newhomepage",
       "x-default": "https://sameface.in/newhomepage",
     },
-  };
-
-const sfFredoka = Fredoka({
-  variable: "--sf-font-fredoka",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const sfNunito = Nunito({
-  variable: "--sf-font-nunito",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E0C1C" },
-  ],
-  colorScheme: "light dark",
+  },
 };
-
-import { MarketingLayout } from "./components/MarketingLayout";
-import NewHomePageClient from "./NewHomePageClient";
 
 export default async function NewHomepageLayout({
   children,

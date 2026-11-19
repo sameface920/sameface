@@ -222,7 +222,7 @@ export default function ContactClient() {
         <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="p-6 rounded-sf-xl border border-sf-border bg-sf-surface text-center">
             <div className="text-3xl mb-3">📧</div>
-            <h3 className="text-lg font-bold font-sf-heading text-sf-text mb-2">Email Us</div>
+            <h3 className="text-lg font-bold font-sf-heading text-sf-text mb-2">Email Us</h3>
             <p className="text-sf-text-muted">support@sameface.ai</p>
             <a
               href="mailto:support@sameface.ai"

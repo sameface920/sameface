@@ -177,9 +177,3 @@ export default function PricingClient() {
     </section>
   );
 }
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === "live" ? "live" : "waitlist",
-  };
-}

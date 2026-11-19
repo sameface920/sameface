@@ -20,19 +20,15 @@ export function MobileNav({
   waitlistMode,
 }: MobileNavProps) {
   const config = getLaunchConfig();
-  const ctaConfig = {
-    waitlist: { labelKey: 'cta.waitlist.join', href: process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist', variant: 'primary' as const },
-    live: { labelKey: 'cta.live.getStarted', href: process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup', variant: 'primary' as const },
-  };
-
-  const cta = ctaConfig[config.mode === 'live' ? 'live' : 'waitlist'];
+  const ctaConfig = getCtaConfig(waitlistMode);
+  const cta = ctaConfig.footer[config.mode === 'live' ? 'live' : 'waitlist'];
 
   return (
     <>
       {/* Overlay */}
       <div
         className={styles.overlay}
-        onClick={() => {}}
+        onClick={onClose}
         aria-hidden="true"
       />
 
@@ -50,7 +46,7 @@ export function MobileNav({
             </h2>
             <button
               className={styles.closeButton}
-              onClick={() => {}}
+              onClick={onClose}
               aria-label="Close menu"
             >
               <svg
@@ -70,22 +66,24 @@ export function MobileNav({
             <ul className={styles.navList} role="list">
               {navItems.map((item) => (
                 <li key={item.href} className={styles.navItem}>
-                  <a
+                  <Link
                     href={item.href}
                     className={styles.navLink}
+                    onClick={onClose}
                   >
                     {item.labelKey}
-                  </a>
+                  </Link>
                 </li>
               ))}
 
               <li className={styles.ctaItem}>
-                <a
-                  href={config.mode === 'live' ? (process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup') : (process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist')}
-                  className={`mobile-cta ${config.mode === 'live' ? 'primary' : 'primary'}`}
+                <Link
+                  href={cta.href}
+                  className={`${styles.mobileCta} ${styles[cta.variant]}`}
+                  onClick={onClose}
                 >
-                  {config.mode === 'live' ? 'Get started' : 'Join waitlist'}
-                </a>
+                  {cta.labelKey}
+                </Link>
               </li>
             </ul>
           </nav>
@@ -99,34 +97,4 @@ export function MobileNav({
       />
     </>
   );
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === 'live' ? 'live' : 'waitlist',
-  };
-}
-
-function getMarketingNavItems(waitlistMode: boolean) {
-  const routes = {
-    howItWorks: '/newhomepage/how-it-works',
-    examples: '/newhomepage/examples',
-    pricing: '/newhomepage/pricing',
-    faq: '/newhomepage/faq',
-    contact: '/newhomepage/contact',
-  };
-
-  return [
-    { labelKey: 'nav.howItWorks', href: '/newhomepage/how-it-works' },
-    { labelKey: 'nav.examples', href: '/newhomepage/examples', hiddenInWaitlist: true },
-    { labelKey: 'nav.pricing', href: '/newhomepage/pricing', hiddenInWaitlist: true },
-    { labelKey: 'nav.faq', href: '/newhomepage/faq', hiddenInWaitlist: true },
-    { labelKey: 'nav.contact', href: '/newhomepage/contact', hiddenInWaitlist: true },
-  ].filter((item) => !item.hiddenInWaitlist || !waitlistMode);
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === 'live' ? 'live' : 'waitlist',
-  };
 }
