@@ -54,9 +54,6 @@ export const MARKETING_ROUTES = {
   // App routes (live mode only)
   app: '/app',
   dashboard: '/dashboard',
-
-  // Waitlist page (existing)
-  waitlist: '/waitlist',
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -102,7 +99,7 @@ export function getMarketingNavItems(waitlistMode: boolean): Array<{
 
 export function getFooterNavItems(): Array<{
   section: string;
-  items: Array<{ labelKey: string; href: string; external?: boolean }>;
+  items: Array<{ labelKey: string; href: string; external?: boolean; hiddenInWaitlist?: boolean }>;
 }> {
   return [
     {
@@ -154,28 +151,31 @@ export interface CtaConfigMap {
 }
 
 export function getCtaConfig(waitlistMode: boolean): CtaConfigMap {
-  const waitlistUrl = '/waitlist';
-  const signupUrl = '/signup';
-  const appUrl = '/app';
-
-  return {
+  const mode = waitlistMode ? 'waitlist' : 'live';
+  const all = {
     header: {
-      waitlist: { labelKey: 'cta.waitlist.join', href: '/waitlist', variant: 'primary' },
-      live: { labelKey: 'cta.live.getStarted', href: '/signup', variant: 'primary' },
+      waitlist: { labelKey: 'Join Waitlist', href: process.env.NEXT_PUBLIC_WAITLIST_URL || '/waitlist', variant: 'primary' as const },
+      live: { labelKey: 'Get Started', href: process.env.NEXT_PUBLIC_SIGNUP_URL || '/signup', variant: 'primary' as const },
     },
     footer: {
-      waitlist: { labelKey: 'cta.waitlist.join', href: '/waitlist', variant: 'secondary' },
-      live: { labelKey: 'cta.live.getStarted', href: '/signup', variant: 'primary' },
+      waitlist: { labelKey: 'Join Waitlist', href: process.env.NEXT_PUBLIC_WAITLIST_URL || '/waitlist', variant: 'secondary' as const },
+      live: { labelKey: 'Get Started', href: process.env.NEXT_PUBLIC_SIGNUP_URL || '/signup', variant: 'primary' as const },
     },
     hero: {
-      waitlist: { labelKey: 'cta.hero.joinWaitlist', href: '/waitlist', variant: 'primary' },
-      live: { labelKey: 'cta.hero.getStarted', href: '/signup', variant: 'primary' },
+      waitlist: { labelKey: 'Join Waitlist', href: process.env.NEXT_PUBLIC_WAITLIST_URL || '/waitlist', variant: 'primary' as const },
+      live: { labelKey: 'Get Started', href: process.env.NEXT_PUBLIC_SIGNUP_URL || '/signup', variant: 'primary' as const },
     },
     inline: {
-      waitlist: { labelKey: 'cta.inline.joinWaitlist', href: '/waitlist', variant: 'outline' },
-      live: { labelKey: 'cta.inline.getStarted', href: '/signup', variant: 'primary' },
+      waitlist: { labelKey: 'Join Waitlist', href: process.env.NEXT_PUBLIC_WAITLIST_URL || '/waitlist', variant: 'outline' as const },
+      live: { labelKey: 'Get Started', href: process.env.NEXT_PUBLIC_SIGNUP_URL || '/signup', variant: 'primary' as const },
     },
-  }[waitlistMode ? 'waitlist' : 'live'];
+  };
+  return {
+    header: all.header[mode],
+    footer: all.footer[mode],
+    hero: all.hero[mode],
+    inline: all.inline[mode],
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -3,13 +3,13 @@
 import React from "react";
 import Link from "next/link";
 import { getLaunchConfig } from "@/config/launch-client";
-import styles from "./LegalClient.module.css";
+import styles from "../components/LegalClient.module.css";
 
 interface LegalClientProps {
   title: string;
   description: string;
   contentKey: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export default function CookiesClient({ title, description, contentKey, children }: LegalClientProps) {

@@ -26,5 +26,5 @@ export * from "./empty/illustrations/IllustrationBilling";
 export * from "./empty/illustrations/IllustrationNotifications";
 
 // Error States
-export * from "./error/ErrorState";
-export * from "./error/ErrorAlert";
+export { ErrorState } from "./error/ErrorState";
+export { ErrorAlert } from "./error/ErrorAlert";

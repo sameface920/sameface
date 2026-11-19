@@ -17,7 +17,7 @@ export function SkeletonDetail({
       className={`${styles.detailGrid} ${className}`.trim()}
     >
       <div className={styles.detailCanvas} aria-hidden="true">
-        <SkeletonBlock aspectRatio="16 / 9" borderRadius="var(--sf-radius-lg, 12px)" />
+        <SkeletonBlock aspectRatio="16 / 9" style={{ borderRadius: "var(--sf-radius-lg, 12px)" }} />
         <Skeleton width="45%" height={24} />
         <SkeletonText lines={3} />
       </div>

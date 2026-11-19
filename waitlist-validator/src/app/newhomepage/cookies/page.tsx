@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarketingLayout } from "../components/MarketingLayout";
+import MarketingLayout from "../components/MarketingLayout";
 import LegalClient from "./CookiesClient";
 
 export const metadata = {
@@ -16,7 +16,7 @@ export default function CookiesPage() {
         title="Cookie Policy"
         description="Our cookie policy explains how we use cookies and similar tracking technologies on Sameface AI Studio."
         contentKey="legal.cookies"
-      />
+      ></LegalClient>
     </MarketingLayout>
   );
 }

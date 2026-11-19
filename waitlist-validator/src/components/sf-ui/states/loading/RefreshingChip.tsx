@@ -17,7 +17,7 @@ export function RefreshingChip({
       aria-live="polite"
       className={`${styles.refreshingChip} ${className}`.trim()}
     >
-      <Spinner size={12} color="var(--sf-color-brand-primary, #6366f1)" />
+      <Spinner size="sm" color="var(--sf-color-brand-primary, #6366f1)" />
       <span>{label}</span>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { SfLogo } from "@/components/sf/SfLogo";
+import SfLogo from "@/components/sf/SfLogo";
 import { getLaunchConfig } from "@/config/launch-client";
 import styles from "./ContactClient.module.css";
 
@@ -234,7 +234,7 @@ export default function ContactClient() {
 
           <div className="p-6 rounded-sf-xl border border-sf-border bg-sf-surface text-center">
             <div className="text-3xl mb-3">💬</div>
-            <h3 className="text-lg font-bold font-sf-heading text-sf-text mb-2">Discord Community</div>
+            <h3 className="text-lg font-bold font-sf-heading text-sf-text mb-2">Discord Community</h3>
             <p className="text-sf-text-muted mb-4">Join 2,000+ creators in our Discord</p>
             <a
               href="https://discord.gg/sameface"
@@ -264,13 +264,6 @@ export default function ContactClient() {
             </a>
           </div>
         </div>
-      </div>
     </section>
   );
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === "live" ? "live" : "waitlist",
-  };
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarketingLayout } from "../components/MarketingLayout";
+import MarketingLayout from "../components/MarketingLayout";
 import HowItWorksClient from "./HowItWorksClient";
 
 export const metadata: Metadata = {

@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import "../../../styles/sf-tokens.css";
 import SfThemeScope from "@/components/sf/SfThemeScope";
 import type { SfThemeMode } from "../../../tokens/types";
-import { MarketingLayout } from "./components/MarketingLayout";
+import MarketingLayout from "./components/MarketingLayout";
 import NewHomePageClient from "./NewHomePageClient";
 
 /**
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   title: "Sameface AI Studio — Consistent Cartoon Video Creator",
   description:
     "Design cartoon characters with locked facial geometry, 14+ Indian language lip-sync, and one-click multi-channel publishing. Sign in to start generating for free.",
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   openGraph: {
     title: "Sameface AI Studio — Consistent Cartoon Video Creator",
     description:
@@ -63,7 +63,6 @@ export const metadata: Metadata = {
       "Design cartoon characters with locked facial geometry, 14+ Indian language lip-sync, 1-click multi-channel publishing. Sign in to start generating for free.",
     images: ["/og-image.png"],
   },
-  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   alternates: {
     canonical: "https://sameface.in/newhomepage",
     languages: {

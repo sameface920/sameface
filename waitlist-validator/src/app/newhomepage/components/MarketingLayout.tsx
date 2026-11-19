@@ -19,7 +19,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   const navItems = getMarketingNavItems(waitlistMode);
   const footerNavItems = getFooterNavItems();
   const ctaConfig = getCtaConfig(waitlistMode);
-  const cta = ctaConfig.footer[config.mode === "live" ? "live" : "waitlist"];
+  const cta = ctaConfig.footer;
 
   return (
     <div className="sf-marketing-layout">

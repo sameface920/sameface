@@ -10,8 +10,6 @@
 
 'use client';
 
-import type { LaunchMode } from './launch';
-
 // These values are inlined at build time by Next.js
 // They come from process.env.NEXT_PUBLIC_* which Next.js inlines at build time
 export const LAUNCH_MODE: 'waitlist' | 'live' = (process.env.NEXT_PUBLIC_LAUNCH_MODE as 'waitlist' | 'live') || 'waitlist';
@@ -24,10 +22,24 @@ export const SHOW_INCEPTION_BADGE: boolean = process.env.NEXT_PUBLIC_SHOW_INCEPT
 export const SHOW_LANGUAGE_SELECTOR: boolean = false;
 export const SHOW_THEME_TOGGLE: boolean = true;
 
-export const LAUNCH_MODE: 'waitlist' | 'live' = (process.env.NEXT_PUBLIC_LAUNCH_MODE as 'waitlist' | 'live') || 'waitlist';
+/** Returns a plain config object for components that need mode-awareness. */
+export function getLaunchConfig() {
+  const mode = (process.env.NEXT_PUBLIC_LAUNCH_MODE === 'live' ? 'live' : 'waitlist') as 'live' | 'waitlist';
+  return {
+    mode,
+    announcement: {
+      enabled: process.env.NEXT_PUBLIC_ANNOUNCEMENT_ENABLED === 'true',
+      messageKey: process.env.NEXT_PUBLIC_ANNOUNCEMENT_MESSAGE || '',
+      href: process.env.NEXT_PUBLIC_ANNOUNCEMENT_HREF || '',
+    },
+    flags: {
+      showInceptionBadge: process.env.NEXT_PUBLIC_SHOW_INCEPTION_BADGE === 'true',
+    },
+  };
+}
 
-// Re-export types
-export type { LaunchMode } from './launch';
+// LaunchMode type (inline — no separate ./launch module needed)
+export type LaunchMode = 'waitlist' | 'live';
 
 // Re-export resolver functions (these will use the inlined values above)
 export function getCta(placement: 'header' | 'footer' | 'hero' | 'inline' = 'header') {

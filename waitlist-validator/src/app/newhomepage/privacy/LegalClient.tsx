@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { getLaunchConfig } from "@/config/launch-client";
-import styles from "./LegalClient.module.css";
+import styles from "../components/LegalClient.module.css";
 
 interface LegalClientProps {
   title: string;
@@ -53,10 +53,4 @@ function getContent(): string {
       <p className="${styles.contentText}">This legal document is being finalized.</p>
     </section>
   `;
-}
-
-function getLaunchConfig() {
-  return {
-    mode: process.env.NEXT_PUBLIC_LAUNCH_MODE === "live" ? "live" : "waitlist",
-  };
 }

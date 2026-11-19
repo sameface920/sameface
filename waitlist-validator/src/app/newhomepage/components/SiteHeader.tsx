@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { SfThemeToggle } from "@/components/sf/SfThemeToggle";
-import { SfLogo } from "@/components/sf/SfLogo";
+import SfThemeToggle from "@/components/sf/SfThemeToggle";
+import SfLogo from "@/components/sf/SfLogo";
 import { getLaunchConfig } from "@/config/launch-client";
 import { getMarketingNavItems } from "@/config/marketing-routes";
 import { getCtaConfig } from "@/config/marketing-routes";
@@ -17,43 +17,24 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({
-  navItems,
+  navItems: navItemsProp,
   waitlistMode,
   showInceptionBadge,
 }: SiteHeaderProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const headerRef = useRef<HTMLHeaderElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const config = getLaunchConfig();
-  const waitlistMode = config.mode === 'waitlist';
-  const ctaConfig = getLaunchConfig().mode === 'live' ? 'live' : 'waitlist';
-  const ctaConfigMap = {
-    header: {
-      waitlist: { labelKey: 'cta.waitlist.join', href: process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist', variant: 'primary' as const },
-      live: { labelKey: 'cta.live.getStarted', href: process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup', variant: 'primary' as const },
-    },
-    footer: {
-      waitlist: { labelKey: 'cta.waitlist.join', href: process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist', variant: 'secondary' as const },
-      live: { labelKey: 'cta.live.getStarted', href: process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup', variant: 'primary' as const },
-    },
-    hero: {
-      waitlist: { labelKey: 'cta.hero.joinWaitlist', href: process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist', variant: 'primary' as const },
-      live: { labelKey: 'cta.hero.getStarted', href: process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup', variant: 'primary' as const },
-    },
-    inline: {
-      waitlist: { labelKey: 'cta.inline.joinWaitlist', href: process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist', variant: 'outline' as const },
-      live: { labelKey: 'cta.inline.getStarted', href: process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup', variant: 'primary' as const },
-    },
-  };
+  const isWaitlistMode = config.mode === 'waitlist';
 
-  const cta = ctaConfigMap.header[config.mode === 'live' ? 'live' : 'waitlist'];
+  const cta = {
+    waitlist: { labelKey: 'Join Waitlist', href: process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist', variant: 'primary' as const },
+    live: { labelKey: 'Get Started', href: process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup', variant: 'primary' as const },
+  }[config.mode === 'live' ? 'live' : 'waitlist'];
 
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const headerRef = useRef<HTMLHeaderElement>(null);
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  const ctaConfig = cta;
 
   // IntersectionObserver for sticky elevation
   useEffect(() => {
@@ -91,7 +72,7 @@ export function SiteHeader({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && mobileMenuOpen) {
       setMobileMenuOpen(false);
     }
@@ -102,14 +83,7 @@ export function SiteHeader({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const navItems = getMarketingNavItems(true);
-
-  const cta = {
-    waitlist: { labelKey: 'cta.waitlist.join', href: process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist', variant: 'primary' as const },
-    live: { labelKey: 'cta.live.getStarted', href: process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup', variant: 'primary' as const },
-  };
-
-  const ctaConfig = cta[config.mode === 'live' ? 'live' : 'waitlist'];
+  const navItems = navItemsProp.length > 0 ? navItemsProp : getMarketingNavItems(isWaitlistMode);
 
   return (
     <header
@@ -192,7 +166,6 @@ export function SiteHeader({
 
           {/* Mobile menu button */}
           <button
-            className={styles.mobileMenuButton}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
@@ -257,7 +230,7 @@ export function SiteHeader({
             </div>
           </div>
         )}
+      </div>
       </header>
     );
-  }
 }

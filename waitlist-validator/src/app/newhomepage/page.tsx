@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { MarketingLayout } from "./components/MarketingLayout";
+import MarketingLayout from "./components/MarketingLayout";
 import NewHomePageClient from "./NewHomePageClient";
 
 export const metadata = {
   title: "Sameface AI Studio — Consistent Cartoon Video Creator",
   description:
     "Create consistent cartoon characters with locked facial geometry, 14+ Indian language lip-sync, and one-click multi-platform publishing. Sign in to start generating for free.",
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   openGraph: {
     title: "Sameface AI Studio — Consistent Cartoon Video Creator",
     description:
@@ -24,7 +24,6 @@ export const metadata = {
       "Create consistent cartoon characters with 99.8% DNA Lock, 100+ languages, native lip-sync, 1-click multi-platform publishing. Founder Pass: 50% off lifetime.",
     images: ["/og-image.png"],
   },
-  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   alternates: {
     canonical: "https://sameface.in/newhomepage",
     languages: {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarketingLayout } from "../components/MarketingLayout";
+import MarketingLayout from "../components/MarketingLayout";
 import LegalClient from "./AcceptableUseClient";
 
 export const metadata = {
@@ -16,7 +16,7 @@ export default function AcceptableUsePage() {
         title="Acceptable Use Policy"
         description="Our acceptable use policy defines the permitted and prohibited uses of Sameface AI Studio."
         contentKey="legal.acceptableUse"
-      />
+      ></LegalClient>
     </MarketingLayout>
   );
 }

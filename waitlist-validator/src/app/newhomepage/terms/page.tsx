@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarketingLayout } from "../components/MarketingLayout";
+import MarketingLayout from "../components/MarketingLayout";
 import LegalClient from "./TermsClient";
 
 export const metadata = {
@@ -16,7 +16,7 @@ export default function TermsPage() {
         title="Terms of Service"
         description="Our terms of service govern your use of Sameface AI Studio."
         contentKey="legal.terms"
-      />
+      ></LegalClient>
     </MarketingLayout>
   );
 }

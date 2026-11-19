@@ -21,7 +21,7 @@ export function MobileNav({
 }: MobileNavProps) {
   const config = getLaunchConfig();
   const ctaConfig = getCtaConfig(waitlistMode);
-  const cta = ctaConfig.footer[config.mode === 'live' ? 'live' : 'waitlist'];
+  const cta = ctaConfig.footer;
 
   return (
     <>

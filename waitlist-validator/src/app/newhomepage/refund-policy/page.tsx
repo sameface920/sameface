@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarketingLayout } from "../components/MarketingLayout";
+import MarketingLayout from "../components/MarketingLayout";
 import LegalClient from "./RefundPolicyClient";
 
 export const metadata = {
@@ -16,7 +16,7 @@ export default function RefundPolicyPage() {
         title="Refund Policy"
         description="Our refund policy explains the terms and conditions for refunds on Sameface AI Studio subscriptions and purchases."
         contentKey="legal.refundPolicy"
-      />
+      ></LegalClient>
     </MarketingLayout>
   );
 }

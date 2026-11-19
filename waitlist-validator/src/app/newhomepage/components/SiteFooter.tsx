@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { getLaunchConfig } from "@/config/launch-client";
-import { getFooterNavItems, getCtaConfig } from "@/config/marketing-routes";
+import { getFooterNavItems, getCtaConfig, MARKETING_ROUTES } from "@/config/marketing-routes";
 import SfThemeToggle from "@/components/sf/SfThemeToggle";
 import SfLogo from "@/components/sf/SfLogo";
 import styles from "./SiteFooter.module.css";
@@ -12,12 +12,12 @@ interface SiteFooterProps {
   waitlistMode: boolean;
 }
 
-export function SiteFooter({ waitlistMode }: SiteFooterProps) {
+export function SiteFooter({ waitlistMode: _waitlistModeProp }: SiteFooterProps) {
   const config = getLaunchConfig();
   const waitlistMode = config.mode === 'waitlist';
   const footerNavItems = getFooterNavItems();
   const ctaConfig = getCtaConfig(waitlistMode);
-  const cta = ctaConfig.footer[config.mode === 'live' ? 'live' : 'waitlist'];
+  const cta = ctaConfig.footer;
 
   const currentYear = new Date().getFullYear();
   const companyName = "Sameface AI Studio"; // TODO: from config
@@ -52,11 +52,6 @@ export function SiteFooter({ waitlistMode }: SiteFooterProps) {
         <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.106.006c-.422.07-.84.146-1.26.247a17.77 17.77 0 0 0-5.192 0 19.72 19.72 0 0 0-5.535 5.27.075.075 0 0 1-.007.133 11.26 11.26 0 0 1-1.623 2.43.076.076 0 0 1-.089.012 10.19 10.19 0 0 1-.48.064 47.22 47.22 0 0 1-3.518-.306.077.077 0 0 0-.048.114 10.28 10.28 0 0 1-4.17 5.085.074.074 0 0 1-.09.09 13.52 13.52 0 0 1-2.416 2.12.077.077 0 0 1-.139-.007c-1.734-.81-3.456-1.9-4.958-3.405a.07.07 0 0 1-.006-.105 10.18 10.18 0 0 1 4.03-5.41.077.077 0 0 1 .057-.121 19.74 19.74 0 0 1 6.147-5.482.077.077 0 0 0 .013-.104 10.41 10.41 0 0 1 4.59-4.76.074.074 0 0 1 .089-.008c2.33 1.09 4.352 2.52 5.84 4.24a.07.07 0 0 1 .077.086 15.29 15.29 0 0 1-2.53 5.54.077.077 0 0 0-.032.117 12.28 12.28 0 0 1-4.027 2.725.077.077 0 0 0-.14-.025 15.7 15.7 0 0 0-2.22-.692.074.074 0 0 1-.1-.022c-4.665 4.535-10.94 4.667-13.025 1.11a.07.07 0 0 0-.06-.04c-3.07 2.27-5.36 5.76-5.36 9.06 0 1.26.12 2.4.34 3.52a.29.29 0 0 0 .1.127c4.44 3.43 7.54 5.7 8.43 5.9.466.065.75.08.87-.03a.48.48 0 0 0 .15-.28 1.78-3.68 1.65-5.23.16-6.76-.02-.15-.055-.27-.14-.27-.14-.2-.02-.3-.04-.25-.05-.17-.06-.1-.05-.07-.04-.06-.04-.07-.03-.06-.04-.06-.03-.06-.02-.04-.02-.03-.03-.04-.04-.04-.04-.03-.03-.04-.03-.02-.04-.03-.02-.02-.02-.01-.01-.01.01z"/>
       </svg>
     ),
-    discord: (
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.106.006c-.422.07-.84.146-1.26.247a17.77 17.77 0 0 0-5.192 0 19.72 19.72 0 0 0-5.535 5.27.075.075 0 0 1-.007.133 11.26 11.26 0 0 1-1.623 2.43.076.076 0 0 1-.089.012 10.19 10.19 0 0 1-.48.064 47.22 47.22 0 0 1-3.518-.306.077.077 0 0 0-.048.114 10.28 10.28 0 0 1-4.17 5.085.074.074 0 0 1 .089-.008c2.33 1.09 4.352 2.52 5.84 4.24a.07.07 0 0 1 .077.086 15.29 15.29 0 0 1-2.53 5.54.077.077 0 0 0-.032.117 12.28 12.28 0 0 1-4.027 2.725.077.077 0 0 0-.14-.025 15.7 15.7 0 0 0-2.22-.692.074.074 0 0 1-.1-.022c-4.665 4.535-10.94 4.667-13.025 1.11a.07.07 0 0 0-.06-.04c-3.07 2.27-5.36 5.76-5.36 9.06 0 1.26.12 2.4.34 3.52a.29.29 0 0 0 .1.127c4.44 3.43 7.54 5.7 8.43 5.9.466.065.75.08.87-.03a.48.48 0 0 0 .15-.28 1.78-3.68 1.65-5.23.16-6.76-.02-.15-.055-.27-.14-.27-.14-.2-.02-.3-.04-.25-.05-.17-.06-.1-.05-.07-.04-.07-.04-.06-.04-.07-.03-.06-.04-.06-.03-.06-.02-.04-.02-.03-.03-.04-.04-.04-.04-.03-.03-.04-.03-.02-.04-.03-.02-.02-.02-.01-.01-.01.01z"/>
-      </svg>
-    ),
   };
 
   return (
@@ -82,7 +77,7 @@ export function SiteFooter({ waitlistMode }: SiteFooterProps) {
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  {socialIcons[link.icon]}
+                  {socialIcons[link.icon as keyof typeof socialIcons]}
                 </a>
               ))}
             </div>
