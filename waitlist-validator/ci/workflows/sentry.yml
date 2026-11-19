@@ -1,0 +1,113 @@
+name: CI/CD & Sentry Releases
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ==========================================
+  # PII Scrubber Security & Privacy Verification
+  # Fails build if any PII/secret leaks into logs
+  # ==========================================
+  test-scrubber:
+    name: PII Scrubber & Privacy Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+      - name: Run PII Scrubber & Fuzz Tests
+        env:
+          LOG_HASH_SALT: ${{ secrets.LOG_HASH_SALT || 'guZYtxfq2ogdAaVeDZK20whvXbHuX2oON6AHwBblybc=' }}
+        run: npx vitest run packages/logger/src/__tests__/scrubber.test.ts packages/logger/src/__tests__/fuzz.test.ts
+
+  # ==========================================
+  # Web App Build & Source Map Upload
+  # ==========================================
+  build-web:
+    name: Build Web App & Upload Sourcemaps
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+      - name: Build Next.js Web App
+        # Only pass SENTRY_* tokens to the build step that requires them
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG || 'sameface-ai' }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT_WEB || 'sameface-n0' }}
+          NEXT_PUBLIC_APP_ENV: production
+          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
+        run: npm run build
+
+  # ==========================================
+  # Cloud Run Worker Build & Release Tracking
+  # ==========================================
+  build-worker:
+    name: Build Worker & Create Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+      - name: Compile Worker TypeScript
+        run: npx tsc -p apps/worker/tsconfig.json
+
+      - name: Setup Sentry CLI
+        run: npm install -g @sentry/cli
+
+      - name: Create Sentry Release & Upload Worker Sourcemaps
+        # Sentry secrets scoped strictly to this release creation step
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG || 'sameface-ai' }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT_WORKER || 'sameface-worker' }}
+        run: |
+          RELEASE_NAME="sameface-worker@${{ github.sha }}"
+          echo "Creating Sentry release: $RELEASE_NAME"
+          sentry-cli releases new "$RELEASE_NAME"
+          sentry-cli releases set-commits "$RELEASE_NAME" --auto || true
+          sentry-cli releases files "$RELEASE_NAME" upload-sourcemaps apps/worker/dist --url-prefix "~/dist"
+          sentry-cli releases finalize "$RELEASE_NAME"

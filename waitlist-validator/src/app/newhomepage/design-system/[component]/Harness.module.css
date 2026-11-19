@@ -1,0 +1,154 @@
+.workbenchRoot {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sf-bg-canvas);
+  color: var(--sf-text-primary);
+  font-family: var(--sf-font-sans);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-4);
+  padding: var(--sf-space-4) var(--sf-space-6);
+  border-bottom: 1px solid var(--sf-border-subtle);
+  background-color: var(--sf-bg-surface);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: var(--sf-radius-sm);
+  background-color: var(--sf-status-warning-bg);
+  color: var(--sf-status-warning-text);
+  border: 1px solid var(--sf-status-warning-border);
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sf-text-primary);
+}
+
+.componentName {
+  color: var(--sf-interactive-primary);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-4);
+}
+
+.controlLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sf-text-secondary);
+}
+
+.select {
+  padding: var(--sf-space-1) var(--sf-space-2);
+  border-radius: var(--sf-radius-sm);
+  border: 1px solid var(--sf-border-default);
+  background-color: var(--sf-bg-surface);
+  color: var(--sf-text-primary);
+  font-size: 13px;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  font-size: 13px;
+  color: var(--sf-text-secondary);
+  cursor: pointer;
+}
+
+.canvasContainer {
+  flex: 1;
+  padding: var(--sf-space-6);
+}
+
+.scopeWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-8);
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.storyCard {
+  border: 1px solid var(--sf-border-subtle);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-bg-surface);
+  overflow: hidden;
+  box-shadow: var(--sf-shadow-sm);
+}
+
+.storyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sf-space-3) var(--sf-space-4);
+  background-color: var(--sf-bg-subtle);
+  border-bottom: 1px solid var(--sf-border-subtle);
+}
+
+.storyTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sf-text-primary);
+}
+
+.storyMeta {
+  font-size: 11px;
+  color: var(--sf-text-muted);
+}
+
+.storyRenderArea {
+  padding: var(--sf-space-6);
+}
+
+.error {
+  padding: var(--sf-space-8);
+  color: var(--sf-status-error-text);
+  text-align: center;
+}
+
+/* Reduced motion emulation */
+[data-sf-motion="reduced"] * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* High contrast / forced colors emulation */
+[data-sf-forced-colors="active"] {
+  forced-color-adjust: none;
+  background-color: Canvas !important;
+  color: CanvasText !important;
+}
+
+[data-sf-forced-colors="active"] .storyCard {
+  border: 2px solid CanvasText !important;
+}

@@ -1,0 +1,217 @@
+/* Mobile Navigation Styles */
+
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sf-z-index-mobile-menu);
+  display: flex;
+  flex-direction: column;
+  background: var(--sf-color-surface);
+  animation: slideIn var(--sf-duration-normal) var(--sf-easing-standard);
+  will-change: transform;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.panelInner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 320px;
+  width: 100%;
+  margin-left: auto;
+  background: var(--sf-color-surface);
+  box-shadow: var(--sf-shadow-xl);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sf-space-4) var(--sf-space-4);
+  border-bottom: 1px solid var(--sf-color-border);
+}
+
+.title {
+  font-size: var(--sf-font-size-lg);
+  font-weight: var(--sf-font-weight-semibold);
+  color: var(--sf-color-text-primary);
+}
+
+.closeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--sf-radius-md);
+  cursor: pointer;
+  color: var(--sf-color-text-secondary);
+  transition: background-color var(--sf-duration-fast) var(--sf-easing-standard);
+}
+
+.closeButton:hover {
+  background: var(--sf-color-hover);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--sf-color-focus);
+  outline-offset: 2px;
+}
+
+.closeIcon {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+}
+
+.nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sf-space-4) var(--sf-space-4) 0;
+}
+
+.navList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+}
+
+.navItem {
+  margin: 0;
+}
+
+.navLink {
+  display: block;
+  padding: var(--sf-space-3) var(--sf-space-4);
+  font-size: var(--sf-font-size-base);
+  font-weight: var(--sf-font-weight-medium);
+  color: var(--sf-color-text-primary);
+  text-decoration: none;
+  border-radius: var(--sf-radius-md);
+  transition: background-color var(--sf-duration-fast) var(--sf-easing-standard);
+}
+
+.navLink:hover {
+  background: var(--sf-color-hover);
+}
+
+.navLink:focus-visible {
+  outline: 2px solid var(--sf-color-focus);
+  outline-offset: 2px;
+}
+
+.ctaItem {
+  margin-top: var(--sf-space-4);
+  padding-top: var(--sf-space-4);
+  border-top: 1px solid var(--sf-color-border);
+}
+
+.mobileCta {
+  display: block;
+  text-align: center;
+  padding: var(--sf-space-3) var(--sf-space-5);
+  font-size: var(--sf-font-size-sm);
+  font-weight: var(--sf-font-weight-semibold);
+  font-family: inherit;
+  border: none;
+  border-radius: var(--sf-radius-md);
+  cursor: pointer;
+  color: var(--sf-color-on-primary);
+  background: var(--sf-color-primary);
+  transition: all var(--sf-duration-fast) var(--sf-easing-standard);
+}
+
+.mobileCta:hover {
+  background: var(--sf-color-primary-hover);
+}
+
+.mobileCta:focus-visible {
+  outline: 2px solid var(--sf-color-focus);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+/* High contrast mode */
+@media (forced-colors: active) {
+  .panel {
+    border-left: 2px solid CanvasText;
+  }
+}
+
+/* Print */
+@media print {
+  .panel,
+  .overlay {
+    display: none !important;
+  }
+}
+
+/* Overlay backdrop */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--sf-z-index-mobile-menu) - 1);
+  background: rgba(0, 0, 0, 0.5);
+  animation: fadeIn var(--sf-duration-fast) var(--sf-easing-standard);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .overlay {
+    animation: none;
+  }
+}
+
+/* High contrast mode */
+@media (forced-colors: active) {
+  .panel {
+    border-left: 2px solid CanvasText;
+  }
+
+  .navLink:focus {
+    outline: 3px solid CanvasText;
+  }
+}
+
+/* Print */
+@media print {
+  .panel,
+  .overlay {
+    display: none !important;
+  }
+}

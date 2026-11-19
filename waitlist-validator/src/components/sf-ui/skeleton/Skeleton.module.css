@@ -1,0 +1,92 @@
+.skeleton {
+  display: block;
+  background-color: var(--sf-color-surface-sunken);
+  border-radius: var(--sf-radius-sm);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  animation: sfPulse 1.6s ease-in-out infinite;
+}
+
+/* ── Shimmer Animation (Pure CSS, Compositor-Friendly Opacity) ── */
+@keyframes sfPulse {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* ── Circle Shape ── */
+.circle {
+  border-radius: var(--sf-radius-pill);
+  flex-shrink: 0;
+}
+
+/* ── Text Lines ── */
+.textLine {
+  block-size: 14px;
+  border-radius: var(--sf-radius-sm);
+  margin-block: var(--sf-space-1);
+}
+
+.textGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  inline-size: 100%;
+}
+
+.lastLineShort {
+  inline-size: 65% !important;
+}
+
+/* ── Compositions ── */
+.card {
+  padding: var(--sf-space-4);
+  border-radius: var(--sf-radius-lg);
+  border: var(--sf-border-width-1) solid var(--sf-color-border);
+  background-color: var(--sf-color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-3) var(--sf-space-4);
+  border-block-end: var(--sf-border-width-1) solid var(--sf-color-border);
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  align-items: center;
+  gap: var(--sf-space-4);
+  padding: var(--sf-space-3) var(--sf-space-4);
+  border-block-end: var(--sf-border-width-1) solid var(--sf-color-border);
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+
+/* ── High Contrast & Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none !important;
+    opacity: 0.7;
+  }
+}
+
+@media (forced-colors: active) {
+  .skeleton {
+    outline: 1px solid ButtonText;
+    background-color: Canvas;
+  }
+}

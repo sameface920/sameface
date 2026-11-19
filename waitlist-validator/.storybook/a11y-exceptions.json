@@ -1,0 +1,11 @@
+[
+  {
+    "storyId": "example-permitted-exception",
+    "ruleId": "color-contrast",
+    "selector": ".sf-example-disabled",
+    "reason": "Disabled elements are explicitly exempt under WCAG 1.4.3",
+    "owner": "Design System Team",
+    "createdAt": "2026-10-27",
+    "expiresAt": "2027-01-25"
+  }
+]

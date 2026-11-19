@@ -1,0 +1,35 @@
+.skipLink {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  padding: var(--sf-space-3) var(--sf-space-4);
+  background: var(--sf-color-surface);
+  color: var(--sf-color-text-primary);
+  text-align: center;
+  font-size: var(--sf-font-size-sm);
+  font-weight: var(--sf-font-weight-medium);
+  z-index: var(--sf-z-index-skip-link);
+  transition: top var(--sf-duration-fast) var(--sf-easing-standard);
+  border-bottom: 1px solid var(--sf-color-border);
+}
+
+.skipLink:focus {
+  top: 0;
+  outline: none;
+  box-shadow: var(--sf-shadow-lg);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .skipLink {
+    transition: none;
+  }
+}
+
+/* High contrast mode */
+@media (forced-colors: active) {
+  .skipLink {
+    border-bottom: 2px solid CanvasText;
+  }
+}

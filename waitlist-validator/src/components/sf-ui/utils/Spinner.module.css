@@ -1,0 +1,49 @@
+.spinner {
+  display: inline-block;
+  border-radius: var(--sf-radius-pill);
+  border-style: solid;
+  border-color: currentColor;
+  border-block-start-color: transparent;
+  animation: sfSpin 800ms linear infinite;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.spinner[data-size="sm"] {
+  inline-size: 14px;
+  block-size: 14px;
+  border-width: var(--sf-border-width-2);
+}
+
+.spinner[data-size="md"] {
+  inline-size: 18px;
+  block-size: 18px;
+  border-width: var(--sf-border-width-2);
+}
+
+.spinner[data-size="lg"] {
+  inline-size: 24px;
+  block-size: 24px;
+  border-width: var(--sf-border-width-2);
+}
+
+@keyframes sfSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    opacity: 0.6;
+    border-block-start-color: currentColor;
+  }
+}
+
+@media (forced-colors: active) {
+  .spinner {
+    border-color: ButtonText;
+    border-block-start-color: transparent;
+  }
+}
