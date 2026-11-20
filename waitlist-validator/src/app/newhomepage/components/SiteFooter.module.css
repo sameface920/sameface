@@ -2,13 +2,13 @@
   background: var(--sf-color-surface);
   border-top: 1px solid var(--sf-color-border);
   padding: var(--sf-space-10) var(--sf-space-4) var(--sf-space-6);
-  color: var(--sf-color-text-secondary);
-  font-size: var(--sf-font-size-sm);
-  line-height: var(--sf-line-height-normal);
+  color: var(--sf-color-text-muted);
+  font-size: var(--sf-text-small);
+  line-height: var(--sf-leading-normal);
 }
 
 .container {
-  max-width: var(--sf-container-max-width);
+  max-width: var(--sf-container-7xl);
   margin: 0 auto;
 }
 
@@ -47,20 +47,20 @@
 .logo {
   width: 32px;
   height: 32px;
-  color: var(--sf-color-primary);
+  color: var(--sf-color-brand);
 }
 
 .logoText {
-  font-size: var(--sf-font-size-xl);
-  font-weight: var(--sf-font-weight-bold);
-  color: var(--sf-color-text-primary);
+  font-size: var(--sf-text-h5);
+  font-weight: var(--sf-weight-bold);
+  color: var(--sf-color-text);
 }
 
 .tagline {
   margin-top: var(--sf-space-3);
-  color: var(--sf-color-text-secondary);
-  font-size: var(--sf-font-size-sm);
-  line-height: var(--sf-line-height-relaxed);
+  color: var(--sf-color-text-muted);
+  font-size: var(--sf-text-small);
+  line-height: var(--sf-leading-relaxed);
 }
 
 .socialLinks {
@@ -75,22 +75,22 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--sf-radius-full);
+  border-radius: var(--sf-radius-pill);
   background: var(--sf-color-surface);
   border: 1px solid var(--sf-color-border);
-  color: var(--sf-color-text-secondary);
-  transition: all var(--sf-duration-fast) var(--sf-easing-standard);
+  color: var(--sf-color-text-muted);
+  transition: all var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .socialLink:hover {
-  background: var(--sf-color-primary);
-  border-color: var(--sf-color-primary);
-  color: var(--sf-color-on-primary);
+  background: var(--sf-color-brand);
+  border-color: var(--sf-color-brand);
+  color: var(--sf-color-text-on-brand);
   transform: translateY(-2px);
 }
 
 .socialLink:focus-visible {
-  outline: 2px solid var(--sf-color-focus);
+  outline: 2px solid var(--sf-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -107,9 +107,9 @@
 }
 
 .navTitle {
-  font-size: var(--sf-font-size-sm);
-  font-weight: var(--sf-font-weight-semibold);
-  color: var(--sf-color-text-primary);
+  font-size: var(--sf-text-small);
+  font-weight: var(--sf-weight-semibold);
+  color: var(--sf-color-text);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: var(--sf-space-2);
@@ -125,20 +125,20 @@
 }
 
 .navLink {
-  color: var(--sf-color-text-secondary);
+  color: var(--sf-color-text-muted);
   text-decoration: none;
-  font-size: var(--sf-font-size-sm);
-  font-weight: var(--sf-font-weight-medium);
+  font-size: var(--sf-text-small);
+  font-weight: var(--sf-weight-medium);
   padding: var(--sf-space-1) 0;
-  transition: color var(--sf-duration-fast) var(--sf-easing-standard);
+  transition: color var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .navLink:hover {
-  color: var(--sf-color-primary);
+  color: var(--sf-color-brand);
 }
 
 .navLink:focus-visible {
-  outline: 2px solid var(--sf-color-focus);
+  outline: 2px solid var(--sf-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -156,14 +156,14 @@
 }
 
 .legalLink {
-  color: var(--sf-color-text-secondary);
+  color: var(--sf-color-text-muted);
   text-decoration: none;
-  font-size: var(--sf-font-size-sm);
-  transition: color var(--sf-duration-fast) var(--sf-easing-standard);
+  font-size: var(--sf-text-small);
+  transition: color var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .legalLink:hover {
-  color: var(--sf-color-primary);
+  color: var(--sf-color-brand);
   text-decoration: underline;
 }
 
@@ -181,9 +181,9 @@
 .languageSelect {
   appearance: none;
   padding: var(--sf-space-1) var(--sf-space-3);
-  font-size: var(--sf-font-size-sm);
+  font-size: var(--sf-text-small);
   font-family: inherit;
-  color: var(--sf-color-text-primary);
+  color: var(--sf-color-text);
   background: var(--sf-color-surface);
   border: 1px solid var(--sf-color-border);
   border-radius: var(--sf-radius-md);
@@ -198,7 +198,7 @@
 }
 
 .languageSelect:focus-visible {
-  outline: 2px solid var(--sf-color-focus);
+  outline: 2px solid var(--sf-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -207,23 +207,25 @@
   margin-top: var(--sf-space-4);
   padding-top: var(--sf-space-4);
   border-top: 1px solid var(--sf-color-border);
-  font-size: var(--sf-font-size-xs);
-  color: var(--sf-color-text-tertiary);
+  font-size: var(--sf-text-caption);
+  color: var(--sf-color-text-subtle);
   text-align: center;
 }
 
 /* Footer CTA Strip */
 .ctaStrip {
-  background: var(--sf-color-primary);
-  color: var(--sf-color-on-primary);
-  padding: var(--sf-space-4) var(--sf-space-4);
+  background: var(--sf-color-brand);
+  color: var(--sf-color-text-on-brand);
+  padding: var(--sf-space-6) var(--sf-space-4);
+  border-radius: var(--sf-radius-lg);
+  margin-top: var(--sf-space-8);
   text-align: center;
 }
 
 .ctaText {
-  font-size: var(--sf-font-size-sm);
-  font-weight: var(--sf-font-weight-medium);
-  margin-bottom: var(--sf-space-3);
+  font-size: var(--sf-text-body);
+  font-weight: var(--sf-weight-semibold);
+  margin-bottom: var(--sf-space-4);
 }
 
 .ctaButton {
@@ -232,23 +234,25 @@
   justify-content: center;
   gap: var(--sf-space-2);
   padding: var(--sf-space-2) var(--sf-space-5);
-  font-size: var(--sf-font-size-sm);
-  font-weight: var(--sf-font-weight-semibold);
+  font-size: var(--sf-text-small);
+  font-weight: var(--sf-weight-semibold);
   font-family: inherit;
   border: none;
   border-radius: var(--sf-radius-md);
   cursor: pointer;
-  color: var(--sf-color-on-primary);
-  background: var(--sf-color-on-primary-bg);
-  transition: all var(--sf-duration-fast) var(--sf-easing-standard);
+  color: var(--sf-color-brand);
+  background: var(--sf-color-surface);
+  text-decoration: none;
+  transition: all var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .ctaButton:hover {
-  background: var(--sf-color-on-primary-hover);
+  background: var(--sf-color-bg-subtle);
+  transform: translateY(-1px);
 }
 
 .ctaButton:focus-visible {
-  outline: 2px solid var(--sf-color-focus);
+  outline: 2px solid var(--sf-color-focus-ring);
   outline-offset: 2px;
 }
 

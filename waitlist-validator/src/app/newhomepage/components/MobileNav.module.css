@@ -3,11 +3,11 @@
 .panel {
   position: fixed;
   inset: 0;
-  z-index: var(--sf-z-index-mobile-menu);
+  z-index: var(--sf-z-modal);
   display: flex;
   flex-direction: column;
   background: var(--sf-color-surface);
-  animation: slideIn var(--sf-duration-normal) var(--sf-easing-standard);
+  animation: slideIn var(--sf-duration-normal) var(--sf-ease-standard);
   will-change: transform;
 }
 
@@ -42,9 +42,9 @@
 }
 
 .title {
-  font-size: var(--sf-font-size-lg);
-  font-weight: var(--sf-font-weight-semibold);
-  color: var(--sf-color-text-primary);
+  font-size: var(--sf-text-body-lg);
+  font-weight: var(--sf-weight-semibold);
+  color: var(--sf-color-text);
 }
 
 .closeButton {
@@ -58,16 +58,16 @@
   border: none;
   border-radius: var(--sf-radius-md);
   cursor: pointer;
-  color: var(--sf-color-text-secondary);
-  transition: background-color var(--sf-duration-fast) var(--sf-easing-standard);
+  color: var(--sf-color-text-muted);
+  transition: background-color var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .closeButton:hover {
-  background: var(--sf-color-hover);
+  background: var(--sf-color-bg-subtle);
 }
 
 .closeButton:focus-visible {
-  outline: 2px solid var(--sf-color-focus);
+  outline: 2px solid var(--sf-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -99,20 +99,20 @@
 .navLink {
   display: block;
   padding: var(--sf-space-3) var(--sf-space-4);
-  font-size: var(--sf-font-size-base);
-  font-weight: var(--sf-font-weight-medium);
-  color: var(--sf-color-text-primary);
+  font-size: var(--sf-text-body);
+  font-weight: var(--sf-weight-medium);
+  color: var(--sf-color-text);
   text-decoration: none;
   border-radius: var(--sf-radius-md);
-  transition: background-color var(--sf-duration-fast) var(--sf-easing-standard);
+  transition: background-color var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .navLink:hover {
-  background: var(--sf-color-hover);
+  background: var(--sf-color-bg-subtle);
 }
 
 .navLink:focus-visible {
-  outline: 2px solid var(--sf-color-focus);
+  outline: 2px solid var(--sf-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -126,23 +126,23 @@
   display: block;
   text-align: center;
   padding: var(--sf-space-3) var(--sf-space-5);
-  font-size: var(--sf-font-size-sm);
-  font-weight: var(--sf-font-weight-semibold);
+  font-size: var(--sf-text-small);
+  font-weight: var(--sf-weight-semibold);
   font-family: inherit;
   border: none;
   border-radius: var(--sf-radius-md);
   cursor: pointer;
-  color: var(--sf-color-on-primary);
-  background: var(--sf-color-primary);
-  transition: all var(--sf-duration-fast) var(--sf-easing-standard);
+  color: var(--sf-color-text-on-brand);
+  background: var(--sf-color-brand);
+  transition: all var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .mobileCta:hover {
-  background: var(--sf-color-primary-hover);
+  background: var(--sf-color-brand-hover);
 }
 
 .mobileCta:focus-visible {
-  outline: 2px solid var(--sf-color-focus);
+  outline: 2px solid var(--sf-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -172,9 +172,9 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--sf-z-index-mobile-menu) - 1);
+  z-index: calc(var(--sf-z-modal) - 1);
   background: rgba(0, 0, 0, 0.5);
-  animation: fadeIn var(--sf-duration-fast) var(--sf-easing-standard);
+  animation: fadeIn var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 @keyframes fadeIn {

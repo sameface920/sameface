@@ -1,6 +1,6 @@
 .section {
   padding: var(--sf-space-20) var(--sf-space-4);
-  max-width: var(--sf-container-max-width);
+  max-width: var(--sf-container-7xl);
   margin: 0 auto;
 }
 
@@ -10,15 +10,15 @@
 }
 
 .title {
-  font-size: var(--sf-font-size-3xl);
-  font-weight: var(--sf-font-weight-extrabold);
-  font-family: var(--sf-font-family-heading);
+  font-size: var(--sf-text-h3);
+  font-weight: var(--sf-weight-black);
+  font-family: var(--sf-font-heading);
   color: var(--sf-color-text);
   margin-bottom: var(--sf-space-2);
 }
 
 .subtitle {
-  font-size: var(--sf-font-size-sm);
+  font-size: var(--sf-text-small);
   color: var(--sf-color-text-muted);
   max-width: 600px;
   margin: 0 auto;
@@ -35,7 +35,7 @@
   border-radius: var(--sf-radius-lg);
   background: var(--sf-color-surface);
   overflow: hidden;
-  transition: all var(--sf-duration-fast) var(--sf-easing-standard);
+  transition: all var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .item:hover {
@@ -54,11 +54,11 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  font-size: var(--sf-font-size-sm);
-  font-weight: var(--sf-font-weight-semibold);
+  font-size: var(--sf-text-small);
+  font-weight: var(--sf-weight-semibold);
   color: var(--sf-color-text);
   text-align: left;
-  transition: color var(--sf-duration-fast) var(--sf-easing-standard);
+  transition: color var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .question:hover {
@@ -66,7 +66,7 @@
 }
 
 .question:focus-visible {
-  outline: 2px solid var(--sf-color-focus);
+  outline: 2px solid var(--sf-color-focus-ring);
   outline-offset: -2px;
 }
 
@@ -78,7 +78,7 @@
   height: 20px;
   color: var(--sf-color-text-muted);
   flex-shrink: 0;
-  transition: transform var(--sf-duration-fast) var(--sf-easing-standard);
+  transition: transform var(--sf-duration-fast) var(--sf-ease-standard);
 }
 
 .iconOpen {
@@ -88,9 +88,9 @@
 .answer {
   max-height: 0;
   overflow: hidden;
-  transition: max-height var(--sf-duration-normal) var(--sf-easing-standard),
-    padding var(--sf-duration-normal) var(--sf-easing-standard),
-    opacity var(--sf-duration-normal) var(--sf-easing-standard);
+  transition: max-height var(--sf-duration-normal) var(--sf-ease-standard),
+    padding var(--sf-duration-normal) var(--sf-ease-standard),
+    opacity var(--sf-duration-normal) var(--sf-ease-standard);
   opacity: 0;
   padding: 0 var(--sf-space-5);
 }
@@ -102,7 +102,7 @@
 }
 
 .answerText {
-  font-size: var(--sf-font-size-xs);
+  font-size: var(--sf-text-caption);
   line-height: 1.7;
   color: var(--sf-color-text-muted);
 }

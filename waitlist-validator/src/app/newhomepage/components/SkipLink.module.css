@@ -5,12 +5,12 @@
   width: 100%;
   padding: var(--sf-space-3) var(--sf-space-4);
   background: var(--sf-color-surface);
-  color: var(--sf-color-text-primary);
+  color: var(--sf-color-text);
   text-align: center;
-  font-size: var(--sf-font-size-sm);
-  font-weight: var(--sf-font-weight-medium);
-  z-index: var(--sf-z-index-skip-link);
-  transition: top var(--sf-duration-fast) var(--sf-easing-standard);
+  font-size: var(--sf-text-small);
+  font-weight: var(--sf-weight-medium);
+  z-index: var(--sf-z-tooltip);
+  transition: top var(--sf-duration-fast) var(--sf-ease-standard);
   border-bottom: 1px solid var(--sf-color-border);
 }
 
