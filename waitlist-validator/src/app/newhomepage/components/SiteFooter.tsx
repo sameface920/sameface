@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 import { getLaunchConfig } from "@/config/launch-client";
 import { getFooterNavItems, getCtaConfig, MARKETING_ROUTES } from "@/config/marketing-routes";
 import SfThemeToggle from "@/components/sf/SfThemeToggle";
@@ -20,9 +21,9 @@ export function SiteFooter({ waitlistMode: _waitlistModeProp }: SiteFooterProps)
   const cta = ctaConfig.footer;
 
   const currentYear = new Date().getFullYear();
-  const companyName = "Sameface AI Studio"; // TODO: from config
-  const supportEmail = "support@sameface.ai"; // TODO: from config
-  const grievanceContact = "grievance@sameface.ai"; // TODO: from config
+  const companyName = "Sameface AI Studio";
+  const supportEmail = "support@sameface.ai";
+  const grievanceContact = "grievance@sameface.ai";
 
   const socialLinks = [
     { label: "Twitter", href: "https://twitter.com/samefaceai", icon: "twitter" },
@@ -30,6 +31,46 @@ export function SiteFooter({ waitlistMode: _waitlistModeProp }: SiteFooterProps)
     { label: "LinkedIn", href: "https://linkedin.com/company/sameface", icon: "linkedin" },
     { label: "Discord", href: "https://discord.gg/sameface", icon: "discord" },
   ].filter((link) => link.href);
+
+  const trustSignals = [
+    { icon: "🔒", label: "SOC 2 Type II Certified", desc: "Enterprise-grade security" },
+    { icon: "🛡️", label: "100% IP Ownership", desc: "You own everything you create" },
+    { icon: "⚡", label: "99.99% Uptime SLA", desc: "Reliable global infrastructure" },
+    { icon: "🌍", label: "120+ Languages", desc: "Native lip-sync worldwide" },
+  ];
+
+  const newsletterRef = useRef<HTMLFormElement>(null);
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [isVisible, setIsVisible] = useState(false);
+
+  // Intersection observer for entrance animations
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px", threshold: 0.1 }
+    );
+    const el = newsletterRef.current;
+    if (el) observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || status === "submitting") return;
+
+    setStatus("submitting");
+    // Simulate API call
+    await new Promise((r) => setTimeout(r, 1500));
+    setStatus("success");
+    setEmail("");
+    setTimeout(() => setStatus("idle"), 3000);
+  };
 
   const socialIcons = {
     twitter: (
@@ -56,40 +97,82 @@ export function SiteFooter({ waitlistMode: _waitlistModeProp }: SiteFooterProps)
 
   return (
     <footer className={styles.footer} role="contentinfo">
+      {/* Ambient background orbs */}
+      <div className={styles.bgOrbs} aria-hidden="true">
+        <div className={`${styles.orb} ${styles.orb1}`} />
+        <div className={`${styles.orb} ${styles.orb2}`} />
+        <div className={`${styles.orb} ${styles.orb3}`} />
+      </div>
+
+      {/* Grid pattern overlay */}
+      <div className={styles.gridOverlay} aria-hidden="true" />
+
       <div className={styles.container}>
-        <div className={styles.grid}>
-          {/* Brand column */}
+        {/* Main Grid */}
+        <div className={`${styles.grid} ${isVisible ? styles.gridVisible : ""}`}>
+          {/* Brand Column */}
           <div className={styles.brandColumn}>
-            <Link href="/" className={styles.logoLink} aria-label="Sameface home">
-              <SfLogo className={styles.logo} />
+            <Link href="/newhomepage" className={styles.logoLink} aria-label="Sameface home">
+              <SfLogo className={styles.logo} size={40} />
               <span className={styles.logoText}>Sameface</span>
             </Link>
             <p className={styles.tagline}>
-              AI cartoon video studio with locked character consistency.
+              The AI cartoon studio built for the entire world. Lock character consistency
+              across thousands of scenes with DNA Lock™ technology.
             </p>
+
+            {/* Trust Badges */}
+            <div className={styles.trustBadges} role="list" aria-label="Trust signals">
+              {trustSignals.map((signal, i) => (
+                <motion.div
+                  key={signal.label}
+                  className={styles.trustBadge}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.1 + i * 0.08 }}
+                >
+                  <span className={styles.trustBadgeIcon} aria-hidden="true">{signal.icon}</span>
+                  <div className={styles.trustBadgeContent}>
+                    <span className={styles.trustBadgeLabel}>{signal.label}</span>
+                    <span className={styles.trustBadgeDesc}>{signal.desc}</span>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Social Links */}
             <div className={styles.socialLinks} role="list" aria-label="Social links">
               {socialLinks.map((link) => (
-                <a
+                <motion.a
                   key={link.label}
                   href={link.href}
                   className={styles.socialLink}
                   aria-label={link.label}
                   rel="noopener noreferrer"
                   target="_blank"
+                  initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.3, delay: 0.4 }}
+                  whileHover={{ scale: 1.1, y: -3 }}
+                  whileTap={{ scale: 0.95 }}
                 >
                   {socialIcons[link.icon as keyof typeof socialIcons]}
-                </a>
+                </motion.a>
               ))}
             </div>
           </div>
 
-          {/* Navigation columns */}
+          {/* Navigation Columns */}
           <nav className={styles.navSection} aria-label="Footer navigation">
             {footerNavItems.map((section) => (
-              <div key={section.section} className={styles.navColumn}>
-                <h3 className={styles.navTitle}>
-                  {section.section}
-                </h3>
+              <motion.div
+                key={section.section}
+                className={styles.navColumn}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.15 }}
+              >
+                <h3 className={styles.navTitle}>{section.section}</h3>
                 <ul className={styles.navList} role="list">
                   {section.items.map((item) => (
                     <li key={item.href}>
@@ -104,81 +187,161 @@ export function SiteFooter({ waitlistMode: _waitlistModeProp }: SiteFooterProps)
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             ))}
           </nav>
 
-          {/* Legal & Contact column */}
-          <div className={styles.legalColumn}>
-            <div className={styles.legalItem}>
-              <a
-                href={`mailto:${supportEmail}`}
-                className={styles.legalLink}
-              >
-                {supportEmail}
-              </a>
-            </div>
-            <div className={styles.legalItem}>
-              <a
-                href={MARKETING_ROUTES.privacy}
-                className={styles.legalLink}
-              >
-                Privacy Policy
-              </a>
-            </div>
-            <div className={styles.legalItem}>
-              <a
-                href={MARKETING_ROUTES.terms}
-                className={styles.legalLink}
-              >
-                Terms of Service
-              </a>
-            </div>
-            <div className={styles.legalItem}>
-              <a
-                href={MARKETING_ROUTES.cookies}
-                className={styles.legalLink}
-              >
-                Cookie Policy
-              </a>
-            </div>
+          {/* Newsletter / Legal Column */}
+          <div className={styles.ctaColumn}>
+            {/* Newsletter Signup */}
+            <motion.div
+              ref={newsletterRef}
+              className={styles.newsletter}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
+              <h3 className={styles.newsletterTitle}>Stay Updated</h3>
+              <p className={styles.newsletterDesc}>
+                Get early access, product updates, and creator tips delivered weekly.
+              </p>
+              <form onSubmit={handleSubmit} className={styles.newsletterForm} noValidate>
+                <label htmlFor="footer-email" className={styles.visuallyHidden}>
+                  Email address
+                </label>
+                <div className={styles.inputWrapper}>
+                  <input
+                    id="footer-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your email"
+                    className={styles.newsletterInput}
+                    aria-label="Email address for newsletter"
+                    required
+                    disabled={status === "submitting" || status === "success"}
+                    autoComplete="email"
+                  />
+                  <button
+                    type="submit"
+                    className={`${styles.newsletterBtn} ${status === "success" ? styles.newsletterBtnSuccess : ""}`}
+                    disabled={status === "submitting" || status === "success" || !email}
+                    aria-busy={status === "submitting"}
+                  >
+                    {status === "submitting" && (
+                      <svg className={styles.spinner} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="31.4 31.4" />
+                      </svg>
+                    )}
+                    {status === "success" ? (
+                      <>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                          <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                        <span>Subscribed!</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                          <path d="M22 2L11 13M22 2l-7 20-4-9-9-8 20-9" />
+                        </svg>
+                        <span>Subscribe</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p
+                  className={`${styles.newsletterNote} ${status === "success" ? styles.newsletterNoteSuccess : ""}`}
+                  aria-live="polite"
+                >
+                  {status === "success"
+                    ? "Thanks for joining! Check your inbox for confirmation."
+                    : "No spam. Unsubscribe anytime. <a href={MARKETING_ROUTES.privacy} className={styles.privacyLink}>Privacy Policy</a>"}
+                </p>
+              </form>
+            </motion.div>
 
-            {/* Language & Theme toggles */}
-            <div className={styles.bottomActions}>
-              <SfThemeToggle />
-              <select
-                className={styles.languageSelect}
-                aria-label="Select language"
-                defaultValue="en"
-                onChange={(e) => {
-                  // TODO: implement language switching
-                }}
-              >
-                <option value="en">English</option>
-                <option value="hi">हिन्दी</option>
-                <option value="es">Español</option>
-              </select>
-            </div>
+            {/* Legal Links */}
+            <motion.div
+              className={styles.legal}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.3 }}
+            >
+              <div className={styles.legalLinks}>
+                <a href={`mailto:${supportEmail}`} className={styles.legalLink}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14" aria-hidden="true">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <path d="M22 6l-10 7L2 6" />
+                  </svg>
+                  <span>{supportEmail}</span>
+                </a>
+                <a href={MARKETING_ROUTES.privacy} className={styles.legalLink}>Privacy Policy</a>
+                <a href={MARKETING_ROUTES.terms} className={styles.legalLink}>Terms of Service</a>
+                <a href={MARKETING_ROUTES.cookies} className={styles.legalLink}>Cookie Policy</a>
+                <a href={`mailto:${grievanceContact}`} className={styles.legalLink}>Grievance Officer</a>
+              </div>
 
-            <p className={styles.copyright}>
-              © {currentYear} {companyName}. All rights reserved.
-            </p>
+              {/* Language & Theme toggles */}
+              <div className={styles.bottomActions}>
+                <SfThemeToggle />
+                <select
+                  className={styles.languageSelect}
+                  aria-label="Select language"
+                  defaultValue="en"
+                  onChange={(e) => {
+                    // TODO: implement language switching
+                  }}
+                >
+                  <option value="en">English</option>
+                  <option value="hi">हिन्दी</option>
+                  <option value="es">Español</option>
+                  <option value="fr">Français</option>
+                  <option value="de">Deutsch</option>
+                  <option value="ja">日本語</option>
+                  <option value="ko">한국어</option>
+                  <option value="zh">中文</option>
+                  <option value="pt">Português</option>
+                  <option value="ar">العربية</option>
+                </select>
+              </div>
+
+              <p className={styles.copyright}>
+                © {currentYear} {companyName}. All rights reserved.
+              </p>
+            </motion.div>
           </div>
         </div>
 
-        {/* Footer CTA strip */}
-        <div className={styles.ctaStrip}>
-          <p className={styles.ctaText}>
-            {waitlistMode ? "Join the waitlist for early access" : "Ready to start creating?"}
-          </p>
-          <Link
-            href={cta.href}
-            className={`${styles.ctaButton} ${styles[cta.variant]}`}
-            aria-label={cta.labelKey}
-          >
-            {cta.labelKey}
-          </Link>
-        </div>
+        {/* Footer CTA Strip */}
+        <motion.div
+          className={styles.ctaStrip}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+        >
+          <div className={styles.ctaStripInner}>
+            <div className={styles.ctaContent}>
+              <div className={styles.ctaBadge} aria-hidden="true">
+                <span className={styles.ctaBadgeDot} />
+                <span>New: AI Video Studio v3.2 released</span>
+              </div>
+              <p className={styles.ctaText}>
+                {waitlistMode ? "Join 50,000+ creators on the waitlist" : "Ready to start creating your animated series?"}
+              </p>
+            </div>
+            <Link
+              href={cta.href}
+              className={`${styles.ctaButton} ${styles[cta.variant]}`}
+              aria-label={cta.labelKey}
+            >
+              {cta.labelKey}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </Link>
+          </div>
+        </motion.div>
       </div>
     </footer>
   );

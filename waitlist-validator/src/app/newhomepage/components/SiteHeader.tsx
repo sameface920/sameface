@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 import SfThemeToggle from "@/components/sf/SfThemeToggle";
 import SfLogo from "@/components/sf/SfLogo";
 import { getLaunchConfig } from "@/config/launch-client";
-import { getMarketingNavItems } from "@/config/marketing-routes";
-import { getCtaConfig } from "@/config/marketing-routes";
+import { getMarketingNavItems, getCtaConfig } from "@/config/marketing-routes";
 import { usePathname } from "next/navigation";
 import styles from "./SiteHeader.module.css";
 
@@ -25,87 +25,70 @@ export function SiteHeader({
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-  const sentinelRef = useRef<HTMLDivElement>(null);
   const config = getLaunchConfig();
-  const isWaitlistMode = config.mode === 'waitlist';
+  const isWaitlistMode = config.mode === "waitlist";
 
   const cta = {
-    waitlist: { labelKey: 'Join Waitlist', href: process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist', variant: 'primary' as const },
-    live: { labelKey: 'Get Started', href: process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup', variant: 'primary' as const },
-  }[config.mode === 'live' ? 'live' : 'waitlist'];
+    waitlist: { labelKey: "Join Waitlist", href: process.env.NEXT_PUBLIC_WAITLIST_URL || "https://sameface.in/waitlist", variant: "primary" as const },
+    live: { labelKey: "Get Started", href: process.env.NEXT_PUBLIC_SIGNUP_URL || "https://sameface.in/signup", variant: "primary" as const },
+  }[config.mode === "live" ? "live" : "waitlist"];
 
-  const ctaConfig = cta;
+  const navItems = navItemsProp.length > 0 ? navItemsProp : getMarketingNavItems(isWaitlistMode);
 
-  // IntersectionObserver for sticky elevation
+  // Scroll detection with IntersectionObserver for performance
   useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
+    const sentinel = document.createElement("div");
+    sentinel.style.height = "1px";
+    sentinel.style.position = "absolute";
+    sentinel.style.top = "0";
+    sentinel.style.left = "0";
+    sentinel.style.right = "0";
+    sentinel.style.pointerEvents = "none";
+    sentinel.setAttribute("aria-hidden", "true");
+    if (headerRef.current) {
+      headerRef.current.insertBefore(sentinel, headerRef.current.firstChild);
+    }
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setScrolled(!entry.isIntersecting);
-      },
-      {
-        root: null,
-        rootMargin: `-${getHeaderHeight()}px 0px 0px 0px`,
-        threshold: 0,
-      }
+      ([entry]) => setScrolled(!entry.isIntersecting),
+      { root: null, rootMargin: "0px", threshold: 0 }
     );
-
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, []);
 
-  const getHeaderHeight = () => {
-    if (headerRef.current) {
-      return headerRef.current.offsetHeight;
-    }
-    return 72; // fallback
-  };
-
-  // Handle scroll for reduced motion
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && mobileMenuOpen) {
-      setMobileMenuOpen(false);
-    }
+    if (e.key === "Escape" && mobileMenuOpen) setMobileMenuOpen(false);
   };
 
   useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
-
-  const navItems = navItemsProp.length > 0 ? navItemsProp : getMarketingNavItems(isWaitlistMode);
 
   return (
     <header
       ref={headerRef}
-      className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${mobileMenuOpen ? styles.mobileOpen : ''}`}
+      className={`${styles.header} ${scrolled ? styles.scrolled : ""} ${mobileMenuOpen ? styles.mobileOpen : ""}`}
       role="banner"
     >
-      {/* Sentinel for scroll detection */}
-      <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
+      <div className={styles.headerInner}>
+        {/* Brand Logo */}
+        <Link href="/newhomepage" className={styles.logoLink} aria-label="Sameface home">
+          <SfLogo size={36} className={styles.logo} />
+          <span className={styles.logoText}>Sameface</span>
+          {showInceptionBadge && (
+            <span className={styles.inceptionBadge} aria-label="NVIDIA Inception member">
+              <svg viewBox="0 0 120 32" fill="none" aria-hidden="true" className={styles.inceptionSvg}>
+                <path d="M0 0h120v32H0z" fill="#76B900" />
+                <path d="M15 8h90v16H15V8z" fill="#000" />
+                <text x="60" y="20" fontFamily="Arial, sans-serif" fontSize="11" fontWeight="bold" fill="#76B900" textAnchor="middle">INCEPTION</text>
+              </svg>
+            </span>
+          )}
+        </Link>
 
-      <div className={styles.headerInner} role="banner">
-        <div className={styles.brand}>
-          <Link href="/" className={styles.logoLink} aria-label="Sameface home">
-            <svg className={styles.logo} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <circle cx="16" cy="16" r="16" fill="currentColor" />
-              <path d="M10 16c0-3.314 2.686-6 6-6s6 2.686 6 6-2.686 6-6 6-6-2.686-6-6z" fill="white" />
-              <circle cx="16" cy="16" r="4" fill="white" />
-            </svg>
-            <span className={styles.logoText}>Sameface</span>
-          </Link>
-        </div>
-
+        {/* Desktop Navigation */}
         <nav className={styles.nav} aria-label="Main navigation" role="navigation">
           <ul className={styles.navList} role="list">
             {navItems.map((item) => (
@@ -113,7 +96,7 @@ export function SiteHeader({
                 <Link
                   href={item.href}
                   className={styles.navLink}
-                  aria-current={pathname === item.href ? 'location' : undefined}
+                  aria-current={pathname === item.href ? "location" : undefined}
                 >
                   {item.labelKey}
                 </Link>
@@ -122,38 +105,9 @@ export function SiteHeader({
           </ul>
         </nav>
 
+        {/* Actions */}
         <div className={styles.actions}>
-          <SfThemeToggle />
-
-          {/* Language Selector - hidden when flag off */}
-          {false && (
-            <select
-              className={styles.languageSelect}
-              aria-label="Select language"
-              defaultValue="en"
-            >
-              <option value="en">English</option>
-            </select>
-          )}
-
-          {/* NVIDIA Inception Badge */}
-          {showInceptionBadge && (
-            <a
-              href="https://www.nvidia.com/en-us/inception/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.inceptionBadge}
-              aria-label="NVIDIA Inception Program member"
-            >
-              <img
-                src="/brand/nvidia-inception-badge.png"
-                alt="NVIDIA Inception Program member"
-                width="80"
-                height="32"
-                loading="lazy"
-              />
-            </a>
-          )}
+          <SfThemeToggle className={styles.themeToggle} />
 
           {/* CTA Button */}
           <Link
@@ -162,6 +116,14 @@ export function SiteHeader({
             aria-label={cta.labelKey}
           >
             {cta.labelKey}
+            <motion.span
+              className={styles.ctaArrow}
+              initial={{ x: 0 }}
+              animate={{ x: [0, 4, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            >
+              →
+            </motion.span>
           </Link>
 
           {/* Mobile menu button */}
@@ -169,31 +131,35 @@ export function SiteHeader({
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             className={styles.mobileMenuButton}
           >
             <span className={styles.hamburger} aria-hidden="true">
-              <span className={styles.hamburgerLine} />
-              <span className={styles.hamburgerLine} />
-              <span className={styles.hamburgerLine} />
+              <span className={`${styles.hamburgerLine} ${mobileMenuOpen ? styles.hamburgerLineOpen1 : ""}`} />
+              <span className={`${styles.hamburgerLine} ${mobileMenuOpen ? styles.hamburgerLineOpen2 : ""}`} />
+              <span className={`${styles.hamburgerLine} ${mobileMenuOpen ? styles.hamburgerLineOpen3 : ""}`} />
             </span>
           </button>
         </div>
+      </div>
 
-        {/* Mobile Menu Sheet */}
+      {/* Mobile Menu Sheet */}
+      <AnimatePresence>
         {mobileMenuOpen && (
-          <div
+          <motion.div
             id="mobile-menu"
             className={styles.mobileMenu}
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-menu-title"
+            initial={{ opacity: 0, x: "100%" }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: "100%" }}
+            transition={{ type: "spring", damping: 25, stiffness: 300 }}
           >
             <div className={styles.mobileMenuInner}>
               <div className={styles.mobileMenuHeader}>
-                <h2 id="mobile-menu-title" className={styles.mobileMenuTitle}>
-                  Menu
-                </h2>
+                <h2 id="mobile-menu-title" className={styles.mobileMenuTitle}>Menu</h2>
                 <button
                   className={styles.mobileMenuClose}
                   onClick={() => setMobileMenuOpen(false)}
@@ -219,18 +185,19 @@ export function SiteHeader({
                   ))}
                   <li>
                     <Link
-                      href={ctaConfig.href}
-                      className={`${styles.mobileCta} ${styles[ctaConfig.variant]}`}
+                      href={cta.href}
+                      className={`${styles.mobileCta} ${styles[cta.variant]}`}
+                      onClick={() => setMobileMenuOpen(false)}
                     >
-                      {ctaConfig.labelKey}
+                      {cta.labelKey}
                     </Link>
                   </li>
                 </ul>
               </nav>
             </div>
-          </div>
+          </motion.div>
         )}
-      </div>
-      </header>
-    );
+      </AnimatePresence>
+    </header>
+  );
 }

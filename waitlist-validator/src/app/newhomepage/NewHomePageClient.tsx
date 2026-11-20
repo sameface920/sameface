@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import { Hero } from "./components/Hero";
 import SfThemeToggle from "@/components/sf/SfThemeToggle";
 import SfLogo from "@/components/sf/SfLogo";
 
@@ -197,6 +199,13 @@ export default function NewHomePageClient() {
   const [annualBilling, setAnnualBilling] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  const scrollToStudio = () => {
+    const el = document.getElementById("studio");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   // Auto playback simulation
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -231,99 +240,199 @@ export default function NewHomePageClient() {
   return (
     <div className="min-h-screen bg-sf-bg text-sf-text overflow-x-hidden font-sf-body selection:bg-sf-selection">
 
-      {/* ── ENTERPRISE STICKY NAVIGATION ── */}
-      <header className="relative z-50 sticky top-0 border-b border-sf-border bg-sf-bg/85 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3.5">
-          {/* Brand Logo */}
-          <Link href="/newhomepage" className="flex items-center gap-2 group">
-            <SfLogo size={32} />
-          </Link>
+      {/* ── HERO SECTION (Production Grade) ── */}
+      <Hero onScrollToStudio={scrollToStudio} />
 
-          {/* Central Nav Links */}
-          <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm text-sf-text-muted font-medium">
-            <a href="#studio" className="hover:text-sf-text transition-colors">AI Studio</a>
-            <a href="#features" className="hover:text-sf-text transition-colors">Architecture</a>
-            <a href="#comparison" className="hover:text-sf-text transition-colors">Why Sameface</a>
-            <a href="#stories" className="hover:text-sf-text transition-colors">Global Creators</a>
-            <a href="#pricing" className="hover:text-sf-text transition-colors">Pricing</a>
-            <a href="#faq" className="hover:text-sf-text transition-colors">FAQ</a>
-            <Link href="/newhomepage/design-tokens" className="hover:text-sf-brand font-mono text-xs text-sf-brand transition-colors">
-              [Tokens]
-            </Link>
-          </nav>
-
-          {/* Actions & Theme Toggle */}
-          <div className="flex items-center gap-3">
-            <SfThemeToggle />
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-sf-md text-sf-text-muted hover:text-sf-text border border-sf-border hover:border-sf-border-strong text-xs font-semibold transition-all bg-sf-surface"
-            >
-              Sign In
-            </Link>
-            <a
-              href="#pricing"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sf-md bg-sf-brand hover:bg-sf-brand-hover text-sf-text-on-brand font-bold text-xs shadow-sf-sm transition-all"
-            >
-              Start Generating Free
-              <span aria-hidden="true">→</span>
-            </a>
+      {/* ── INTERACTIVE STUDIO SHOWCASE ── */}
+      <section id="studio" className="relative z-10 px-4 sm:px-6 lg:px-8 py-20 border-t border-sf-border bg-sf-bg-subtle">
+        <div className="max-w-7xl mx-auto">
+          {/* Section Header */}
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="text-xs font-bold font-sf-mono uppercase tracking-wider text-sf-brand px-3 py-1 rounded-sf-pill bg-sf-brand-subtle border border-sf-brand/20">
+              Interactive Director Deck
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold font-sf-heading text-sf-text mt-3 mb-2 tracking-tight">
+              Test Character Consistency In Real Time
+            </h2>
+            <p className="text-sm sm:text-base text-sf-text-muted">
+              Select an artistic style, choose from 120+ localized languages, and scrub through the multi-scene storyboard.
+            </p>
           </div>
-        </div>
-      </header>
 
-      {/* ── HERO SECTION ── */}
-      <section className="relative z-10 px-4 sm:px-6 lg:px-8 pt-16 pb-24 text-center max-w-7xl mx-auto">
-        {/* Release Pill */}
-        <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-sf-pill bg-sf-brand-subtle border border-sf-brand/20 text-xs font-sf-mono font-bold text-sf-brand mb-6 uppercase tracking-wider">
-          <span className="h-2 w-2 rounded-sf-pill bg-sf-brand animate-pulse" />
-          Next-Gen AI Animation Engine
-          <span className="text-sf-text-subtle">|</span>
-          <span className="text-sf-accent">120+ Global Languages</span>
-          <span className="text-sf-text-subtle">|</span>
-          <span className="text-sf-success">Zero Character Drift</span>
-        </div>
+          {/* Main Studio Console Card */}
+          <div className="rounded-sf-xl border border-sf-border bg-sf-surface shadow-sf-lg overflow-hidden">
+            {/* Top Toolbar */}
+            <div className="p-4 sm:p-6 border-b border-sf-border flex flex-wrap items-center justify-between gap-4 bg-sf-surface-sunken">
+              {/* Style Presets */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-sf-mono font-bold text-sf-text-muted mr-1">Style:</span>
+                {STYLE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    onClick={() => setSelectedStyle(preset.id)}
+                    className={`px-3 py-1.5 rounded-sf-md text-xs font-semibold cursor-pointer transition-all ${
+                      selectedStyle === preset.id
+                        ? "bg-sf-brand text-sf-text-on-brand shadow-sf-sm"
+                        : "bg-sf-surface text-sf-text-muted hover:text-sf-text border border-sf-border"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
 
-        {/* Cinematic Headline */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold font-sf-heading text-sf-text leading-[1.08] tracking-tight max-w-5xl mx-auto mb-6">
-          The AI Cartoon Studio<br />
-          <span className="text-sf-brand">
-            Built For The Entire World.
-          </span>
-        </h1>
+              {/* Language Selector */}
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-sf-mono font-bold text-sf-text-muted">Audio Dubbing:</span>
+                <select
+                  aria-label="Audio Dubbing Language"
+                  value={selectedLang}
+                  onChange={(e) => setSelectedLang(e.target.value)}
+                  className="px-3 py-1.5 rounded-sf-md border border-sf-border bg-sf-surface text-sf-text text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sf-focus-ring cursor-pointer"
+                >
+                  {GLOBAL_LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.flag} {lang.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-        {/* Subtitle */}
-        <p className="text-sf-text-muted text-base sm:text-lg lg:text-xl max-w-2xl mx-auto mb-8 leading-relaxed font-normal">
-          Direct complete episodic animated series from a single script. Lock your character&apos;s face and signature style across <strong className="text-sf-text">thousands of scenes</strong> with <strong className="text-sf-text">120+ global language lip-sync</strong> and 1-click multi-platform publishing.
-        </p>
+            {/* Video Canvas & Director Preview Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8">
+              {/* Left: Viewport Simulation */}
+              <div className="lg:col-span-7 flex flex-col justify-between rounded-sf-lg border border-sf-border bg-sf-surface-sunken p-6 aspect-video relative overflow-hidden">
+                {/* Viewport Meta Bar */}
+                <div className="flex items-center justify-between text-xs font-sf-mono text-sf-text-muted">
+                  <span className="inline-flex items-center gap-1.5 text-sf-success font-bold">
+                    <span className="h-2 w-2 rounded-sf-pill bg-sf-success animate-pulse" />
+                    DNA LOCK ACTIVE (99.98%)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setResolution(resolution === "4K" ? "1080p" : "4K")}
+                      className="px-2 py-0.5 rounded-sf-sm bg-sf-surface border border-sf-border text-sf-brand font-bold text-[10px]"
+                    >
+                      {resolution} 60fps
+                    </button>
+                    <button
+                      onClick={() => setAspectRatio(aspectRatio === "16:9" ? "9:16" : aspectRatio === "9:16" ? "1:1" : "16:9")}
+                      className="px-2 py-0.5 rounded-sf-sm bg-sf-surface border border-sf-border text-sf-text-muted text-[10px]"
+                    >
+                      {aspectRatio}
+                    </button>
+                  </div>
+                </div>
 
-        {/* Dual Primary CTAs */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-12">
-          <a
-            href="#studio"
-            className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-sf-lg bg-sf-brand hover:bg-sf-brand-hover text-sf-text-on-brand font-bold text-sm shadow-sf-md hover:scale-[1.02] transition-all"
-          >
-            Launch Interactive Studio
-            <span aria-hidden="true">→</span>
-          </a>
-          <a
-            href="mailto:enterprise@sameface.in"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-sf-lg border border-sf-border bg-sf-surface hover:bg-sf-bg-subtle text-sf-text font-bold text-sm shadow-sf-sm transition-all"
-          >
-            Request Enterprise API Access
-          </a>
-        </div>
+                {/* Animated Character Graphic */}
+                <div className="my-auto py-8 text-center select-none">
+                  <div className="text-7xl sm:text-8xl filter drop-shadow-md">
+                    🦊
+                  </div>
+                  <div className="mt-3 text-xs font-sf-mono text-sf-brand font-semibold">
+                    Character: "Sam the Fox" · Style: {STYLE_PRESETS.find((s) => s.id === selectedStyle)?.label}
+                  </div>
+                  <div className="mt-1 text-xs text-sf-text-muted">
+                    {currentLang.flag} "{currentLang.sample}"
+                  </div>
+                </div>
 
-        {/* Trust Strip */}
-        <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs text-sf-text-subtle font-sf-mono">
-          <div className="flex items-center gap-1.5">
-            <span className="text-sf-success font-bold">✓</span> No credit card required
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-sf-brand font-bold">⚡</span> Sub-90s 4K render pipeline
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-sf-accent font-bold">🛡️</span> 100% Commercial IP ownership
+                {/* Progress / Status Bar */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-[11px] font-sf-mono text-sf-text-muted">
+                    <span>Scene {currentScene.num}: {currentScene.title}</span>
+                    <span>{renderProgress}% Rendered</span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-sf-pill bg-sf-border overflow-hidden">
+                    <div
+                      className="h-full bg-sf-brand transition-all duration-300"
+                      style={{ width: `${renderProgress}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Scene Parameters & Director Controls */}
+              <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-sf-mono font-bold text-sf-brand">
+                      SCENE SEQUENCE
+                    </span>
+                    <span className="text-xs font-sf-mono text-sf-text-subtle">
+                      {currentScene.duration}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-bold font-sf-heading text-sf-text">
+                    {currentScene.title}
+                  </h3>
+                  <p className="text-xs text-sf-text-muted mt-1.5 leading-relaxed">
+                    {currentScene.previewText}
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-2 mt-4 text-xs font-sf-mono">
+                    <div className="p-2.5 rounded-sf-md border border-sf-border bg-sf-bg-subtle">
+                      <span className="text-sf-text-subtle block text-[10px]">Camera Rig</span>
+                      <span className="font-semibold text-sf-text">{currentScene.camera}</span>
+                    </div>
+                    <div className="p-2.5 rounded-sf-md border border-sf-border bg-sf-bg-subtle">
+                      <span className="text-sf-text-subtle block text-[10px]">Lighting Rig</span>
+                      <span className="font-semibold text-sf-text">{currentScene.lighting}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Timeline Buttons */}
+                <div className="space-y-2">
+                  <span className="text-xs font-sf-mono font-bold text-sf-text-muted block">
+                    Jump to Beat:
+                  </span>
+                  <div className="grid grid-cols-4 gap-2">
+                    {STUDIO_SCENES.map((scene, idx) => (
+                      <button
+                        key={scene.num}
+                        onClick={() => setActiveSceneIndex(idx)}
+                        className={`p-2 rounded-sf-md border text-center transition-all cursor-pointer ${
+                          activeSceneIndex === idx
+                            ? "border-sf-brand bg-sf-brand-subtle text-sf-brand font-bold"
+                            : "border-sf-border bg-sf-surface text-sf-text-muted hover:text-sf-text"
+                        }`}
+                      >
+                        <span className="block text-xs font-sf-mono font-bold">Beat {scene.num}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Prompt Input & Action */}
+                <div className="space-y-2 pt-2 border-t border-sf-border">
+                  <textarea
+                    aria-label="Scene prompt script"
+                    rows={2}
+                    value={promptText}
+                    onChange={(e) => setPromptText(e.target.value)}
+                    className="w-full p-2.5 rounded-sf-md border border-sf-border bg-sf-surface text-sf-text text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-sf-focus-ring resize-none font-sf-mono"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleSimulateGeneration}
+                      disabled={isGenerating}
+                      className="flex-1 py-2.5 px-4 rounded-sf-md bg-sf-brand hover:bg-sf-brand-hover text-sf-text-on-brand font-bold text-xs shadow-sf-sm transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      {isGenerating ? "Rendering Episode..." : "⚡ Render Next Beat"}
+                    </button>
+                    <button
+                      onClick={() => setIsPlaying(!isPlaying)}
+                      className="py-2.5 px-4 rounded-sf-md border border-sf-border bg-sf-surface hover:bg-sf-bg-subtle text-sf-text font-bold text-xs transition-all cursor-pointer"
+                    >
+                      {isPlaying ? "Pause ⏸" : "Play ▶"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -793,28 +902,6 @@ export default function NewHomePageClient() {
           ))}
         </div>
       </section>
-
-      {/* ── ENTERPRISE FOOTER ── */}
-      <footer className="relative z-10 border-t border-sf-border bg-sf-surface py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <SfLogo size={32} />
-          </div>
-
-          {/* Legal Links */}
-          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-sf-text-muted font-medium">
-            <Link href="/terms" className="hover:text-sf-text transition-colors">Terms of Service</Link>
-            <Link href="/privacy" className="hover:text-sf-text transition-colors">Privacy Policy</Link>
-            <Link href="/acceptable-use" className="hover:text-sf-text transition-colors">Acceptable Use</Link>
-            <Link href="/refund-policy" className="hover:text-sf-text transition-colors">Refund Policy</Link>
-            <Link href="/cookies" className="hover:text-sf-text transition-colors">Cookie Policy</Link>
-          </div>
-
-          <div className="text-xs text-sf-text-subtle font-sf-mono">
-            © {new Date().getFullYear()} Sameface AI Studio. All rights reserved.
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
