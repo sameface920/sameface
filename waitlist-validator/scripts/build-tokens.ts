@@ -282,6 +282,31 @@ function generateCss(): string {
     lines.push(`.rounded-sf-${name} { border-radius: var(--sf-radius-${name}); }`);
   }
 
+  // Font family utilities
+  lines.push(".font-sf-heading { font-family: var(--sf-font-heading); }");
+  lines.push(".font-sf-body { font-family: var(--sf-font-body); }");
+  lines.push(".font-sf-mono { font-family: var(--sf-font-mono); }");
+
+  // Font size utilities
+  for (const [key, val] of Object.entries(TYPOGRAPHY.fontSizes)) {
+    lines.push(`.text-sf-${key} { font-size: ${val}; }`);
+  }
+
+  // Font weight utilities
+  for (const [key, val] of Object.entries(TYPOGRAPHY.fontWeights)) {
+    lines.push(`.font-sf-${key} { font-weight: ${val}; }`);
+  }
+
+  // Line height utilities
+  for (const [key, val] of Object.entries(TYPOGRAPHY.lineHeights)) {
+    lines.push(`.leading-sf-${key} { line-height: ${val}; }`);
+  }
+
+  // Letter spacing utilities
+  for (const [key, val] of Object.entries(TYPOGRAPHY.letterSpacings)) {
+    lines.push(`.tracking-sf-${key} { letter-spacing: ${val}; }`);
+  }
+
   return lines.join("\n") + "\n";
 }
 

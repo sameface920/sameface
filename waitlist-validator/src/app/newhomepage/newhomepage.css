@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* Source directive to scan newhomepage route files for Tailwind classes */
+@source "./**/*.tsx";
+@source "./**/*.ts";
+@source "../../components/sf/**/*.tsx";
+@source "../../components/sf/**/*.ts";
+
+/* Import design tokens (scoped to .sf-root / [data-sf-theme]) */
+@import "../../../styles/sf-tokens.css";
+
+/* Newhomepage-specific utilities */
+.sf-root {
+  /* Ensure design tokens apply within newhomepage scope */
+  min-height: 100vh;
+}

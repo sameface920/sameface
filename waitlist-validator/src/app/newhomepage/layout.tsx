@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { cookies } from "next/headers";
-import "../../../styles/sf-tokens.css";
+import "./newhomepage.css";
 import SfThemeScope from "@/components/sf/SfThemeScope";
 import type { SfThemeMode } from "../../../tokens/types";
 
