@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && npm run build:waitlist && mkdir -p apps/web/waitlist-validator apps/web/.next && cp -r waitlist-validator/.next apps/web/waitlist-validator/ && cp -r waitlist-validator/.next/* apps/web/.next/ 2>/dev/null || true",
+  "buildCommand": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && bash scripts/build-vercel.sh",
   "devCommand": "npm run dev:waitlist",
   "installCommand": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && npm run install:waitlist",
   "outputDirectory": "waitlist-validator/.next",
