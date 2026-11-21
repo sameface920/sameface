@@ -44,9 +44,11 @@
 | `sf-brand-subtle` | `#F3F0FF` | `#251C57` | Subtle background for brand badges and active tabs |
 | `sf-accent` | `#FFC83D` | `#FFD364` | Warm yellow brand accent |
 | `sf-accent-hover` | `#F5B822` | `#FFE08F` | Hover state for accent controls |
+| `sf-accent-subtle` | `#FFF8E7` | `rgba(255, 200, 61, 0.15)` | Subtle background for accent highlights |
 | `sf-link` | `#5737E6` | `#A08BFF` | Standard hyperlink color |
 | `sf-link-hover` | `#4223CD` | `#BFB0FF` | Hover state for hyperlinks |
 | `sf-success` | `#059669` | `#34D399` | Success indicator |
+| `sf-success-hover` | `#047857` | `#10B981` | Hover state for success actions |
 | `sf-success-subtle` | `#ECFDF5` | `#063A29` | Success background tint |
 | `sf-success-text` | `#065F46` | `#6EE7B7` | Success text pair for subtle container |
 | `sf-warning` | `#D97706` | `#FBBF24` | Warning indicator |

@@ -1,5 +1,82 @@
 @import "tailwindcss";
 
+@source "./**/*.{js,ts,jsx,tsx,mdx}";
+@source "../**/*.{js,ts,jsx,tsx,mdx}";
+
+@theme {
+  --color-sf-bg: var(--sf-color-bg);
+  --color-sf-bg-subtle: var(--sf-color-bg-subtle);
+  --color-sf-surface: var(--sf-color-surface);
+  --color-sf-surface-raised: var(--sf-color-surface-raised);
+  --color-sf-surface-sunken: var(--sf-color-surface-sunken);
+  --color-sf-overlay: var(--sf-color-overlay);
+  --color-sf-border: var(--sf-color-border);
+  --color-sf-border-strong: var(--sf-color-border-strong);
+  --color-sf-text: var(--sf-color-text);
+  --color-sf-text-muted: var(--sf-color-text-muted);
+  --color-sf-text-subtle: var(--sf-color-text-subtle);
+  --color-sf-text-inverse: var(--sf-color-text-inverse);
+  --color-sf-text-on-brand: var(--sf-color-text-on-brand);
+  --color-sf-text-on-accent: var(--sf-color-text-on-accent);
+  --color-sf-brand: var(--sf-color-brand);
+  --color-sf-brand-hover: var(--sf-color-brand-hover);
+  --color-sf-brand-active: var(--sf-color-brand-active);
+  --color-sf-brand-subtle: var(--sf-color-brand-subtle);
+  --color-sf-accent: var(--sf-color-accent);
+  --color-sf-accent-hover: var(--sf-color-accent-hover);
+  --color-sf-accent-subtle: var(--sf-color-accent-subtle);
+  --color-sf-link: var(--sf-color-link);
+  --color-sf-link-hover: var(--sf-color-link-hover);
+  --color-sf-success: var(--sf-color-success);
+  --color-sf-success-hover: var(--sf-color-success-hover);
+  --color-sf-success-subtle: var(--sf-color-success-subtle);
+  --color-sf-success-text: var(--sf-color-success-text);
+  --color-sf-warning: var(--sf-color-warning);
+  --color-sf-warning-subtle: var(--sf-color-warning-subtle);
+  --color-sf-warning-text: var(--sf-color-warning-text);
+  --color-sf-danger: var(--sf-color-danger);
+  --color-sf-danger-subtle: var(--sf-color-danger-subtle);
+  --color-sf-danger-text: var(--sf-color-danger-text);
+  --color-sf-error: var(--sf-color-danger);
+  --color-sf-error-subtle: var(--sf-color-danger-subtle);
+  --color-sf-error-text: var(--sf-color-danger-text);
+  --color-sf-info: var(--sf-color-info);
+  --color-sf-info-subtle: var(--sf-color-info-subtle);
+  --color-sf-info-text: var(--sf-color-info-text);
+  --color-sf-focus-ring: var(--sf-color-focus-ring);
+  --color-sf-selection: var(--sf-color-selection);
+  --color-sf-scrollbar: var(--sf-color-scrollbar);
+  --color-sf-pink: var(--sf-color-pink);
+
+  --color-sf-status-draft-bg: var(--sf-color-status-draft-bg);
+  --color-sf-status-draft-text: var(--sf-color-status-draft-text);
+  --color-sf-status-queued-bg: var(--sf-color-status-queued-bg);
+  --color-sf-status-queued-text: var(--sf-color-status-queued-text);
+  --color-sf-status-rendering-bg: var(--sf-color-status-rendering-bg);
+  --color-sf-status-rendering-text: var(--sf-color-status-rendering-text);
+  --color-sf-status-ready-bg: var(--sf-color-status-ready-bg);
+  --color-sf-status-ready-text: var(--sf-color-status-ready-text);
+  --color-sf-status-failed-bg: var(--sf-color-status-failed-bg);
+  --color-sf-status-failed-text: var(--sf-color-status-failed-text);
+
+  --font-sf-heading: var(--sf-font-heading);
+  --font-sf-body: var(--sf-font-body);
+  --font-sf-mono: var(--sf-font-mono);
+
+  --radius-sf-none: var(--sf-radius-none);
+  --radius-sf-sm: var(--sf-radius-sm);
+  --radius-sf-md: var(--sf-radius-md);
+  --radius-sf-lg: var(--sf-radius-lg);
+  --radius-sf-xl: var(--sf-radius-xl);
+  --radius-sf-pill: var(--sf-radius-pill);
+
+  --shadow-sf-sm: var(--sf-shadow-sm);
+  --shadow-sf-md: var(--sf-shadow-md);
+  --shadow-sf-lg: var(--sf-shadow-lg);
+  --shadow-sf-xl: var(--sf-shadow-xl);
+  --shadow-sf-glow: var(--sf-shadow-glow);
+}
+
 :root {
   --font-heading: var(--font-fredoka), system-ui, sans-serif;
   --font-body: var(--font-nunito), system-ui, sans-serif;

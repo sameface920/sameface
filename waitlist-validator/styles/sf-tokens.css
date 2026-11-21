@@ -7,6 +7,10 @@
 /* ── Base Shared Token Variables (Scoped) ── */
 [data-sf-theme],
 .sf-root {
+  --sf-header-height: 72px;
+  --sf-color-pink: #FF5C93;
+  --sf-space-7: 28px;
+  --sf-weight-normal: 400;
   --sf-font-heading: var(--sf-font-fredoka), Fredoka, system-ui, -apple-system, sans-serif;
   --sf-font-body: var(--sf-font-nunito), Nunito, system-ui, -apple-system, sans-serif;
   --sf-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -87,6 +91,7 @@
 .sf-root[data-sf-theme="light"] {
   color-scheme: light;
   --sf-image-filter: none;
+  --sf-color-bg-rgb: 255, 255, 255;
   --sf-color-bg: #FFFFFF;
   --sf-color-bg-subtle: #F7F7FA;
   --sf-color-surface: #FFFFFF;
@@ -107,9 +112,11 @@
   --sf-color-brand-subtle: #F3F0FF;
   --sf-color-accent: #FFC83D;
   --sf-color-accent-hover: #F5B822;
+  --sf-color-accent-subtle: #FFF8E7;
   --sf-color-link: #5737E6;
   --sf-color-link-hover: #4223CD;
   --sf-color-success: #059669;
+  --sf-color-success-hover: #047857;
   --sf-color-success-subtle: #ECFDF5;
   --sf-color-success-text: #065F46;
   --sf-color-warning: #D97706;
@@ -146,6 +153,7 @@
 .sf-root[data-sf-theme="dark"] {
   color-scheme: dark;
   --sf-image-filter: brightness(0.92);
+  --sf-color-bg-rgb: 14, 12, 28;
   --sf-color-bg: #0E0C1C;
   --sf-color-bg-subtle: #141126;
   --sf-color-surface: #1A1633;
@@ -166,9 +174,11 @@
   --sf-color-brand-subtle: #251C57;
   --sf-color-accent: #FFD364;
   --sf-color-accent-hover: #FFE08F;
+  --sf-color-accent-subtle: rgba(255, 200, 61, 0.15);
   --sf-color-link: #A08BFF;
   --sf-color-link-hover: #BFB0FF;
   --sf-color-success: #34D399;
+  --sf-color-success-hover: #10B981;
   --sf-color-success-subtle: #063A29;
   --sf-color-success-text: #6EE7B7;
   --sf-color-warning: #FBBF24;
@@ -205,6 +215,7 @@
 .sf-root[data-sf-theme="system"] {
   color-scheme: light;
   --sf-image-filter: none;
+  --sf-color-bg-rgb: 255, 255, 255;
   --sf-color-bg: #FFFFFF;
   --sf-color-bg-subtle: #F7F7FA;
   --sf-color-surface: #FFFFFF;
@@ -225,9 +236,11 @@
   --sf-color-brand-subtle: #F3F0FF;
   --sf-color-accent: #FFC83D;
   --sf-color-accent-hover: #F5B822;
+  --sf-color-accent-subtle: #FFF8E7;
   --sf-color-link: #5737E6;
   --sf-color-link-hover: #4223CD;
   --sf-color-success: #059669;
+  --sf-color-success-hover: #047857;
   --sf-color-success-subtle: #ECFDF5;
   --sf-color-success-text: #065F46;
   --sf-color-warning: #D97706;
@@ -264,6 +277,7 @@
   .sf-root[data-sf-theme="system"] {
     color-scheme: dark;
     --sf-image-filter: brightness(0.92);
+    --sf-color-bg-rgb: 14, 12, 28;
     --sf-color-bg: #0E0C1C;
     --sf-color-bg-subtle: #141126;
     --sf-color-surface: #1A1633;
@@ -284,9 +298,11 @@
     --sf-color-brand-subtle: #251C57;
     --sf-color-accent: #FFD364;
     --sf-color-accent-hover: #FFE08F;
+    --sf-color-accent-subtle: rgba(255, 200, 61, 0.15);
     --sf-color-link: #A08BFF;
     --sf-color-link-hover: #BFB0FF;
     --sf-color-success: #34D399;
+    --sf-color-success-hover: #10B981;
     --sf-color-success-subtle: #063A29;
     --sf-color-success-text: #6EE7B7;
     --sf-color-warning: #FBBF24;
@@ -482,6 +498,9 @@
 .bg-sf-accent-hover { background-color: var(--sf-color-accent-hover); }
 .text-sf-accent-hover { color: var(--sf-color-accent-hover); }
 .border-sf-accent-hover { border-color: var(--sf-color-accent-hover); }
+.bg-sf-accent-subtle { background-color: var(--sf-color-accent-subtle); }
+.text-sf-accent-subtle { color: var(--sf-color-accent-subtle); }
+.border-sf-accent-subtle { border-color: var(--sf-color-accent-subtle); }
 .bg-sf-link { background-color: var(--sf-color-link); }
 .text-sf-link { color: var(--sf-color-link); }
 .border-sf-link { border-color: var(--sf-color-link); }
@@ -491,6 +510,9 @@
 .bg-sf-success { background-color: var(--sf-color-success); }
 .text-sf-success { color: var(--sf-color-success); }
 .border-sf-success { border-color: var(--sf-color-success); }
+.bg-sf-success-hover { background-color: var(--sf-color-success-hover); }
+.text-sf-success-hover { color: var(--sf-color-success-hover); }
+.border-sf-success-hover { border-color: var(--sf-color-success-hover); }
 .bg-sf-success-subtle { background-color: var(--sf-color-success-subtle); }
 .text-sf-success-subtle { color: var(--sf-color-success-subtle); }
 .border-sf-success-subtle { border-color: var(--sf-color-success-subtle); }

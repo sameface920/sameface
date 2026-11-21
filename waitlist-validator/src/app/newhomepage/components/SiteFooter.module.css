@@ -163,7 +163,7 @@
   color: var(--sf-color-text-muted);
   font-size: var(--sf-text-body);
   line-height: var(--sf-leading-relaxed);
-  font-weight: var(--sf-weight-normal);
+  font-weight: var(--sf-weight-regular);
   max-width: 300px;
 }
 
@@ -657,7 +657,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--sf-space-2);
-  padding: var(--sf-space-3) var(--sf-space-7);
+  padding: var(--sf-space-3) var(--sf-space-6);
   font-size: var(--sf-text-body);
   font-weight: var(--sf-weight-semibold);
   font-family: inherit;

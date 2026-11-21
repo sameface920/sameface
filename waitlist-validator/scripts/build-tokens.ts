@@ -45,6 +45,10 @@ function generateCss(): string {
   lines.push("/* ── Base Shared Token Variables (Scoped) ── */");
   lines.push("[data-sf-theme],");
   lines.push(".sf-root {");
+  lines.push("  --sf-header-height: 72px;");
+  lines.push("  --sf-color-pink: #FF5C93;");
+  lines.push("  --sf-space-7: 28px;");
+  lines.push("  --sf-weight-normal: 400;");
   lines.push(`  --sf-font-heading: ${TYPOGRAPHY.fontFamilies.heading};`);
   lines.push(`  --sf-font-body: ${TYPOGRAPHY.fontFamilies.body};`);
   lines.push(`  --sf-font-mono: ${TYPOGRAPHY.fontFamilies.mono};`);
@@ -104,6 +108,7 @@ function generateCss(): string {
   lines.push('.sf-root[data-sf-theme="light"] {');
   lines.push("  color-scheme: light;");
   lines.push("  --sf-image-filter: none;");
+  lines.push("  --sf-color-bg-rgb: 255, 255, 255;");
   for (const [name, token] of Object.entries(SEMANTIC_COLORS)) {
     lines.push(`  --sf-color-${name}: ${token.light};`);
   }
@@ -119,6 +124,7 @@ function generateCss(): string {
   lines.push('.sf-root[data-sf-theme="dark"] {');
   lines.push("  color-scheme: dark;");
   lines.push("  --sf-image-filter: brightness(0.92);");
+  lines.push("  --sf-color-bg-rgb: 14, 12, 28;");
   for (const [name, token] of Object.entries(SEMANTIC_COLORS)) {
     lines.push(`  --sf-color-${name}: ${token.dark};`);
   }
@@ -134,6 +140,7 @@ function generateCss(): string {
   lines.push('.sf-root[data-sf-theme="system"] {');
   lines.push("  color-scheme: light;");
   lines.push("  --sf-image-filter: none;");
+  lines.push("  --sf-color-bg-rgb: 255, 255, 255;");
   for (const [name, token] of Object.entries(SEMANTIC_COLORS)) {
     lines.push(`  --sf-color-${name}: ${token.light};`);
   }
@@ -148,6 +155,7 @@ function generateCss(): string {
   lines.push('  .sf-root[data-sf-theme="system"] {');
   lines.push("    color-scheme: dark;");
   lines.push("    --sf-image-filter: brightness(0.92);");
+  lines.push("    --sf-color-bg-rgb: 14, 12, 28;");
   for (const [name, token] of Object.entries(SEMANTIC_COLORS)) {
     lines.push(`    --sf-color-${name}: ${token.dark};`);
   }

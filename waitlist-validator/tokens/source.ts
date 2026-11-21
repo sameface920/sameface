@@ -174,6 +174,11 @@ export const SEMANTIC_COLORS: Record<string, TokenValue> = {
     dark: "#FFE08F",
     description: "Hover state for accent controls",
   },
+  "accent-subtle": {
+    light: "#FFF8E7",
+    dark: "rgba(255, 200, 61, 0.15)",
+    description: "Subtle background for accent highlights",
+  },
 
   // Links
   link: {
@@ -192,6 +197,11 @@ export const SEMANTIC_COLORS: Record<string, TokenValue> = {
     light: "#059669",
     dark: "#34D399",
     description: "Success indicator",
+  },
+  "success-hover": {
+    light: "#047857",
+    dark: "#10B981",
+    description: "Hover state for success actions",
   },
   "success-subtle": {
     light: "#ECFDF5",
