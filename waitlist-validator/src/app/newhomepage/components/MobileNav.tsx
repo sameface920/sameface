@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { getLaunchConfig } from "../../../../config/launch-client";
-import { getMarketingNavItems, getCtaConfig } from "../../../../config/marketing-routes";
+import { getLaunchConfig } from "../../../config/launch-client";
+import { getMarketingNavItems, getCtaConfig } from "../../../config/marketing-routes";
 import styles from "./MobileNav.module.css";
 
 interface MobileNavProps {

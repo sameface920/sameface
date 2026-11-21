@@ -3,10 +3,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import SfThemeToggle from "../../../../components/sf/SfThemeToggle";
-import SfLogo from "../../../../components/sf/SfLogo";
-import { getLaunchConfig } from "../../../../config/launch-client";
-import { getMarketingNavItems, getCtaConfig } from "../../../../config/marketing-routes";
+import SfThemeToggle from "../../../components/sf/SfThemeToggle";
+import SfLogo from "../../../components/sf/SfLogo";
+import { getLaunchConfig } from "../../../config/launch-client";
+import { getMarketingNavItems, getCtaConfig } from "../../../config/marketing-routes";
 import { usePathname } from "next/navigation";
 import styles from "./SiteHeader.module.css";
 
