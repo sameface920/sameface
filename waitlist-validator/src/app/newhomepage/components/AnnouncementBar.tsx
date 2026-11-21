@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { getLaunchConfig } from "@/config/launch-client";
+import { getLaunchConfig } from "../../../../config/launch-client";
 import styles from "./AnnouncementBar.module.css";
 
 interface AnnouncementBarProps {

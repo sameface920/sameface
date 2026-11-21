@@ -6,8 +6,8 @@ import { AnnouncementBar } from "./AnnouncementBar";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { DevModeBanner } from "./DevModeBanner";
-import { getLaunchConfig } from "@/config/launch-client";
-import { getMarketingNavItems, getFooterNavItems, getCtaConfig } from "@/config/marketing-routes";
+import { getLaunchConfig } from "../../../../config/launch-client";
+import { getMarketingNavItems, getFooterNavItems, getCtaConfig } from "../../../../config/marketing-routes";
 
 interface MarketingLayoutProps {
   children: React.ReactNode;

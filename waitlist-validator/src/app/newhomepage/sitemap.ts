@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { MARKETING_ROUTES } from "@/config/marketing-routes";
+import { MARKETING_ROUTES } from "../../../../config/marketing-routes";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://sameface.in";
