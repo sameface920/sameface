@@ -10,18 +10,6 @@
 
 'use client';
 
-// These values are inlined at build time by Next.js
-// They come from process.env.NEXT_PUBLIC_* which Next.js inlines at build time
-export const LAUNCH_MODE: 'waitlist' | 'live' = (process.env.NEXT_PUBLIC_LAUNCH_MODE as 'waitlist' | 'live') || 'waitlist';
-export const WAITLIST_URL: string = process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist';
-export const APP_URL: string = process.env.NEXT_PUBLIC_APP_URL || 'https://sameface.in/app';
-export const SIGNUP_URL: string = process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup';
-export const LOGIN_URL: string = process.env.NEXT_PUBLIC_LOGIN_URL || 'https://sameface.in/login';
-export const ANNOUNCEMENT_ENABLED: boolean = process.env.NEXT_PUBLIC_ANNOUNCEMENT_ENABLED === 'true';
-export const SHOW_INCEPTION_BADGE: boolean = process.env.NEXT_PUBLIC_SHOW_INCEPTION_BADGE === 'true';
-export const SHOW_LANGUAGE_SELECTOR: boolean = false;
-export const SHOW_THEME_TOGGLE: boolean = true;
-
 /** Returns a plain config object for components that need mode-awareness.
  * Safe for static generation - handles missing process.env gracefully. */
 export function getLaunchConfig() {
@@ -55,6 +43,26 @@ export function getLaunchConfig() {
     };
   }
 }
+
+// Lazy-evaluated constants to avoid module-level process.env access during static generation
+const getLaunchMode = () => (process.env.NEXT_PUBLIC_LAUNCH_MODE === 'live' ? 'live' : 'waitlist') as 'waitlist' | 'live';
+const getWaitlistUrl = () => process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://sameface.in/waitlist';
+const getAppUrl = () => process.env.NEXT_PUBLIC_APP_URL || 'https://sameface.in/app';
+const getSignupUrl = () => process.env.NEXT_PUBLIC_SIGNUP_URL || 'https://sameface.in/signup';
+const getLoginUrl = () => process.env.NEXT_PUBLIC_LOGIN_URL || 'https://sameface.in/login';
+const getAnnouncementEnabled = () => process.env.NEXT_PUBLIC_ANNOUNCEMENT_ENABLED === 'true';
+const getShowInceptionBadge = () => process.env.NEXT_PUBLIC_SHOW_INCEPTION_BADGE === 'true';
+
+// Export lazy getters as constants (evaluated at first use, not module load)
+export const LAUNCH_MODE: 'waitlist' | 'live' = getLaunchMode();
+export const WAITLIST_URL: string = getWaitlistUrl();
+export const APP_URL: string = getAppUrl();
+export const SIGNUP_URL: string = getSignupUrl();
+export const LOGIN_URL: string = getLoginUrl();
+export const ANNOUNCEMENT_ENABLED: boolean = getAnnouncementEnabled();
+export const SHOW_INCEPTION_BADGE: boolean = getShowInceptionBadge();
+export const SHOW_LANGUAGE_SELECTOR: boolean = false;
+export const SHOW_THEME_TOGGLE: boolean = true;
 
 // LaunchMode type (inline — no separate ./launch module needed)
 export type LaunchMode = 'waitlist' | 'live';
