@@ -126,3 +126,5 @@ export default function TermsClient({ title, description, contentKey, children }
     </section>
   );
 }
+
+export default TermsClient;

@@ -156,3 +156,5 @@ export default function HowItWorksClient() {
     </section>
   );
 }
+
+export default HowItWorksClient;

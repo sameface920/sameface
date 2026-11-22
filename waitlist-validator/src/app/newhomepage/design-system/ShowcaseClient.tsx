@@ -490,3 +490,5 @@ export default function ShowcaseClient() {
     </DirectionProvider>
   );
 }
+
+export default ShowcaseClient;

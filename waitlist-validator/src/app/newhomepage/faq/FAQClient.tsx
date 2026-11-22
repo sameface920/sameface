@@ -88,3 +88,5 @@ export default function FAQClient() {
     </section>
   );
 }
+
+export default FAQClient;
