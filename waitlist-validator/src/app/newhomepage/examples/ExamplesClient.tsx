@@ -125,5 +125,3 @@ export default function ExamplesClient() {
     </section>
   );
 }
-
-export default ExamplesClient;

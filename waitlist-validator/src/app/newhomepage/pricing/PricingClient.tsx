@@ -176,5 +176,3 @@ export default function PricingClient() {
     </section>
   );
 }
-
-export default PricingClient;

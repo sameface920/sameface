@@ -82,5 +82,3 @@ export default function RefundPolicyClient({ title, description, contentKey, chi
     </section>
   );
 }
-
-export default RefundPolicyClient;

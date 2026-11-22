@@ -138,5 +138,3 @@ export default function CookiesClient({ title, description, contentKey, children
     </section>
   );
 }
-
-export default CookiesClient;

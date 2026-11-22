@@ -96,5 +96,3 @@ export default function AcceptableUseClient({ title, description, contentKey, ch
     </section>
   );
 }
-
-export default AcceptableUseClient;

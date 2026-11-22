@@ -116,5 +116,3 @@ export default function PrivacyClient({ title, description, contentKey }: LegalC
     </section>
   );
 }
-
-export default PrivacyClient;

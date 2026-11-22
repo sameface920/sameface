@@ -266,5 +266,3 @@ export default function ContactClient() {
     </section>
   );
 }
-
-export default ContactClient;
