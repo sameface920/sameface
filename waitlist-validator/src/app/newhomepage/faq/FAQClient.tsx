@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { getLaunchConfig } from "../../../../config/launch-client";
+import { getLaunchConfig } from "../../../config/launch-client";
 import styles from "./FAQClient.module.css";
 
 const FAQ_ITEMS = [

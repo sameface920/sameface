@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import SfLogo from "../../../../components/sf/SfLogo";
-import { getLaunchConfig } from "../../../../config/launch-client";
+import { getLaunchConfig } from "../../../config/launch-client";
 import styles from "./HowItWorksClient.module.css";
 
 interface Step {

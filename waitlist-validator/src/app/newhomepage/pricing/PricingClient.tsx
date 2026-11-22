@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import SfLogo from "../../../../components/sf/SfLogo";
-import { getLaunchConfig } from "../../../../config/launch-client";
+import { getLaunchConfig } from "../../../config/launch-client";
 import styles from "./PricingClient.module.css";
 
 const PLANS = [
