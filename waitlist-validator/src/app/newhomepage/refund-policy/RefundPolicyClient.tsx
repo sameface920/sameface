@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { getLaunchConfig } from "../../../config/launch-client";
-import styles from "../components/LegalClient.module.css";
+import styles from "../../components/LegalClient.module.css";
 
 interface LegalClientProps {
   title: string;
