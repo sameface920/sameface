@@ -22,20 +22,38 @@ export const SHOW_INCEPTION_BADGE: boolean = process.env.NEXT_PUBLIC_SHOW_INCEPT
 export const SHOW_LANGUAGE_SELECTOR: boolean = false;
 export const SHOW_THEME_TOGGLE: boolean = true;
 
-/** Returns a plain config object for components that need mode-awareness. */
+/** Returns a plain config object for components that need mode-awareness.
+ * Safe for static generation - handles missing process.env gracefully. */
 export function getLaunchConfig() {
-  const mode = (process.env.NEXT_PUBLIC_LAUNCH_MODE === 'live' ? 'live' : 'waitlist') as 'live' | 'waitlist';
-  return {
-    mode,
-    announcement: {
-      enabled: process.env.NEXT_PUBLIC_ANNOUNCEMENT_ENABLED === 'true',
-      messageKey: process.env.NEXT_PUBLIC_ANNOUNCEMENT_MESSAGE || '',
-      href: process.env.NEXT_PUBLIC_ANNOUNCEMENT_HREF || '',
-    },
-    flags: {
-      showInceptionBadge: process.env.NEXT_PUBLIC_SHOW_INCEPTION_BADGE === 'true',
-    },
-  };
+  try {
+    // These values are inlined at build time by Next.js
+    // During static generation, process.env may not be fully available
+    const mode = (process.env.NEXT_PUBLIC_LAUNCH_MODE === 'live' ? 'live' : 'waitlist') as 'live' | 'waitlist';
+    return {
+      mode,
+      announcement: {
+        enabled: process.env.NEXT_PUBLIC_ANNOUNCEMENT_ENABLED === 'true',
+        messageKey: process.env.NEXT_PUBLIC_ANNOUNCEMENT_MESSAGE || '',
+        href: process.env.NEXT_PUBLIC_ANNOUNCEMENT_HREF || '',
+      },
+      flags: {
+        showInceptionBadge: process.env.NEXT_PUBLIC_SHOW_INCEPTION_BADGE === 'true',
+      },
+    };
+  } catch {
+    // Fallback for static generation when process.env is not available
+    return {
+      mode: 'waitlist' as 'waitlist' | 'live',
+      announcement: {
+        enabled: false,
+        messageKey: '',
+        href: '',
+      },
+      flags: {
+        showInceptionBadge: false,
+      },
+    };
+  }
 }
 
 // LaunchMode type (inline — no separate ./launch module needed)
