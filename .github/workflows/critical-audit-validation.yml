@@ -25,7 +25,7 @@ jobs:
       - name: Install workspace dependencies
         run: npm ci
       - name: Restore Rollup's Linux optional binary if npm omits it from the lockfile install
-        run: npm install --no-save --package-lock=false @rollup/rollup-linux-x64-gnu@4.68.0
+        run: npm install --no-save --package-lock=false --workspaces=false --ignore-scripts --no-audit --no-fund @rollup/rollup-linux-x64-gnu@4.68.0
       - name: Build shared package
         run: npm run build --workspace=@sameface/shared
       - name: Run shared unit tests, including audit hash-chain tests
