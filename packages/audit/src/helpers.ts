@@ -15,8 +15,8 @@ export const AUDIT_HMAC_SALT = process.env.AUDIT_HMAC_SALT || 'sameface-audit-hm
 /**
  * Deterministically hashes a UID for privacy-preserving logs.
  */
-export function hashActorId(uid: string): string {
-  return createHmac('sha256', AUDIT_HMAC_SALT)
+export function hashActorId(uid: string, salt = AUDIT_HMAC_SALT): string {
+  return createHmac('sha256', salt)
     .update(uid)
     .digest('hex')
     .slice(0, 16);
@@ -32,13 +32,14 @@ export function getScopeKey(context: {
   actorId?: string;
   isPlatformAction?: boolean;
   shardCount?: number;
+  hashSalt?: string;
 }): string {
   if (context.workspaceId) return context.workspaceId;
   if (!context.isPlatformAction) return 'platform';
 
   const shardCount = context.shardCount ?? 1;
   if (context.shardCount && context.shardCount > 1 && context.actorId) {
-    const shard = hashActorId(context.actorId).charCodeAt(0) % context.shardCount;
+    const shard = hashActorId(context.actorId, context.hashSalt).charCodeAt(0) % context.shardCount;
     return `platform-shard-${shard}`;
   }
   return 'platform';
