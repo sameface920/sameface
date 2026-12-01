@@ -13,6 +13,7 @@ import {
   auditHashInput,
   generateEntryId,
   getScopeKey,
+  hashActorId,
   redactDiff,
   truncateIp,
   validateActorRef,
@@ -102,7 +103,12 @@ export function createAuditWriter(config: AuditWriterConfig) {
     const action = AuditActionSchema.parse(input.action);
     const meta = AUDIT_ACTION_META[action];
 
-    const actorValidation = validateActorRef(input.actor.id);
+    const actorId =
+      input.actor.type === "user" || input.actor.type === "admin"
+        ? hashActorId(input.actor.id, resolved.hashSalt)
+        : input.actor.id;
+    const actor = { ...input.actor, id: actorId };
+    const actorValidation = validateActorRef(actor.id);
     if (!actorValidation.valid) {
       throw new Error(`Invalid audit actor reference: ${actorValidation.error}`);
     }
@@ -135,6 +141,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
     const at = clock();
     const normalized: NormalizedAuditInput = {
       ...input,
+      actor,
       action,
       scopeKey,
       traceId: input.traceId
@@ -166,7 +173,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
       entryData: {
         scopeKey,
         action,
-        actor: input.actor,
+        actor,
         target: input.target,
         traceId: normalized.traceId,
       },
