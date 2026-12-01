@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
-import type { Firestore, Transaction } from "firebase-admin/firestore";
+import type { Firestore, Transaction, DocumentReference } from "firebase-admin/firestore";
 import {
   AUDIT_ACTION_META,
   AuditActionSchema,
@@ -66,8 +66,6 @@ export interface PreparedAuditHandle {
   scopeKey: string;
   commit(tx: Transaction): Promise<AppendResult>;
 }
-
-export interface AuditWriter extends ReturnType<typeof createAuditWriter> {}
 
 function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -218,12 +216,21 @@ export function createAuditWriter(config: AuditWriterConfig) {
       );
     });
 
+    const seenKeys = new Set<string>();
+    for (const input of inputs) {
+      if (input.idempotencyKey) {
+        const id = keyId(input.idempotencyKey);
+        if (seenKeys.has(id)) throw new Error("Duplicate audit idempotency key in one transaction");
+        seenKeys.add(id);
+      }
+    }
+
     const results: Array<AppendResult | undefined> = new Array(handles.length);
     const newEntries: Array<{
       input: NormalizedAuditInput;
       result: AppendResult;
       entry: Record<string, unknown>;
-      keyRef: FirebaseFirestore.DocumentReference | null;
+      keyRef: DocumentReference | null;
     }> = [];
 
     for (let index = 0; index < inputs.length; index++) {
