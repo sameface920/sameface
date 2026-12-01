@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "predev": "npm --prefix ../../packages/shared run build",
+    "prebuild": "npm --prefix ../../packages/shared run build",
+    "pretypecheck": "npm --prefix ../../packages/shared run build"
   },
   "dependencies": {
     "@sameface/shared": "*",
