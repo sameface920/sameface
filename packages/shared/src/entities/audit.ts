@@ -229,10 +229,20 @@ export function auditHashInput(
   entry: Omit<AuditLogDoc, 'hash'>,
   prevHash: string | null
 ): string {
-  // Canonical JSON: stable key order (sorted), no timestamps from client,
-  // seq and scopeKey included. The caller provides the entry without 'hash'.
-  const stable = JSON.stringify(entry, Object.keys(entry).sort());
-  return `${stable}|${prevHash ?? ''}`;
+  // Recursively sort keys so nested actor and target data is covered by the hash.
+  const canonicalize = (value: unknown): unknown => {
+    if (value instanceof Date) return value.toISOString();
+    if (Array.isArray(value)) return value.map(canonicalize);
+    if (value && typeof value === "object") {
+      const record = value as Record<string, unknown>;
+      return Object.fromEntries(
+        Object.keys(record).sort().map((key) => [key, canonicalize(record[key])])
+      );
+    }
+    return value;
+  };
+  const stable = JSON.stringify(canonicalize(entry));
+  return `${stable}|${prevHash ?? ""}`;
 }
 
 /**
