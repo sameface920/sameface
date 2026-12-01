@@ -22,19 +22,14 @@ import {
   WorkspaceDocSchema,
   MemberDocSchema,
   LedgerEntryDocSchema,
-  AuditLogDocSchema,
   defaultLimitsForPlan,
-  truncateIp,
-  auditHashInput,
   type UserDoc,
   type WorkspaceDoc,
   type MemberDoc,
   type LedgerEntryDoc,
-  type AuditLogDoc,
   type UserId,
   type WorkspaceId,
   type LedgerId,
-  type AuditId,
 } from "@sameface/shared";
 import { logger } from "@/server/logging/logger";
 import { createAuditWriter } from "@sameface/audit";
