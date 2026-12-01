@@ -46,6 +46,29 @@ function buildChain(count: number): AuditLogDoc[] {
 // ---------------------------------------------------------------------------
 
 describe('Audit log chain', () => {
+  describe('auditHashInput', () => {
+    it('includes nested actor and target fields in the canonical hash input', () => {
+      const [entry] = buildChain(1);
+      expect(entry).toBeDefined();
+      if (!entry) return;
+      const { hash: _hash, ...base } = entry;
+      const actorChanged = {
+        ...base,
+        actor: { ...base.actor, id: 'different-actor' },
+      };
+      const targetChanged = {
+        ...base,
+        target: { ...base.target, id: 'different-target' },
+      };
+      expect(auditHashInput(actorChanged, base.prevHash)).not.toBe(
+        auditHashInput(base, base.prevHash)
+      );
+      expect(auditHashInput(targetChanged, base.prevHash)).not.toBe(
+        auditHashInput(base, base.prevHash)
+      );
+    });
+  });
+
   describe('verifyAuditChain', () => {
     it('verifies a valid chain of 1', () => {
       const chain = buildChain(1);
