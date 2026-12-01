@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
-import type { Firestore, Transaction, DocumentReference } from "firebase-admin/firestore";
+import type { Transaction, DocumentReference } from "firebase-admin/firestore";
 import {
   AUDIT_ACTION_META,
   AuditActionSchema,
@@ -297,7 +297,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
       tx.create(db.collection("auditLogs").doc(item.result.entryId), item.entry);
       if (item.keyRef) {
         tx.create(item.keyRef, {
-          key: item.input.idempotencyKey,
+          key: item.input.idempotencyKey ? keyId(item.input.idempotencyKey) : null,
           entryId: item.result.entryId,
           scopeKey: item.input.scopeKey,
           seq: item.result.seq,
@@ -305,6 +305,19 @@ export function createAuditWriter(config: AuditWriterConfig) {
           requestHash: item.input.requestHash,
           createdAt: item.input.at,
         });
+      }
+      if (item.result.seq % resolved.checkpointInterval === 0) {
+        tx.create(
+          db.collection("auditCheckpoints").doc(`${item.input.scopeKey}-${item.result.seq}`),
+          {
+            scopeKey: item.input.scopeKey,
+            fromSeq: Math.max(1, item.result.seq - resolved.checkpointInterval + 1),
+            toSeq: item.result.seq,
+            headHash: item.result.hash,
+            count: resolved.checkpointInterval,
+            createdAt: clock(),
+          }
+        );
       }
     }
 
