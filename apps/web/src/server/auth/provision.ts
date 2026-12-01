@@ -334,12 +334,8 @@ export async function ensureUserProvisioned(
         // Check waitlist match
         const waitlistSnap = await tx.get(waitlistRef);
         waitlistMatched = waitlistSnap.exists;
-        if (waitlistMatched) {
-          tx.update(waitlistRef, {
-            convertedAt: now,
-            userId: uid,
-          });
-        }
+        // The waitlist write is staged after audit-chain reads to respect Firestore's
+        // transaction rule that all reads must precede all writes.
 
         const grantTrialNow = TRIAL_REQUIRES_VERIFIED_EMAIL ? emailVerified : true;
 
@@ -411,12 +407,13 @@ export async function ensureUserProvisioned(
         });
 
         // 4. Trial grant ledger entry (if granted)
-        let ledgerDocData: LedgerEntryDoc | null = null;
+        let ledgerWrite: { ref: typeof idempotencyRef; data: LedgerEntryDoc } | null = null;
+        let grantIdempotencyWrite = false;
         if (grantTrialNow) {
           const idempSnap = await tx.get(idempotencyRef);
           if (!idempSnap.exists) {
             const ledgerRef = db.collection("creditLedger").doc();
-            ledgerDocData = LedgerEntryDocSchema.parse({
+            const ledgerDocData = LedgerEntryDocSchema.parse({
               id: ledgerRef.id as LedgerId,
               workspaceId: workspaceId as WorkspaceId,
               type: "grant",
@@ -431,30 +428,25 @@ export async function ensureUserProvisioned(
               createdAt: now,
               schemaVersion: SCHEMA_VERSION_CURRENT,
             });
-            tx.set(ledgerRef, ledgerDocData);
-            tx.set(idempotencyRef, {
-              key: idempotencyKey,
-              grantedAt: now,
-              amount: TRIAL_CREDITS,
-            });
+            ledgerWrite = { ref: ledgerRef, data: ledgerDocData };
+            grantIdempotencyWrite = true;
             trialGranted = true;
           }
         }
 
-        // 5. Audit entries using the new audit writer (transactional)
+        // 5. Prepare and atomically commit audit entries. commitPrepared reads all
+        // chain heads and idempotency keys before staging any writes in this transaction.
         const auditHandle = await auditWriter.prepareAudit({
           action: "user.created",
           scopeKey: workspaceId,
           actor: { type: "system", id: "system:provisioning" },
           target: { type: "user", id: uid },
-          before: undefined,
-          after: undefined,
           reason: "User account created on first login",
           traceId,
           requestId: traceId,
-          clientIp: clientIp,
+          clientIp,
           userAgentFamily: "other",
-          idempotencyKey: `audit:user.created:${uid}:${now.getTime()}`,
+          idempotencyKey: `audit:user.created:${uid}`,
           criticalityOverride: "critical",
         });
 
@@ -463,42 +455,35 @@ export async function ensureUserProvisioned(
           scopeKey: workspaceId,
           actor: { type: "system", id: "system:provisioning" },
           target: { type: "workspace", id: workspaceId },
-          before: undefined,
-          after: undefined,
           reason: "Workspace created on first login",
           traceId,
           requestId: traceId,
-          clientIp: clientIp,
+          clientIp,
           userAgentFamily: "other",
-          idempotencyKey: `audit:workspace.created:${workspaceId}:${now.getTime()}`,
+          idempotencyKey: `audit:workspace.created:${workspaceId}`,
           criticalityOverride: "critical",
         });
 
-        // Get the audit data from handles
-        const userAuditData = {
-          entryId: auditHandle.entryId,
-          seq: auditHandle.seq,
-          hash: auditHandle.hash,
-          deduplicated: false,
-        };
+        await auditWriter.commitPrepared(tx, [auditHandle, wsAuditHandle]);
 
-        const wsAuditData = {
-          entryId: wsAuditHandle.entryId,
-          seq: wsAuditHandle.seq,
-          hash: wsAuditHandle.hash,
-          deduplicated: false,
-        };
-
-        // Commit the audit entries within the same transaction
-        await auditHandle.commit(tx);
-        await wsAuditHandle.commit(tx);
+        // All Firestore reads are complete. Stage business writes in the same
+        // transaction so a failed audit write cannot partially provision an account.
+        if (waitlistMatched) {
+          tx.update(waitlistRef, { convertedAt: now, userId: uid });
+        }
+        if (ledgerWrite) tx.set(ledgerWrite.ref, ledgerWrite.data);
+        if (grantIdempotencyWrite) {
+          tx.set(idempotencyRef, {
+            key: idempotencyKey,
+            grantedAt: now,
+            amount: TRIAL_CREDITS,
+          });
+        }
 
         // Commit sets
         tx.set(userRef, userDocData);
         tx.set(workspaceRef, workspaceDocData);
         tx.set(memberRef, memberDocData);
-        tx.set(auditHandle.entryId, userAuditData);
-        tx.set(wsAuditHandle.entryId, wsAuditData);
       });
     });
 
