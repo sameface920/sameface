@@ -15,7 +15,7 @@ export async function proxy(req: NextRequest) {
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
-    pathname.match(/\\.(ico|png|svg|jpg|jpeg|webp|css|js|woff2?)$/)
+    pathname.match(/\.(ico|png|svg|jpg|jpeg|webp|css|js|woff2?)$/)
   ) {
     return NextResponse.next();
   }
