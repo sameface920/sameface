@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Transaction, DocumentReference } from "firebase-admin/firestore";
 import {
   AUDIT_ACTION_META,
@@ -136,7 +136,11 @@ export function createAuditWriter(config: AuditWriterConfig) {
       ...input,
       action,
       scopeKey,
-      traceId: input.traceId ?? randomUUID(),
+      traceId: input.traceId
+        ? (/^[0-9a-f]{32}$/i.test(input.traceId.replace(/-/g, ""))
+            ? input.traceId.replace(/-/g, "").toLowerCase()
+            : sha256(input.traceId).slice(0, 32))
+        : randomBytes(16).toString("hex"),
       at,
       criticality: input.criticalityOverride ?? meta.criticality,
       ipTruncated: truncateIp(input.clientIp),
