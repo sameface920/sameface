@@ -334,3 +334,17 @@ export const voiceIdSchema = z
   .max(128, 'string.too_long')
   .refine(rejectNullBytes, 'string.null_byte')
   .describe('Provider-issued voice ID, max 128 chars.');
+
+
+// ---------------------------------------------------------------------------
+// Request correlation ID
+// ---------------------------------------------------------------------------
+
+/** Opaque request correlation identifier; accepts UUIDs and safe trace tokens. */
+export const requestIdSchema = z
+  .string()
+  .trim()
+  .min(1, "string.too_short")
+  .max(128, "string.too_long")
+  .regex(/^[A-Za-z0-9._:-]+$/, "string.request_id_invalid")
+  .describe("Opaque request correlation ID, max 128 safe ASCII characters.");
