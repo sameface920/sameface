@@ -127,8 +127,8 @@ export function createAuditWriter(config: AuditWriterConfig) {
         actorId: input.actor.id,
         shardCount: resolved.platformShardCount,
       });
-    if (!scopeKey || scopeKey.length > 128) {
-      throw new Error("Audit scope key must contain 1–128 characters");
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(scopeKey)) {
+      throw new Error("Audit scope key must contain 1–128 URL-safe characters");
     }
 
     const at = clock();
