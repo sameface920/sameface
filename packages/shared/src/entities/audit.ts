@@ -88,7 +88,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
   'plan.changed': { name: 'Plan changed', criticality: 'critical', requiresReason: true, redactionProfile: 'admin', description: 'Workspace plan changed' },
   'user.created': { name: 'User created', criticality: 'critical', requiresReason: false, redactionProfile: 'minimal', description: 'New user account created' },
   'workspace.created': { name: 'Workspace created', criticality: 'critical', requiresReason: false, redactionProfile: 'minimal', description: 'New workspace created' },
-] as const;
+} as const;
 
 export const AuditActionSchema = z.enum(AUDIT_ACTIONS).describe(
   'Typed audit action. Never use string literals outside this registry.'
