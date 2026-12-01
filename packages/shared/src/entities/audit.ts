@@ -209,7 +209,7 @@ export const AUDIT_PII_FIELDS = [
   'userAgentFamily',
   'requestId',
   'traceId',
-] as const;
+} as const;
 
 // ---------------------------------------------------------------------------
 // computeAuditHash — pure, deterministic
