@@ -38,6 +38,7 @@ export {
   semverSchema,
   sha256Schema,
   traceIdSchema,
+  requestIdSchema,
   storageKeySchema,
   voiceIdSchema,
 } from './strings.js';
