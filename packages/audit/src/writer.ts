@@ -94,6 +94,12 @@ function sanitizeRequestId(requestId?: string): string | undefined {
     : undefined;
 }
 
+function normalizeTraceId(traceId?: string): string {
+  if (!traceId) return randomBytes(16).toString("hex");
+  const compact = traceId.replace(/-/g, "").toLowerCase();
+  return /^[0-9a-f]{32}$/.test(compact) ? compact : sha256(traceId).slice(0, 32);
+}
+
 function requestFingerprint(
   input: AuditInput,
   safe: {
@@ -102,6 +108,7 @@ function requestFingerprint(
     beforeRedacted?: string;
     afterRedacted?: string;
     requestId?: string;
+    traceId: string;
   }
 ): string {
   const stable = JSON.stringify({
@@ -112,7 +119,7 @@ function requestFingerprint(
     before: safe.beforeRedacted ?? null,
     after: safe.afterRedacted ?? null,
     reason: input.reason ?? null,
-    traceId: input.traceId ?? null,
+    traceId: safe.traceId,
     requestId: safe.requestId ?? null,
     clientIp: safe.ipTruncated ?? null,
     userAgentFamily: input.userAgentFamily ?? null,
@@ -167,11 +174,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
       actor,
       action,
       scopeKey,
-      traceId: input.traceId
-        ? (/^[0-9a-f]{32}$/i.test(input.traceId.replace(/-/g, ""))
-            ? input.traceId.replace(/-/g, "").toLowerCase()
-            : sha256(input.traceId).slice(0, 32))
-        : randomBytes(16).toString("hex"),
+      traceId: normalizeTraceId(input.traceId),
       requestId: sanitizeRequestId(input.requestId),
       at,
       criticality: input.criticalityOverride ?? meta.criticality,
@@ -188,6 +191,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
         beforeRedacted: input.before ? redactDiff(input.before, meta.redactionProfile) : undefined,
         afterRedacted: input.after ? redactDiff(input.after, meta.redactionProfile) : undefined,
         requestId: sanitizeRequestId(input.requestId),
+        traceId: normalizeTraceId(input.traceId),
       }),
     };
 
@@ -434,6 +438,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
         after,
         clientIp: truncateIp(input.clientIp),
         requestId: sanitizeRequestId(input.requestId),
+        traceId: normalizeTraceId(input.traceId),
         idempotencyKey: input.idempotencyKey
           ? `audit-outbox:${sha256(input.idempotencyKey)}`
           : `audit-outbox:${randomUUID()}`,
