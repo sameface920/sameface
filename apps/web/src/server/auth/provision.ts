@@ -276,7 +276,11 @@ export async function ensureUserProvisioned(
   // Create audit writer
   const auditWriter = createAuditWriter({
     db: getAdminDb(),
-    logger,
+    logger: {
+      info: (message, meta) => logger.info({ event: message, ...(meta ?? {}) }),
+      warn: (message, meta) => logger.warn({ event: message, ...(meta ?? {}) }),
+      error: (message, meta) => logger.error({ event: message, ...(meta ?? {}) }),
+    },
   });
 
   try {
@@ -446,7 +450,7 @@ export async function ensureUserProvisioned(
           requestId: traceId,
           clientIp,
           userAgentFamily: "other",
-          idempotencyKey: `audit:user.created:${uid}`,
+          idempotencyKey: `audit:user.created:${sha256(uid)}`,
           criticalityOverride: "critical",
         });
 
@@ -460,7 +464,7 @@ export async function ensureUserProvisioned(
           requestId: traceId,
           clientIp,
           userAgentFamily: "other",
-          idempotencyKey: `audit:workspace.created:${workspaceId}`,
+          idempotencyKey: `audit:workspace.created:${sha256(workspaceId)}`,
           criticalityOverride: "critical",
         });
 
