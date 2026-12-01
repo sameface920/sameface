@@ -169,29 +169,35 @@ export function createAuditWriter(config: AuditWriterConfig) {
     }
 
     const at = clock();
+    const traceId = normalizeTraceId(input.traceId);
+    const requestId = sanitizeRequestId(input.requestId);
+    const ipTruncated = truncateIp(input.clientIp);
+    const beforeRedacted = input.before
+      ? redactDiff(input.before, meta.redactionProfile)
+      : undefined;
+    const afterRedacted = input.after
+      ? redactDiff(input.after, meta.redactionProfile)
+      : undefined;
+
     const normalized: NormalizedAuditInput = {
       ...input,
       actor,
       action,
       scopeKey,
-      traceId: normalizeTraceId(input.traceId),
-      requestId: sanitizeRequestId(input.requestId),
+      traceId,
+      requestId,
       at,
       criticality: input.criticalityOverride ?? meta.criticality,
-      ipTruncated: truncateIp(input.clientIp),
-      beforeRedacted: input.before
-        ? redactDiff(input.before, meta.redactionProfile)
-        : undefined,
-      afterRedacted: input.after
-        ? redactDiff(input.after, meta.redactionProfile)
-        : undefined,
+      ipTruncated,
+      beforeRedacted,
+      afterRedacted,
       requestHash: requestFingerprint(input, {
         actor,
-        ipTruncated: truncateIp(input.clientIp),
-        beforeRedacted: input.before ? redactDiff(input.before, meta.redactionProfile) : undefined,
-        afterRedacted: input.after ? redactDiff(input.after, meta.redactionProfile) : undefined,
-        requestId: sanitizeRequestId(input.requestId),
-        traceId: normalizeTraceId(input.traceId),
+        ipTruncated,
+        beforeRedacted,
+        afterRedacted,
+        requestId,
+        traceId,
       }),
     };
 
