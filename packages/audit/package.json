@@ -13,5 +13,12 @@
   "dependencies": {
     "@sameface/shared": "*",
     "firebase-admin": "^13.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5.9.3"
   }
 }
