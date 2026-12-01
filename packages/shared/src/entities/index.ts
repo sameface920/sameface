@@ -156,6 +156,7 @@ export {
 export type { AuditAction, AuditLogDoc } from './audit.js';
 export {
   AUDIT_ACTIONS,
+  AUDIT_ACTION_META,
   AuditActionSchema,
   AuditActorSchema,
   AuditTargetSchema,
