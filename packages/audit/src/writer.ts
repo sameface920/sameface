@@ -126,6 +126,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
         isPlatformAction: !input.target.workspaceId,
         actorId: input.actor.id,
         shardCount: resolved.platformShardCount,
+        hashSalt: resolved.hashSalt,
       });
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(scopeKey)) {
       throw new Error("Audit scope key must contain 1–128 URL-safe characters");
