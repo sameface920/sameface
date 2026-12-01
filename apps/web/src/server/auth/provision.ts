@@ -277,9 +277,9 @@ export async function ensureUserProvisioned(
   const auditWriter = createAuditWriter({
     db: getAdminDb(),
     logger: {
-      info: (message, meta) => logger.info({ event: message, ...(meta ?? {}) }),
-      warn: (message, meta) => logger.warn({ event: message, ...(meta ?? {}) }),
-      error: (message, meta) => logger.error({ event: message, ...(meta ?? {}) }),
+      info: (message, meta) => logger.info({ ...(meta ?? {}), event: message }),
+      warn: (message, meta) => logger.warn({ ...(meta ?? {}), event: message }),
+      error: (message, meta) => logger.error({ ...(meta ?? {}), event: message }),
     },
   });
 
