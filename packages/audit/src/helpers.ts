@@ -5,7 +5,6 @@
  * PII redaction, scope key derivation, and ID generation.
  */
 import { createHash } from 'node:crypto';
-import { Firestore, Timestamp, FieldValue } from 'firebase-admin/firestore';
 import { AUDIT_DIFF_MAX_BYTES } from '@sameface/shared/limits';
 
 /**
@@ -231,11 +230,27 @@ export function redactDiff(
   obj: unknown,
   redactionProfile: 'minimal' | 'standard' | 'full' | 'admin'
 ): string {
-  // For now, return stringified object with basic redaction
-  // In production, this would use the shared PII registry
-  const serialized = JSON.stringify(obj);
-  if (serialized.length > 8192) {
-    return JSON.stringify({ _truncated: true, originalLength: serialized.length });
+  const sensitiveKey = /(email|phone|mobile|password|secret|token|authorization|cookie|api.?key|address|ip|ssn|birth|payment|card)/i;
+  const redact = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.slice(0, 50).map(redact);
+    if (value && typeof value === "object") {
+      const result: Record<string, unknown> = {};
+      for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+        result[key] = sensitiveKey.test(key) ? "[REDACTED]" : redact(child);
+      }
+      return result;
+    }
+    if (typeof value === "string" && value.length > 2000) return value.slice(0, 2000) + "[TRUNCATED]";
+    return value;
+  };
+  let serialized: string;
+  try {
+    serialized = JSON.stringify(redact(obj));
+  } catch {
+    serialized = JSON.stringify({ _redacted: true, reason: "serialization_failed" });
+  }
+  if (Buffer.byteLength(serialized, "utf8") > AUDIT_DIFF_MAX_BYTES) {
+    return JSON.stringify({ _truncated: true, originalBytes: Buffer.byteLength(serialized, "utf8") });
   }
   return serialized;
 }
