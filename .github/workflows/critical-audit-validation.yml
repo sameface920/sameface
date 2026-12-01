@@ -28,6 +28,8 @@ jobs:
         run: npm install --no-save --package-lock=false @rollup/rollup-linux-x64-gnu@4.68.0
       - name: Build shared package
         run: npm run build --workspace=@sameface/shared
+      - name: Run shared unit tests, including audit hash-chain tests
+        run: npm run test --workspace=@sameface/shared
       - name: Typecheck audit package
         run: npm run typecheck --workspace=@sameface/audit
       - name: Typecheck web app
