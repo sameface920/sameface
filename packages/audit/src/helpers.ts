@@ -49,7 +49,10 @@ export function getScopeKey(context: {
  * Generates the entry ID: {scopeKey}-{seq padded to 12 digits}
  */
 export function generateEntryId(scopeKey: string, seq: number): string {
-  return `${scopeKey}-${String(seq).padStart(12, '0')}`;
+  const prefix = /^[A-Za-z0-9_-]{1,50}$/.test(scopeKey)
+    ? scopeKey
+    : createHash('sha256').update(scopeKey).digest('hex').slice(0, 40);
+  return `${prefix}-${String(seq).padStart(12, '0')}`;
 }
 
 /**
