@@ -286,6 +286,11 @@ export async function ensureUserProvisioned(
   try {
     await withContentionRetry(async () => {
       await db.runTransaction(async (tx) => {
+        // Firestore may retry this callback; reset outer result flags on every attempt.
+        created = false;
+        trialGranted = false;
+        waitlistMatched = false;
+
         const userSnap = await tx.get(userRef);
 
         if (userSnap.exists) {
@@ -333,7 +338,6 @@ export async function ensureUserProvisioned(
         // ── First login: create in one atomic transaction ────────────────────
         created = true;
         const now = new Date();
-        const ipTrunc = truncateIp(clientIp);
 
         // Check waitlist match
         const waitlistSnap = await tx.get(waitlistRef);
