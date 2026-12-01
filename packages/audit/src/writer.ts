@@ -141,6 +141,9 @@ export function createAuditWriter(config: AuditWriterConfig) {
             ? input.traceId.replace(/-/g, "").toLowerCase()
             : sha256(input.traceId).slice(0, 32))
         : randomBytes(16).toString("hex"),
+      requestId: input.requestId
+        ? input.requestId.replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 128)
+        : undefined,
       at,
       criticality: input.criticalityOverride ?? meta.criticality,
       ipTruncated: truncateIp(input.clientIp),
