@@ -76,18 +76,45 @@ function keyId(key: string): string {
   return sha256(key);
 }
 
-function requestFingerprint(input: AuditInput): string {
+function normalizeActor(
+  actor: AuditInput["actor"],
+  salt: string
+): AuditInput["actor"] {
+  const shouldHash = actor.type === "user" || actor.type === "admin";
+  const alreadyHashed = /^[0-9a-f]{16}$/.test(actor.id);
+  return {
+    ...actor,
+    id: shouldHash && !alreadyHashed ? hashActorId(actor.id, salt) : actor.id,
+  };
+}
+
+function sanitizeRequestId(requestId?: string): string | undefined {
+  return requestId
+    ? requestId.replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 128)
+    : undefined;
+}
+
+function requestFingerprint(
+  input: AuditInput,
+  safe: {
+    actor: AuditInput["actor"];
+    ipTruncated?: string;
+    beforeRedacted?: string;
+    afterRedacted?: string;
+    requestId?: string;
+  }
+): string {
   const stable = JSON.stringify({
     action: input.action,
     scopeKey: input.scopeKey ?? null,
-    actor: input.actor,
+    actor: safe.actor,
     target: input.target,
-    before: input.before ?? null,
-    after: input.after ?? null,
+    before: safe.beforeRedacted ?? null,
+    after: safe.afterRedacted ?? null,
     reason: input.reason ?? null,
     traceId: input.traceId ?? null,
-    requestId: input.requestId ?? null,
-    clientIp: input.clientIp ?? null,
+    requestId: safe.requestId ?? null,
+    clientIp: safe.ipTruncated ?? null,
     userAgentFamily: input.userAgentFamily ?? null,
     criticalityOverride: input.criticalityOverride ?? null,
   });
@@ -103,11 +130,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
     const action = AuditActionSchema.parse(input.action);
     const meta = AUDIT_ACTION_META[action];
 
-    const actorId =
-      input.actor.type === "user" || input.actor.type === "admin"
-        ? hashActorId(input.actor.id, resolved.hashSalt)
-        : input.actor.id;
-    const actor = { ...input.actor, id: actorId };
+    const actor = normalizeActor(input.actor, resolved.hashSalt);
     const actorValidation = validateActorRef(actor.id);
     if (!actorValidation.valid) {
       throw new Error(`Invalid audit actor reference: ${actorValidation.error}`);
@@ -149,9 +172,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
             ? input.traceId.replace(/-/g, "").toLowerCase()
             : sha256(input.traceId).slice(0, 32))
         : randomBytes(16).toString("hex"),
-      requestId: input.requestId
-        ? input.requestId.replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 128)
-        : undefined,
+      requestId: sanitizeRequestId(input.requestId),
       at,
       criticality: input.criticalityOverride ?? meta.criticality,
       ipTruncated: truncateIp(input.clientIp),
@@ -161,7 +182,13 @@ export function createAuditWriter(config: AuditWriterConfig) {
       afterRedacted: input.after
         ? redactDiff(input.after, meta.redactionProfile)
         : undefined,
-      requestHash: requestFingerprint(input),
+      requestHash: requestFingerprint(input, {
+        actor,
+        ipTruncated: truncateIp(input.clientIp),
+        beforeRedacted: input.before ? redactDiff(input.before, meta.redactionProfile) : undefined,
+        afterRedacted: input.after ? redactDiff(input.after, meta.redactionProfile) : undefined,
+        requestId: sanitizeRequestId(input.requestId),
+      }),
     };
 
     const provisionalId = generateEntryId(scopeKey, 1);
@@ -389,16 +416,41 @@ export function createAuditWriter(config: AuditWriterConfig) {
   }
 
   async function appendBestEffort(input: AuditInput): Promise<{ queued: boolean }> {
-    const retryKey = input.idempotencyKey ?? `audit-outbox:${randomUUID()}`;
-    const payload: AuditInput = {
-      ...input,
-      idempotencyKey: retryKey,
-      criticalityOverride: "best-effort",
-    };
+    let payload: AuditInput | undefined;
     try {
+      const action = AuditActionSchema.parse(input.action);
+      const redactionProfile = AUDIT_ACTION_META[action].redactionProfile;
+      const before = input.before
+        ? (JSON.parse(redactDiff(input.before, redactionProfile)) as Record<string, unknown>)
+        : undefined;
+      const after = input.after
+        ? (JSON.parse(redactDiff(input.after, redactionProfile)) as Record<string, unknown>)
+        : undefined;
+
+      payload = {
+        ...input,
+        actor: normalizeActor(input.actor, resolved.hashSalt),
+        before,
+        after,
+        clientIp: truncateIp(input.clientIp),
+        requestId: sanitizeRequestId(input.requestId),
+        idempotencyKey: input.idempotencyKey
+          ? `audit-outbox:${sha256(input.idempotencyKey)}`
+          : `audit-outbox:${randomUUID()}`,
+        criticalityOverride: "best-effort",
+      };
+
       await append(payload);
       return { queued: false };
     } catch (error) {
+      if (!payload) {
+        logger.error("Invalid best-effort audit payload; not queued", {
+          action: input.action,
+          error: String(error),
+        });
+        return { queued: false };
+      }
+
       const outboxId = randomUUID();
       const record: AuditOutboxDocument = {
         id: outboxId,
