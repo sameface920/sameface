@@ -207,13 +207,21 @@ export function createAuditWriter(config: AuditWriterConfig) {
     chainSnaps.forEach((snap, index) => {
       const scope = scopeKeys[index];
       if (!scope) return;
+      if (!snap.exists) {
+        chainState.set(scope, { seq: 0, hash: null });
+        return;
+      }
       const data = snap.data();
-      chainState.set(
-        scope,
-        snap.exists && data
-          ? { seq: Number(data.seq) || 0, hash: (data.lastHash as string) || null }
-          : { seq: 0, hash: null }
-      );
+      if (!data || !Number.isInteger(data.seq) || data.seq < 0) {
+        throw new Error(`Audit chain head for ${scope} has an invalid sequence`);
+      }
+      if (data.seq > 0 && typeof data.lastHash !== "string") {
+        throw new Error(`Audit chain head for ${scope} is missing its hash`);
+      }
+      chainState.set(scope, {
+        seq: data.seq,
+        hash: (data.lastHash as string | undefined) ?? null,
+      });
     });
 
     const seenKeys = new Set<string>();
@@ -339,19 +347,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
         { merge: true }
       );
 
-      if (state.seq % resolved.checkpointInterval === 0) {
-        const checkpointRef = db
-          .collection("auditCheckpoints")
-          .doc(`${scopeKey}-${state.seq}`);
-        tx.create(checkpointRef, {
-          scopeKey,
-          fromSeq: Math.max(1, state.seq - resolved.checkpointInterval + 1),
-          toSeq: state.seq,
-          headHash: state.hash,
-          count: resolved.checkpointInterval,
-          createdAt: clock(),
-        });
-      }
+
     }
 
     return results.map((result) => {
