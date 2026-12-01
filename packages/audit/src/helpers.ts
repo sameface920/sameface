@@ -4,7 +4,7 @@
  * Pure functions for audit operations: hashing, IP truncation,
  * PII redaction, scope key derivation, and ID generation.
  */
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { AUDIT_DIFF_MAX_BYTES } from '@sameface/shared/limits';
 
 /**
@@ -16,8 +16,7 @@ export const AUDIT_HMAC_SALT = process.env.AUDIT_HMAC_SALT || 'sameface-audit-hm
  * Deterministically hashes a UID for privacy-preserving logs.
  */
 export function hashActorId(uid: string): string {
-  return createHash('sha256')
-    .update(AUDIT_HMAC_SALT)
+  return createHmac('sha256', AUDIT_HMAC_SALT)
     .update(uid)
     .digest('hex')
     .slice(0, 16);
