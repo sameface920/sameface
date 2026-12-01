@@ -1,0 +1,14 @@
+/* Layout and structural classes for /newhomepage */
+.sf-root {
+  min-height: 100vh;
+}
+
+.sf-marketing-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sf-marketing-main {
+  flex: 1 1 auto;
+}

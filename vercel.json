@@ -1,7 +1,8 @@
 {
   "version": 2,
-  "buildCommand": "git submodule update --init --recursive && npm run build:waitlist",
+  "buildCommand": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && bash scripts/build-vercel.sh",
   "devCommand": "npm run dev:waitlist",
-  "installCommand": "git submodule update --init --recursive && npm run install:waitlist",
+  "installCommand": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && npm run install:waitlist",
+  "outputDirectory": "waitlist-validator/.next",
   "framework": "nextjs"
 }

@@ -1,0 +1,195 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  gap: var(--sf-space-1);
+}
+
+.wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+  background-color: var(--sf-color-surface);
+  border: var(--sf-border-width-1) solid var(--sf-color-border);
+  border-radius: var(--sf-radius-md);
+  box-shadow: var(--sf-shadow-sm);
+  transition: border-color var(--sf-duration-fast) var(--sf-ease-standard),
+              box-shadow var(--sf-duration-fast) var(--sf-ease-standard);
+  box-sizing: border-box;
+}
+
+.wrapper:focus-within {
+  border-color: var(--sf-color-focus-ring);
+  outline: var(--sf-border-width-2) solid var(--sf-color-focus-ring);
+  outline-offset: 1px;
+}
+
+/* Invalid State */
+.wrapper[data-invalid="true"] {
+  border-color: var(--sf-color-danger);
+}
+.wrapper[data-invalid="true"]:focus-within {
+  outline-color: var(--sf-color-danger);
+}
+
+/* Disabled State */
+.wrapper[data-disabled="true"] {
+  background-color: var(--sf-color-surface-sunken);
+  border-color: var(--sf-color-border);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Sizes ── */
+.wrapper[data-size="sm"] {
+  min-block-size: 32px;
+  padding-inline: var(--sf-space-2);
+}
+
+.wrapper[data-size="md"] {
+  min-block-size: 40px;
+  padding-inline: var(--sf-space-3);
+}
+
+.wrapper[data-size="lg"] {
+  min-block-size: 48px;
+  padding-inline: var(--sf-space-4);
+}
+
+/* Touch target for coarse pointers */
+@media (pointer: coarse) {
+  .wrapper {
+    min-block-size: 44px;
+  }
+}
+
+/* ── Native Input Element ── */
+.input {
+  flex: 1;
+  inline-size: 100%;
+  border: none;
+  background: transparent;
+  color: var(--sf-color-text);
+  font-family: var(--sf-font-body);
+  line-height: var(--sf-leading-normal);
+  outline: none;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.wrapper[data-size="sm"] .input {
+  font-size: var(--sf-text-small);
+}
+
+.wrapper[data-size="md"] .input {
+  font-size: var(--sf-text-body);
+}
+
+.wrapper[data-size="lg"] .input {
+  font-size: var(--sf-text-body-lg);
+}
+
+.input::placeholder {
+  color: var(--sf-color-text-subtle);
+  opacity: 1;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+  color: var(--sf-color-text-muted);
+}
+
+/* ── Autofill Protection ── */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--sf-color-surface) inset !important;
+  -webkit-text-fill-color: var(--sf-color-text) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ── Hide Number Spinners ── */
+.input[type="number"]::-webkit-inner-spin-button,
+.input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* ── Adornment Slots ── */
+.adornment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sf-color-text-muted);
+  flex-shrink: 0;
+}
+
+.startAdornment {
+  margin-inline-end: var(--sf-space-2);
+}
+
+.endAdornment {
+  margin-inline-start: var(--sf-space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+}
+
+/* Action button inside input (reveal, clear) */
+.actionButton {
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--sf-color-text-muted);
+  cursor: pointer;
+  border-radius: var(--sf-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.actionButton:hover {
+  color: var(--sf-color-text);
+  background-color: var(--sf-color-surface-sunken);
+}
+
+.actionButton:focus-visible {
+  outline: var(--sf-border-width-2) solid var(--sf-color-focus-ring);
+}
+
+/* Character count */
+.count {
+  font-family: var(--sf-font-body);
+  font-size: var(--sf-text-caption);
+  color: var(--sf-color-text-subtle);
+  text-align: end;
+  margin-block-start: var(--sf-space-1);
+}
+
+/* ── High Contrast & Reduced Motion ── */
+@media (forced-colors: active) {
+  .wrapper {
+    border: 2px solid ButtonText;
+  }
+  .wrapper:focus-within {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapper {
+    transition: none;
+  }
+}

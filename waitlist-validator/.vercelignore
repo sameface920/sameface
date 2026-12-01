@@ -1,0 +1,8 @@
+# Vercel deployment ignore
+storybook-static
+.storybook
+.storybook-cache
+docs
+e2e
+tests
+scripts

@@ -1,0 +1,53 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  inline-size: 100%;
+}
+
+.labelWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-2);
+}
+
+.label {
+  font-family: var(--sf-font-body);
+  font-size: var(--sf-text-small);
+  font-weight: var(--sf-weight-semibold);
+  color: var(--sf-color-text);
+  line-height: var(--sf-leading-normal);
+  cursor: pointer;
+  user-select: none;
+}
+
+.field[data-disabled="true"] .label {
+  color: var(--sf-color-text-subtle);
+  cursor: not-allowed;
+}
+
+.requiredMarker {
+  color: var(--sf-color-danger);
+  margin-inline-start: var(--sf-space-1);
+}
+
+.description {
+  font-family: var(--sf-font-body);
+  font-size: var(--sf-text-caption);
+  color: var(--sf-color-text-muted);
+  line-height: var(--sf-leading-normal);
+  margin: 0;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  font-family: var(--sf-font-body);
+  font-size: var(--sf-text-caption);
+  font-weight: var(--sf-weight-medium);
+  color: var(--sf-color-danger-text);
+  line-height: var(--sf-leading-normal);
+  margin: 0;
+}

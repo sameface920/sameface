@@ -1,0 +1,18 @@
+{
+  "name": "@sameface/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared domain models, event registry, and constants for Sameface",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./events": "./dist/events.js"
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

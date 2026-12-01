@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Button Primitive",
+    "path": "src/components/sf-ui/button/index.ts",
+    "limit": "15 KB"
+  },
+  {
+    "name": "Input Primitive",
+    "path": "src/components/sf-ui/input/index.ts",
+    "limit": "15 KB"
+  },
+  {
+    "name": "Select Primitive",
+    "path": "src/components/sf-ui/select/index.ts",
+    "limit": "35 KB"
+  },
+  {
+    "name": "Dialog Primitive",
+    "path": "src/components/sf-ui/dialog/index.ts",
+    "limit": "30 KB"
+  },
+  {
+    "name": "Toast Primitive",
+    "path": "src/components/sf-ui/toast/index.ts",
+    "limit": "30 KB"
+  },
+  {
+    "name": "Tabs Primitive",
+    "path": "src/components/sf-ui/tabs/index.ts",
+    "limit": "25 KB"
+  },
+  {
+    "name": "Skeleton Primitive",
+    "path": "src/components/sf-ui/skeleton/index.ts",
+    "limit": "10 KB"
+  }
+]

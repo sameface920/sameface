@@ -1,0 +1,198 @@
+---
+title: "Privacy Policy"
+version: "1.0.0"
+effectiveDate: "2026-10-26"
+lastUpdated: "2026-10-26"
+summary: "This Privacy Policy explains what personal information Sameface collects, why we collect it, how your cartoon assets are processed, and your rights to manage or delete your data."
+---
+
+## In short
+
+- We collect only the information needed to create your account, run your video renders, and process billing.
+- We do not sell your personal information to third parties.
+- Your input scripts, character assets, and prompts are sent to our cloud and AI providers strictly to generate your videos.
+- We do not train our own foundation models on your private user generations without your explicit permission.
+- You can export your generated media or delete your account directly through the application.
+- We scrub personal details from our diagnostic technical logs.
+- This is a first draft pending final legal review before public launch.
+
+---
+
+## 1. Who Is Responsible for Your Data
+
+The data controller responsible for the processing of your personal information on Sameface (sameface.in) is:
+
+- **Entity**: {{COMPANY_LEGAL_NAME}}, a {{COMPANY_FORM}}
+- **Registered Address**: {{REGISTERED_ADDRESS}}
+- **General Support**: {{SUPPORT_EMAIL}}
+- **Privacy & Data Protection Inquiries**: {{PRIVACY_EMAIL}}
+- **Legal Team**: {{LEGAL_EMAIL}}
+
+### Grievance Officer (India DPDP Act & IT Rules Compliance)
+In accordance with the Information Technology Act, 2000, and the Digital Personal Data Protection Act, 2023 (DPDP Act), our designated Grievance Officer is:
+- **Name**: {{GRIEVANCE_OFFICER_NAME}}
+- **Email**: {{GRIEVANCE_EMAIL}}
+- **Address**: {{REGISTERED_ADDRESS}}
+- **Acknowledgment Window**: Within 24 hours of receipt [CONFIRM]
+- **Resolution Target**: Within 15 business days of receipt [CONFIRM]
+
+---
+
+## 2. Information We Collect
+
+We collect information across three categories:
+
+### A. Information You Provide to Us
+- **Account Data**: Your name, email address, password (stored in salted hashed format via Google Firebase Auth), and profile picture.
+- **Content Inputs**: Scripts, character prompts, dialogue, voice samples, and uploaded reference images.
+- **Support and Feedback**: Messages, bug reports, and survey responses you send to our support team.
+
+### B. Information Collected Automatically
+- **Device and Connection Information**: Browser type, operating system, preferred language, and coarse regional location derived from your network.
+- **Usage Metadata**: Timestamp of renders, episode generation duration, credit transactions, and tool usage events.
+- **Diagnostic and Error Logs**: Crash traces scrubbed of email addresses and authentication tokens through automated PII scrubbers.
+- **Cookies and Local Storage**: Necessary session cookies and preference tokens (see our [Cookie Notice](/cookies)).
+
+### C. Information Received from Third Parties
+- **Google Sign-In**: If you register or authenticate using Google, we receive your verified email, display name, and avatar URL.
+- **Stripe Payment Status**: When you subscribe or buy credits, Stripe returns transaction identifiers, card expiration dates, card brand, and subscription status. We do not receive or store your complete payment card number.
+
+---
+
+## 3. Why We Use Information and Legal Bases
+
+We process your data only where a valid legal basis exists under applicable data protection laws:
+
+| Purpose of Processing | Categories of Data | Legal Basis (GDPR / DPDP) |
+| :--- | :--- | :--- |
+| Creating and managing your personal workspace account | Name, email, credentials | **Performance of Contract** |
+| Generating cartoon images, lip-synced audio, and video episodes | Prompts, scripts, reference images, character profile | **Performance of Contract** |
+| Processing credit top-ups, subscription renewals, and refunds | Stripe customer ID, plan tier, transaction ledger | **Performance of Contract & Legal Obligation** |
+| Monitoring server uptime, stopping bot attacks, and fixing software errors | Scrubbed technical logs, error reports | **Legitimate Interests** |
+| Enforcing our Acceptable Use Policy and preventing deepfakes or child exploitation | Uploaded media, account abuse reports | **Legitimate Interests & Legal Obligation** |
+| Sending transactional notifications (password resets, billing receipts) | Email address | **Performance of Contract** |
+| Sending optional product announcements and creator tips | Email address | **Consent** (opt-in; withdrawable at any time) |
+| Complying with statutory accounting, tax, and reporting laws | Invoices, credit ledger | **Legal Obligation** |
+
+---
+
+## 4. Artificial Intelligence Processing and Your Content
+
+Sameface is powered by automated artificial intelligence pipelines.
+
+### Transmission to AI Engines
+To generate character visuals, synthetic voices, and animated scenes, your User Inputs (prompts, scripts, and reference images) are transmitted to secure third-party AI model providers {{AI_PROVIDERS}} via encrypted API connections.
+
+### Model Training Policies
+- **Sameface Models**: We do not use your private scripts, character designs, or reference images to train our own public foundation models without your express opt-in consent [CONFIRM].
+- **Third-Party Model Providers**: Our contracts and API terms with third-party providers specify that API payloads are not used to train external public foundation models {{PROVIDER_DATA_POLICY}} [CONFIRM per provider].
+
+---
+
+## 5. Who We Share Data With (Subprocessors)
+
+We do not sell, rent, or trade your personal information. We share data only with trusted infrastructure providers and subprocessors that assist us in operating the platform.
+
+### List of Processors and Subprocessors
+
+| Provider | Purpose | Data Handled | Location [CONFIRM] |
+| :--- | :--- | :--- | :--- |
+| **Google Firebase** | User authentication, database, and security | Account profile, consent records | United States / Global [CONFIRM] |
+| **Vercel** | Web hosting and Edge runtime | Web traffic, temporary page requests | Global Edge Network [CONFIRM] |
+| **Cloudflare** | DNS, CDN, R2 storage, DDoS protection | Encrypted media assets, network traffic | Global Edge Network [CONFIRM] |
+| **Stripe** | Payment processing, invoicing, and subscriptions | Payment identifiers, billing email | United States / EU [CONFIRM] |
+| **Resend** | Transactional and account verification emails | Recipient email, email delivery logs | United States [CONFIRM] |
+| **Sentry** | Error monitoring and crash diagnostics | Scrubbed stack traces, error telemetry | United States [CONFIRM] |
+| **Third-Party AI Engines** | Text, image, voice, and video generation | Prompts, scripts, reference imagery `{{AI_PROVIDERS}}` | United States / EU [CONFIRM] |
+| **Analytics Provider** | Product usage analytics (with consent only) | Anonymized page events `{{ANALYTICS_TOOL_OR_NONE}}` | United States / EU [CONFIRM] |
+
+### Legal Disclosures and Business Transfers
+We may disclose information if required to do so by a lawful court order, subpoena, or valid law enforcement request. In the event of a merger, acquisition, corporate reorganization, or sale of company assets, user data may be transferred to the successor entity subject to this Privacy Policy.
+
+---
+
+## 6. International Data Transfers
+
+Our servers, infrastructure providers, and subprocessors are located in several jurisdictions around the world, including India, the United States, and the European Union.
+
+When we transfer personal information internationally, we take steps to ensure that your data continues to receive adequate protection, such as relying on Standard Contractual Clauses (SCCs) approved by the European Commission, or other lawful cross-border transfer mechanisms [CONFIRM].
+
+---
+
+## 7. Data Retention Schedule
+
+We retain personal information only for as long as necessary to fulfill the purposes for which it was collected:
+
+| Category | Retention Period | Description |
+| :--- | :--- | :--- |
+| **Account Information** | Life of the account | Kept while your account is active; deleted within 30 days after an approved deletion request. |
+| **Generated Cartoon Media** | Life of project | Retained in your personal workspace; media on Free tier accounts may expire after {{FREE_MEDIA_EXPIRY}} [CONFIRM]. |
+| **Intermediate Render Files** | 7 days | Temporary frame buffers and raw video render fragments are automatically deleted after 7 days. |
+| **Technical Diagnostic Logs** | 30 to 90 days | Server error and application logs with scrubbed personal identifiers. |
+| **Credit Ledger & Invoices** | Statutory tax retention period | Typically 7 to 10 years as required by tax, accounting, and financial reporting legislation. |
+| **Security Audit Logs** | At least 12 months | Access and consent audit logs maintained for fraud prevention and legal defense. |
+| **Waitlist Email Subscriptions** | Until launch or unsubscribe | Kept until product launch or until you click the unsubscribe link. |
+
+---
+
+## 8. Security Measures
+
+We implement administrative, technical, and organizational safeguards designed to protect personal information from unauthorized access, alteration, loss, or disclosure.
+
+- Encrypted data transmission in transit using modern Transport Layer Security (TLS 1.3).
+- Encrypted storage at rest for cloud databases and media repositories using industry-standard AES encryption.
+- Automated PII scrubbing on error reports to prevent passwords, tokens, or personal identifiers from appearing in diagnostic logs.
+- Server-side access controls and strict Firestore security rules preventing unauthorized database access.
+
+No online computer system is 100% impenetrable. If we become aware of a security incident affecting your personal information, we will notify affected users and competent regulatory authorities in accordance with applicable laws.
+
+---
+
+## 9. Your Rights and Choices
+
+Depending on where you reside, you may have statutory rights regarding your personal information:
+
+- **Right to Access**: Request a copy of the personal information we hold about you.
+- **Right to Data Export**: Export your generated videos, character assets, and scripts through your in-app settings.
+- **Right to Correction**: Correct inaccurate or incomplete account information.
+- **Right to Deletion**: Request permanent deletion of your account and personal data.
+- **Right to Withdraw Consent**: Revoke consent for marketing emails or non-essential cookies at any time.
+- **Right to Lodge a Complaint**: File a complaint with your local data protection supervisory authority.
+
+### Exercising Your Rights
+You can manage account data, download videos, or initiate account deletion directly in your workspace settings. You may also contact our team at {{PRIVACY_EMAIL}} or reach our Grievance Officer at {{GRIEVANCE_EMAIL}}. We respond to verifiable privacy requests within {{DSAR_RESPONSE_DAYS}} days [CONFIRM].
+
+---
+
+## 10. Protection of Children
+
+Sameface is not intended for children under the minimum age of {{MINIMUM_AGE}}. We do not knowingly collect personal information from children under this age. If we learn that a child under the minimum age has created an account without verified parental authorization, we will promptly suspend the account and delete the associated data. If you believe a child has provided us with personal data, please contact {{PRIVACY_EMAIL}}.
+
+---
+
+## 11. Regional Disclosures
+
+### European Economic Area (EEA) and United Kingdom
+If you are located in the EEA or UK, you enjoy rights under the General Data Protection Regulation (GDPR / UK GDPR). Our legal bases for processing are detailed in Section 3. You have the right to lodge a complaint with your national Data Protection Authority (DPA). Cross-border transfers outside the EEA are governed by approved transfer safeguards [CONFIRM].
+
+### India (DPDP Act 2023)
+For users located in India, personal data is processed in accordance with the Digital Personal Data Protection Act, 2023. You have the right to access a summary of your personal data, request correction or erasure, nominate another individual in case of death or incapacity, and access our grievance redressal mechanism as detailed in Section 1 [CONFIRM].
+
+### California Residents (CCPA / CPRA)
+If you are a California resident, the California Consumer Privacy Act gives you the right to know what personal information we collect, request deletion, and request correction. We do not sell your personal information or share it for cross-context behavioral advertising. We do not use or disclose sensitive personal information for purposes other than providing the Service [CONFIRM].
+
+---
+
+## 12. Changes to This Privacy Policy
+
+We may update this Privacy Policy from time to time to reflect changes in our services, technology, or legal requirements. When we make updates, we will update the "Last updated" date at the top of this page. For significant updates, we will provide additional notice through an in-app banner or email notification.
+
+For questions regarding this policy, contact {{PRIVACY_EMAIL}}.
+
+---
+
+## Document Version History
+
+| Version | Date | Summary of Changes |
+| :--- | :--- | :--- |
+| **1.0.0** | 2026-10-26 | First draft created for legal counsel review prior to commercial launch. |
