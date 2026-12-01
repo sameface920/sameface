@@ -3,7 +3,7 @@
  *
  * Centralized configuration for the audit writer.
  */
-import { Firestore } from 'firebase-admin/firestore';
+import type { Firestore } from 'firebase-admin/firestore';
 
 export interface AuditWriterConfig {
   /** Firestore instance (Admin SDK) */
