@@ -363,6 +363,16 @@ export function createAuditWriter(config: AuditWriterConfig) {
     });
   }
 
+  async function appendInTransaction(
+    tx: Transaction,
+    input: AuditInput
+  ): Promise<AppendResult> {
+    const handle = await prepareAudit(input);
+    const [result] = await commitPrepared(tx, [handle]);
+    if (!result) throw new Error("Transactional audit append returned no result");
+    return result;
+  }
+
   async function append(input: AuditInput): Promise<AppendResult> {
     const handle = await prepareAudit(input);
     const [result] = await db.runTransaction((tx) => commitPrepared(tx, [handle]));
@@ -477,7 +487,7 @@ export function createAuditWriter(config: AuditWriterConfig) {
     append,
     prepareAudit,
     commitPrepared,
-    appendInTransaction: prepareAudit,
+    appendInTransaction,
     appendBestEffort,
     drainOutbox,
     getChainHead,
