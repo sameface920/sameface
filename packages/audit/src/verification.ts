@@ -67,7 +67,16 @@ export async function verifyChain(
     }
 
     const { hash, ...entryWithoutHash } = entry;
-    const expectedHash = sha256(auditHashInput(entryWithoutHash, previousHash));
+    const storedAt = entryWithoutHash.at as Date | { toDate?: () => Date };
+    const normalizedAt =
+      storedAt instanceof Date
+        ? storedAt
+        : typeof storedAt?.toDate === "function"
+          ? storedAt.toDate()
+          : storedAt;
+    const expectedHash = sha256(
+      auditHashInput({ ...entryWithoutHash, at: normalizedAt }, previousHash)
+    );
     if (hash !== expectedHash) {
       return {
         ok: false,
