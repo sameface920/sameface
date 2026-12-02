@@ -2,6 +2,6 @@
   "version": 2,
   "buildCommand": "npm run build --workspace=@sameface/web",
   "devCommand": "npm run dev --workspace=@sameface/web",
-  "installCommand": "npm ci",
+  "installCommand": "npm ci && npm install --no-save --package-lock=false @rollup/rollup-linux-x64-gnu@4.68.0",
   "framework": "nextjs"
 }
