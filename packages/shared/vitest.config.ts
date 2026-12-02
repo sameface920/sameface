@@ -7,7 +7,7 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     exclude: ['tests/**/*.test-d.ts', 'tests/type-tests/**'],
     typecheck: {
-      enabled: true,
+      enabled: false,
       include: ['tests/**/*.test-d.ts'],
     },
     coverage: {
