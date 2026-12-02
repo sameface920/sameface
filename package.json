@@ -10,10 +10,7 @@
     "indexes:check": "npx tsx scripts/validate-firestore-indexes.ts",
     "indexes:diff": "npx tsx scripts/diff-live-indexes.ts",
     "indexes:import-baseline": "npx tsx scripts/import-baseline-indexes.ts",
-    "check-query-catalog": "npx tsx scripts/check-query-catalog.ts",
-    "build:waitlist": "npm --prefix waitlist-validator run build",
-    "dev:waitlist": "npm --prefix waitlist-validator run dev",
-    "install:waitlist": "npm --prefix waitlist-validator install --legacy-peer-deps"
+    "check-query-catalog": "npx tsx scripts/check-query-catalog.ts"
   },
   "devDependencies": {
     "@typescript/typescript6": "^6.0.2",
