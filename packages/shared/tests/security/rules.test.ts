@@ -417,7 +417,7 @@ async function testOpFail(
         return true;
     }
     return false;
-  catch {
+  } catch {
     return true; // expected failure
   }
 }
