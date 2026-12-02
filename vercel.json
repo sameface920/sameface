@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "buildCommand": "git submodule update --init --recursive && npm run build:waitlist",
-  "devCommand": "npm run dev:waitlist",
-  "installCommand": "git submodule update --init --recursive && npm run install:waitlist",
+  "buildCommand": "npm run build --workspace=@sameface/web",
+  "devCommand": "npm run dev --workspace=@sameface/web",
+  "installCommand": "npm ci && npm install --no-save --package-lock=false @rollup/rollup-linux-x64-gnu@4.68.0",
   "framework": "nextjs"
 }

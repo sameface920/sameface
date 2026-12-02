@@ -27,6 +27,9 @@ function buildChain(count: number): AuditLogDoc[] {
     const prevHash = i === 0 ? null : (entries[i - 1]?.hash ?? null);
     const base: Omit<AuditLogDoc, 'hash'> = {
       id: `entry${i}1234567890` as AuditLogDoc['id'],
+      scopeKey: 'workspace-test',
+      seq: i + 1,
+      criticality: 'best-effort',
       at: new Date('2024-01-01'),
       actor: { type: 'user', id: 'hashed-uid' },
       action: 'auth.login',
@@ -46,6 +49,29 @@ function buildChain(count: number): AuditLogDoc[] {
 // ---------------------------------------------------------------------------
 
 describe('Audit log chain', () => {
+  describe('auditHashInput', () => {
+    it('includes nested actor and target fields in the canonical hash input', () => {
+      const [entry] = buildChain(1);
+      expect(entry).toBeDefined();
+      if (!entry) return;
+      const { hash: _hash, ...base } = entry;
+      const actorChanged = {
+        ...base,
+        actor: { ...base.actor, id: 'different-actor' },
+      };
+      const targetChanged = {
+        ...base,
+        target: { ...base.target, id: 'different-target' },
+      };
+      expect(auditHashInput(actorChanged, base.prevHash)).not.toBe(
+        auditHashInput(base, base.prevHash)
+      );
+      expect(auditHashInput(targetChanged, base.prevHash)).not.toBe(
+        auditHashInput(base, base.prevHash)
+      );
+    });
+  });
+
   describe('verifyAuditChain', () => {
     it('verifies a valid chain of 1', () => {
       const chain = buildChain(1);

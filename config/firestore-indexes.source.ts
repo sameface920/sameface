@@ -176,13 +176,14 @@ export const COMPOSITE_INDEXES: ReadonlyArray<CompositeIndex> = [
     requiredByQueries: ['audit-idempotency-key'],
   },
   {
-    id: 'auditOutbox-nextAttempt',
+    id: 'auditOutbox-deadLettered-nextAttempt',
     collectionGroup: 'auditOutbox',
     queryScope: 'COLLECTION',
     fields: [
+      { fieldPath: 'deadLettered', order: 'ASCENDING' },
       { fieldPath: 'nextAttemptAt', order: 'ASCENDING' },
     ],
-    reason: 'Outbox drainer: nextAttemptAt asc (Server Admin SDK)',
+    reason: 'Outbox drainer: pending flag + due time (Server Admin SDK)',
     requiredByQueries: ['audit-outbox-drain'],
   },
   {

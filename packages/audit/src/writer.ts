@@ -1,75 +1,44 @@
-/**
- * Audit Writer — Core Implementation
- *
- * Server-only, append-only, tamper-evident audit trail writer.
- * Provides transactional and async append methods with idempotency.
- */
 import "server-only";
-import { Firestore, Transaction, WriteBatch, Timestamp, FieldValue } from 'firebase-admin/firestore';
-import { createHash } from 'node:crypto';
-import { AUDIT_DIFF_MAX_BYTES } from '@sameface/shared/limits';
+
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import type { Transaction, DocumentReference } from "firebase-admin/firestore";
 import {
-  AuditAction,
-  AuditActionMeta,
   AUDIT_ACTION_META,
-  Criticality,
-  AuditLogDoc,
-  AuditActor,
-  AuditTarget,
-  AUDIT_ACTIONS,
-} from '@sameface/shared/entities/audit';
+  AuditActionSchema,
+  AuditLogDocSchema,
+  type AuditAction,
+} from "@sameface/shared/entities";
+import { SCHEMA_VERSION_CURRENT } from "@sameface/shared/limits";
 import {
-  hashActorId,
-  getScopeKey,
-  generateEntryId,
-  sha256,
   auditHashInput,
+  generateEntryId,
+  getScopeKey,
+  hashActorId,
+  redactDiff,
   truncateIp,
   validateActorRef,
   validateIdempotencyKey,
-  redactPii,
-  redactDiff,
-  generateId,
-  validateActorRef,
-  validateIdempotencyKey,
-} from './helpers.js';
-import { AuditWriterConfig, createAuditConfig, DEFAULT_CONFIG } from './config.js';
+} from "./helpers.js";
+import { createAuditConfig, type AuditWriterConfig } from "./config.js";
+import { verifyChain } from "./verification.js";
+import type { AuditOutboxDocument } from "./outbox.js";
 
-/**
- * Input for creating an audit entry
- */
 export interface AuditInput {
-  /** The action being audited (must be in AUDIT_ACTIONS registry) */
-  action: AuditAction;
-  /** Scope key: workspaceId, 'platform', or 'platform-shard-N' */
-  scopeKey: string;
-  /** Actor performing the action */
-  actor: Omit<AuditActor, 'type'> & { type: string };
-  /** Target entity affected by the action */
-  target: AuditTarget;
-  /** State before the action (will be redacted) */
+  action: AuditAction | string;
+  scopeKey?: string;
+  actor: { type: string; id: string; role?: string };
+  target: { type: string; id: string; workspaceId?: string };
   before?: Record<string, unknown>;
-  /** State after the action (will be redacted) */
   after?: Record<string, unknown>;
-  /** Human-readable reason (required for admin/critical actions) */
   reason?: string;
-  /** Distributed trace ID */
   traceId?: string;
-  /** Request correlation ID */
   requestId?: string;
-  /** Client IP (will be truncated) */
   clientIp?: string;
-  /** User agent family */
   userAgentFamily?: string;
-  /** Idempotency key for deduplication */
   idempotencyKey?: string;
-  /** Criticality override (defaults to action's registry value) */
-  criticalityOverride?: 'critical' | 'best-effort';
+  criticalityOverride?: "critical" | "best-effort";
 }
 
-/**
- * Result of an append operation
- */
 export interface AppendResult {
   entryId: string;
   seq: number;
@@ -77,658 +46,463 @@ export interface AppendResult {
   deduplicated: boolean;
 }
 
-/**
- * PrepareAuditHandle - returned by prepareAudit for use in transactions
- */
-export interface PrepareAuditHandle {
+interface NormalizedAuditInput extends AuditInput {
+  action: AuditAction;
+  scopeKey: string;
+  traceId: string;
+  at: Date;
+  criticality: "critical" | "best-effort";
+  ipTruncated?: string;
+  beforeRedacted?: string;
+  afterRedacted?: string;
+  requestHash: string;
+}
+
+export interface PreparedAuditHandle {
+  /** Provisional until commit; use the AppendResult returned by commitPrepared. */
   entryId: string;
   seq: number;
   hash: string;
-  auditRef: ReturnType<Firestore['collection']>['doc'];
-  chainRef: ReturnType<Firestore['collection']>['doc'];
-  keyRef: ReturnType<Firestore['collection']>['doc'];
-  entryData: AuditLogDocInput;
-}
-
-/** Internal input shape for audit entry creation */
-interface AuditLogDocInput {
-  id: string;
+  entryData: Record<string, unknown>;
   scopeKey: string;
-  seq: number;
-  at: Date;
-  actor: {
-    type: string;
-    id: string;
-    role?: string;
-  };
-  action: string;
-  target: {
-    type: string;
-    id: string;
-    workspaceId?: string;
-  };
-  before?: Record<string, unknown>;
-  after?: Record<string, unknown>;
-  reason?: string;
-  traceId?: string;
-  requestId?: string;
-  ipTruncated?: string;
-  userAgentFamily?: string;
-  prevHash: string | null;
-  hash: string;
-  criticality: 'critical' | 'best-effort';
-  schemaVersion: number;
+  commit(tx: Transaction): Promise<AppendResult>;
 }
 
-/**
- * Creates an audit writer instance.
- *
- * @param config - Writer configuration
- * @returns Writer API: { append, appendInTransaction, appendBestEffort, drainOutbox }
- */
-export function createAuditWriter(config: {
-  db: any; // Firestore
-  clock?: () => Date;
-  hashSalt?: string;
-  logger?: { info: (msg: string, meta?: Record<string, unknown>) => void; warn: (msg: string, meta?: Record<string, unknown>) => void; error: (msg: string, meta?: Record<string, unknown>) => void };
-  platformShardCount?: number;
-  checkpointInterval?: number;
-  maxOutboxRetries?: number;
-  outboxBaseDelayMs?: number;
-  outboxBatchSize?: number;
-}) {
-  const db = config.db;
-  const clock = config.clock ?? (() => new Date());
-  const logger = config.logger ?? {
-    info: (msg, meta) => console.log(JSON.stringify({ level: 'info', message: msg, ...meta })),
-    warn: (msg, meta) => console.warn(JSON.stringify({ level: 'warn', message: msg, ...meta })),
-    error: (msg, meta) => console.error(JSON.stringify({ level: 'error', message: msg, ...meta })),
+function sha256(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function keyId(key: string): string {
+  return sha256(key);
+}
+
+function normalizeActor(
+  actor: AuditInput["actor"],
+  salt: string
+): AuditInput["actor"] {
+  const shouldHash = actor.type === "user" || actor.type === "admin";
+  const alreadyHashed = /^[0-9a-f]{16}$/.test(actor.id);
+  return {
+    ...actor,
+    id: shouldHash && !alreadyHashed ? hashActorId(actor.id, salt) : actor.id,
   };
+}
 
-  // Import hash function dynamically to avoid top-level crypto import
-  const { sha256, auditHashInput, truncateIp, hashActorId, validateActorRef, validateIdempotencyKey, redactDiff, getScopeKey, generateEntryId, auditHashInput } = require('./helpers.js');
+function sanitizeRequestId(requestId?: string): string | undefined {
+  return requestId
+    ? requestId.replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 128)
+    : undefined;
+}
 
-  const AUDIT_HMAC_SALT = process.env.AUDIT_HMAC_SALT || 'sameface-audit-hmac-salt';
-  const AUDIT_HMAC_SALT_LOCAL = process.env.AUDIT_HMAC_SALT || 'sameface-audit-hmac-salt';
+function normalizeTraceId(traceId?: string): string {
+  if (!traceId) return randomBytes(16).toString("hex");
+  const compact = traceId.replace(/-/g, "").toLowerCase();
+  return /^[0-9a-f]{32}$/.test(compact) ? compact : sha256(traceId).slice(0, 32);
+}
 
-  // Genesis hash for first entry in a chain
-  const GENESIS_HASH = '0000000000000000000000000000000000000000000000000000000000000000';
+function requestFingerprint(
+  input: AuditInput,
+  safe: {
+    actor: AuditInput["actor"];
+    ipTruncated?: string;
+    beforeRedacted?: string;
+    afterRedacted?: string;
+    requestId?: string;
+    traceId: string;
+  }
+): string {
+  const stable = JSON.stringify({
+    action: input.action,
+    scopeKey: input.scopeKey ?? null,
+    actor: safe.actor,
+    target: input.target,
+    before: safe.beforeRedacted ?? null,
+    after: safe.afterRedacted ?? null,
+    reason: input.reason ?? null,
+    traceId: safe.traceId,
+    requestId: safe.requestId ?? null,
+    clientIp: safe.ipTruncated ?? null,
+    userAgentFamily: input.userAgentFamily ?? null,
+    criticalityOverride: input.criticalityOverride ?? null,
+  });
+  return sha256(stable);
+}
 
-  // In-memory cache for chain heads (populated on first read per scope)
-  const chainHeadCache = new Map<string, { seq: number; hash: string }>();
+export function createAuditWriter(config: AuditWriterConfig) {
+  const resolved = createAuditConfig(config);
+  const { db, clock, logger } = resolved;
+  const preparedInputs = new WeakMap<PreparedAuditHandle, NormalizedAuditInput>();
+
+  async function prepareAudit(input: AuditInput): Promise<PreparedAuditHandle> {
+    const action = AuditActionSchema.parse(input.action);
+    const meta = AUDIT_ACTION_META[action];
+
+    const actor = normalizeActor(input.actor, resolved.hashSalt);
+    const actorValidation = validateActorRef(actor.id);
+    if (!actorValidation.valid) {
+      throw new Error(`Invalid audit actor reference: ${actorValidation.error}`);
+    }
+    if (input.idempotencyKey) {
+      const keyValidation = validateIdempotencyKey(input.idempotencyKey);
+      if (!keyValidation.valid) {
+        throw new Error(`Invalid audit idempotency key: ${keyValidation.error}`);
+      }
+    }
+    if (meta.requiresReason && !input.reason?.trim()) {
+      throw new Error(`Action ${action} requires a reason`);
+    }
+    if (input.reason && input.reason.length > 500) {
+      throw new Error("Audit reason exceeds 500 characters");
+    }
+
+    const scopeKey =
+      input.scopeKey ??
+      getScopeKey({
+        workspaceId: input.target.workspaceId,
+        isPlatformAction: !input.target.workspaceId,
+        actorId: input.actor.id,
+        shardCount: resolved.platformShardCount,
+        hashSalt: resolved.hashSalt,
+      });
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(scopeKey)) {
+      throw new Error("Audit scope key must contain 1–128 URL-safe characters");
+    }
+
+    const at = clock();
+    const traceId = normalizeTraceId(input.traceId);
+    const requestId = sanitizeRequestId(input.requestId);
+    const ipTruncated = truncateIp(input.clientIp);
+    const beforeRedacted = input.before
+      ? redactDiff(input.before, meta.redactionProfile)
+      : undefined;
+    const afterRedacted = input.after
+      ? redactDiff(input.after, meta.redactionProfile)
+      : undefined;
+
+    const normalized: NormalizedAuditInput = {
+      ...input,
+      actor,
+      action,
+      scopeKey,
+      traceId,
+      requestId,
+      at,
+      criticality: input.criticalityOverride ?? meta.criticality,
+      ipTruncated,
+      beforeRedacted,
+      afterRedacted,
+      requestHash: requestFingerprint(input, {
+        actor,
+        ipTruncated,
+        beforeRedacted,
+        afterRedacted,
+        requestId,
+        traceId,
+      }),
+    };
+
+    const provisionalId = generateEntryId(scopeKey, 1);
+    const handle: PreparedAuditHandle = {
+      entryId: provisionalId,
+      seq: 0,
+      hash: "",
+      scopeKey,
+      entryData: {
+        scopeKey,
+        action,
+        actor,
+        target: input.target,
+        traceId: normalized.traceId,
+      },
+      commit: async (tx) => {
+        const [result] = await commitPrepared(tx, [handle]);
+        if (!result) throw new Error("Audit commit returned no result");
+        return result;
+      },
+    };
+    preparedInputs.set(handle, normalized);
+    return handle;
+  }
 
   /**
-   * Reads the chain head for a scope, with caching.
+   * Commits one or more prepared audit entries in the caller's transaction.
+   * All chain-head and idempotency reads happen before any audit writes. This
+   * is important when multiple entries share one scope and one transaction.
    */
-  async function getChainHead(scopeKey: string): Promise<{ seq: number; hash: string } | null> {
-    // Check cache first
-    const cached = chainHeadCache.get(scopeKey);
-    if (cached) return cached;
+  async function commitPrepared(
+    tx: Transaction,
+    handles: PreparedAuditHandle[]
+  ): Promise<AppendResult[]> {
+    if (handles.length === 0) return [];
 
-    const chainRef = db.collection('auditChains').doc(scopeKey);
-    const snap = await chainRef.get();
-    if (!snap.exists) return null;
+    const inputs = handles.map((handle) => {
+      const input = preparedInputs.get(handle);
+      if (!input) throw new Error("Prepared audit handle belongs to another writer");
+      return input;
+    });
 
-    const data = snap.data();
-    if (!data || typeof data.seq !== 'number' || !data.lastHash) return null;
+    const scopeKeys = [...new Set(inputs.map((input) => input.scopeKey))];
+    const chainRefs = scopeKeys.map((scope) => db.collection("auditChains").doc(scope));
+    const keyRefs = inputs.map((input) =>
+      input.idempotencyKey
+        ? db.collection("auditKeys").doc(keyId(input.idempotencyKey))
+        : null
+    );
 
-    const result = { seq: data.seq, hash: data.lastHash };
-    chainHeadCache.set(scopeKey, result);
+    // Firestore requires every transaction read to precede every transaction write.
+    const chainSnaps = await Promise.all(chainRefs.map((ref) => tx.get(ref)));
+    const keySnaps = await Promise.all(
+      keyRefs.map((ref) => (ref ? tx.get(ref) : Promise.resolve(null)))
+    );
+
+    const chainState = new Map<string, { seq: number; hash: string | null }>();
+    chainSnaps.forEach((snap, index) => {
+      const scope = scopeKeys[index];
+      if (!scope) return;
+      if (!snap.exists) {
+        chainState.set(scope, { seq: 0, hash: null });
+        return;
+      }
+      const data = snap.data();
+      if (!data || !Number.isInteger(data.seq) || data.seq < 0) {
+        throw new Error(`Audit chain head for ${scope} has an invalid sequence`);
+      }
+      if (data.seq > 0 && typeof data.lastHash !== "string") {
+        throw new Error(`Audit chain head for ${scope} is missing its hash`);
+      }
+      chainState.set(scope, {
+        seq: data.seq,
+        hash: (data.lastHash as string | undefined) ?? null,
+      });
+    });
+
+    const seenKeys = new Set<string>();
+    for (const input of inputs) {
+      if (input.idempotencyKey) {
+        const id = keyId(input.idempotencyKey);
+        if (seenKeys.has(id)) throw new Error("Duplicate audit idempotency key in one transaction");
+        seenKeys.add(id);
+      }
+    }
+
+    const results: Array<AppendResult | undefined> = new Array(handles.length);
+    const newEntries: Array<{
+      input: NormalizedAuditInput;
+      result: AppendResult;
+      entry: Record<string, unknown>;
+      keyRef: DocumentReference | null;
+    }> = [];
+
+    for (let index = 0; index < inputs.length; index++) {
+      const input = inputs[index]!;
+      const keySnap = keySnaps[index];
+      if (keySnap?.exists) {
+        const existing = keySnap.data()!;
+        if (existing.requestHash && existing.requestHash !== input.requestHash) {
+          throw new Error("Audit idempotency key was already used for a different payload");
+        }
+        results[index] = {
+          entryId: String(existing.entryId),
+          seq: Number(existing.seq) || 0,
+          hash: String(existing.contentHash ?? ""),
+          deduplicated: true,
+        };
+        continue;
+      }
+
+      const state = chainState.get(input.scopeKey);
+      if (!state) throw new Error(`Missing audit chain state for ${input.scopeKey}`);
+      const seq = state.seq + 1;
+      const entryId = generateEntryId(input.scopeKey, seq);
+      const prevHash = state.hash;
+      const entryWithoutHash: Record<string, unknown> = {
+        id: entryId,
+        scopeKey: input.scopeKey,
+        seq,
+        at: input.at,
+        actor: {
+          type: input.actor.type,
+          id: input.actor.id,
+          ...(input.actor.role ? { role: input.actor.role } : {}),
+        },
+        action: input.action,
+        target: {
+          type: input.target.type,
+          id: input.target.id,
+          ...(input.target.workspaceId ? { workspaceId: input.target.workspaceId } : {}),
+        },
+        ...(input.beforeRedacted ? { before: input.beforeRedacted } : {}),
+        ...(input.afterRedacted ? { after: input.afterRedacted } : {}),
+        ...(input.reason ? { reason: input.reason } : {}),
+        traceId: input.traceId,
+        ...(input.requestId ? { requestId: input.requestId } : {}),
+        ...(input.ipTruncated ? { ipTruncated: input.ipTruncated } : {}),
+        ...(input.userAgentFamily ? { userAgentFamily: input.userAgentFamily } : {}),
+        prevHash,
+        criticality: input.criticality,
+        schemaVersion: SCHEMA_VERSION_CURRENT,
+      };
+      const hash = sha256(auditHashInput(entryWithoutHash as never, prevHash));
+      const entry = AuditLogDocSchema.parse({ ...entryWithoutHash, hash }) as Record<string, unknown>;
+      const result = { entryId, seq, hash, deduplicated: false };
+      results[index] = result;
+      newEntries.push({ input, result, entry, keyRef: keyRefs[index] });
+
+      state.seq = seq;
+      state.hash = hash;
+    }
+
+    // No reads below this line: only writes.
+    for (const item of newEntries) {
+      tx.create(db.collection("auditLogs").doc(item.result.entryId), item.entry);
+      if (item.keyRef) {
+        tx.create(item.keyRef, {
+          key: item.input.idempotencyKey ? keyId(item.input.idempotencyKey) : null,
+          entryId: item.result.entryId,
+          scopeKey: item.input.scopeKey,
+          seq: item.result.seq,
+          contentHash: item.result.hash,
+          requestHash: item.input.requestHash,
+          createdAt: item.input.at,
+        });
+      }
+      if (item.result.seq % resolved.checkpointInterval === 0) {
+        tx.create(
+          db.collection("auditCheckpoints").doc(`${item.input.scopeKey}-${item.result.seq}`),
+          {
+            scopeKey: item.input.scopeKey,
+            fromSeq: Math.max(1, item.result.seq - resolved.checkpointInterval + 1),
+            toSeq: item.result.seq,
+            headHash: item.result.hash,
+            count: resolved.checkpointInterval,
+            createdAt: clock(),
+          }
+        );
+      }
+    }
+
+    for (const [scopeKey, state] of chainState) {
+      if (state.seq === 0) continue;
+      const latest = newEntries.filter((item) => item.input.scopeKey === scopeKey).at(-1);
+      if (!latest) continue;
+      tx.set(
+        db.collection("auditChains").doc(scopeKey),
+        {
+          scope: scopeKey,
+          seq: state.seq,
+          lastHash: state.hash,
+          updatedAt: clock(),
+          shard: scopeKey.startsWith("platform-shard-")
+            ? Number(scopeKey.slice("platform-shard-".length))
+            : 0,
+        },
+        { merge: true }
+      );
+
+
+    }
+
+    return results.map((result) => {
+      if (!result) throw new Error("Audit transaction did not produce a result");
+      return result;
+    });
+  }
+
+  async function appendInTransaction(
+    tx: Transaction,
+    input: AuditInput
+  ): Promise<AppendResult> {
+    const handle = await prepareAudit(input);
+    const [result] = await commitPrepared(tx, [handle]);
+    if (!result) throw new Error("Transactional audit append returned no result");
     return result;
   }
 
-  /**
-   * Invalidates the chain head cache for a scope.
-   */
-  function invalidateChainHeadCache(scopeKey: string) {
-    chainHeadCache.delete(scopeKey);
+  async function append(input: AuditInput): Promise<AppendResult> {
+    const handle = await prepareAudit(input);
+    const [result] = await db.runTransaction((tx) => commitPrepared(tx, [handle]));
+    if (!result) throw new Error("Audit append returned no result");
+    return result;
   }
 
-  /**
-   * Validates input and builds the audit entry data.
-   */
-  async function prepareAuditEntry(input: {
-    action: string;
-    scopeKey: string;
-    actor: { type: string; id: string; role?: string };
-    target: { type: string; id: string; workspaceId?: string };
-    before?: Record<string, unknown>;
-    after?: Record<string, unknown>;
-    reason?: string;
-    traceId?: string;
-    requestId?: string;
-    clientIp?: string;
-    userAgentFamily?: string;
-    idempotencyKey?: string;
-    criticalityOverride?: 'critical' | 'best-effort';
-  }) {
-    // Validate action exists in registry
-    const action = require('@sameface/shared/entities/audit').AuditActionSchema.parse(input.action);
-    const meta = require('@sameface/shared/entities/audit').AUDIT_ACTION_META[action as string];
-
-    // Validate actor ref
-    const actorRefValidation = require('./helpers.js').validateActorRef(input.actor.id);
-    if (!actorRefValidation.valid) {
-      throw new Error(`Invalid actor ref: ${actorRefValidation.error}`);
-    }
-
-    // Validate idempotency key if provided
-    if (input.idempotencyKey) {
-      const keyValidation = require('./helpers.js').validateIdempotencyKey(input.idempotencyKey);
-      if (!keyValidation.valid) {
-        throw new Error(`Invalid idempotency key: ${keyValidation.error}`);
-      }
-    }
-
-    // Determine criticality
-    const criticality = input.criticalityOverride ?? 'critical';
-
-    // Validate reason requirement
-    if (meta.requiresReason && !input.reason) {
-      throw new Error(`Action ${input.action} requires a reason`);
-    }
-    if (input.reason && input.reason.length < 10) {
-      throw new Error('Reason must be at least 10 characters for admin actions');
-    }
-    if (input.reason && input.reason.length > 500) {
-      throw new Error('Reason exceeds max length (500)');
-    }
-
-    // Validate actor ref format
-    const actorRefValidation = require('./helpers.js').validateActorRef(input.actor.id);
-    if (!actorRefValidation.valid) {
-      throw new Error(`Invalid actor ref: ${actorRefValidation.error}`);
-    }
-
-    // Truncate IP if provided
-    const ipTruncated = input.clientIp ? require('./helpers.js').truncateIp(input.clientIp) : undefined;
-
-    // Determine scope key
-    const scopeKey = input.scopeKey || require('./helpers.js').getScopeKey({
-      workspaceId: input.target.workspaceId,
-      isPlatformAction: !input.target.workspaceId,
-      actorId: input.actor.id,
-      shardCount: 1, // TODO: config
-    });
-
-    // Get chain head to determine seq and prevHash
-    const chainHead = await getChainHead(scopeKey);
-    const seq = (chainHead?.seq ?? 0) + 1;
-    const prevHash = chainHead?.hash ?? null;
-
-    // Build entry without hash
-    const entryWithoutHash: Record<string, unknown> = {
-      id: require('./helpers.js').generateEntryId(scopeKey, chainHead ? (chainHead.seq + 1) : 1),
-      scopeKey,
-      seq: chainHead ? chainHead.seq + 1 : 1,
-      at: new Date(),
-      actor: {
-        type: input.actor.type,
-        id: input.actor.id,
-        role: input.actor.role,
-      },
-      action: input.action,
-      target: {
-        type: input.target.type,
-        id: input.target.id,
-        workspaceId: input.target.workspaceId,
-      },
-      before: input.before ? require('./helpers.js').redactDiff(input.before, 'standard') : undefined,
-      after: input.after ? require('./helpers.js').redactDiff(input.after, 'standard') : undefined,
-      reason: input.reason,
-      traceId: input.traceId,
-      requestId: input.requestId,
-      ipTruncated: input.clientIp ? require('./helpers.js').truncateIp(input.clientIp) : undefined,
-      userAgentFamily: input.userAgentFamily,
-      prevHash: chainHead?.hash ?? null,
-      criticality: 'critical',
-      schemaVersion: 1,
-    };
-
-    // Compute hash
-    const hashInput = require('./helpers.js').auditHashInput(entry, prevHash);
-    const hash = await require('./helpers.js').sha256(hashInput);
-
-    const entryId = require('./helpers.js').generateEntryId(scopeKey, chainHead ? chainHead.seq + 1 : 1);
-
-    const fullEntry = {
-      ...entry,
-      id: entryId,
-      hash,
-    };
-
-    return { entryId, seq: chainHead ? chainHead.seq + 1 : 1, hash, fullEntry, prevHash };
-  }
-
-  /**
-   * Appends an audit entry in its own transaction.
-   * Used for best-effort actions or standalone audit writes.
-   */
-  async function append(input: {
-    action: string;
-    scopeKey?: string;
-    actor: { type: string; id: string; role?: string };
-    target: { type: string; id: string; workspaceId?: string };
-    before?: Record<string, unknown>;
-    after?: Record<string, unknown>;
-    reason?: string;
-    traceId?: string;
-    requestId?: string;
-    clientIp?: string;
-    userAgentFamily?: string;
-    idempotencyKey?: string;
-    criticalityOverride?: 'critical' | 'best-effort';
-  }): Promise<{ entryId: string; seq: number; hash: string; deduplicated: boolean }> {
-    // Validate idempotency key early
-    if (input.idempotencyKey) {
-      const keyValidation = await import('./helpers.js').then(m => m.validateIdempotencyKey(input.idempotencyKey!));
-      if (!keyValidation.valid) {
-        throw new Error(`Invalid idempotency key: ${keyValidation.error}`);
-      }
-    }
-
-    // Check idempotency key
-    if (input.idempotencyKey) {
-      const keyHash = require('node:crypto').createHash('sha256').update(input.idempotencyKey).digest('hex');
-      const keyRef = db.collection('auditKeys').doc(keyHash);
-      const keySnap = await keyRef.get();
-      if (keySnap.exists) {
-        const existing = keySnap.data();
-        // Verify content hash matches
-        // For now, just return deduplicated
-        return {
-          entryId: existing.entryId,
-          seq: existing.seq || 0,
-          hash: existing.contentHash || '',
-          deduplicated: true,
-        };
-      }
-    }
-
-    // Build entry using prepareAuditEntry
-    const { entryId, seq, hash, fullEntry, prevHash } = await prepareAuditEntry({
-      action: input.action,
-      scopeKey: input.scopeKey,
-      actor: input.actor,
-      target: input.target,
-      before: input.before,
-      after: input.after,
-      reason: input.reason,
-      traceId: input.traceId,
-      requestId: input.requestId,
-      clientIp: input.clientIp,
-      userAgentFamily: input.userAgentFamily,
-      idempotencyKey: input.idempotencyKey,
-    });
-
-    // Execute in transaction
-    await db.runTransaction(async (tx) => {
-      // Re-read chain head inside transaction
-      const chainRef = db.collection('auditChains').doc(fullEntry.scopeKey);
-      const chainSnap = await tx.get(chainRef);
-      let seq = 1;
-      let prevHash = null;
-
-      if (chainSnap.exists) {
-        const data = chainSnap.data()!;
-        seq = data.seq + 1;
-        prevHash = data.lastHash;
-      }
-
-      // Update entry with fresh seq/prevHash
-      const entryId = generateEntryId(fullEntry.scopeKey, seq);
-      const hashInput = require('./helpers.js').auditHashInput({
-        ...fullEntry,
-        id: entryId,
-        seq,
-        prevHash,
-      }, prevHash);
-      const hash = await require('./helpers.js').sha256(hashInput);
-
-      // Check idempotency key inside transaction
-      if (input.idempotencyKey) {
-        const keyHash = require('node:crypto').createHash('sha256').update(input.idempotencyKey!).digest('hex');
-        const keyRef = db.collection('auditKeys').doc(keyHash);
-        const keySnap = await tx.get(keyRef);
-        if (keySnap.exists) {
-          return {
-            entryId: keySnap.data()!.entryId,
-            seq: keySnap.data()!.seq,
-            hash: keySnap.data()!.contentHash,
-            deduplicated: true,
-          };
-        }
-        tx.set(keyRef, {
-          entryId,
-          scopeKey: fullEntry.scopeKey,
-          contentHash: hash,
-          createdAt: new Date(),
-        });
-      }
-
-      // Write audit entry
-      const entryRef = db.collection('auditLogs').doc(entryId);
-      tx.create(entryRef, {
-        ...fullEntry,
-        id: entryId,
-        seq,
-        at: new Date(),
-        prevHash,
-        hash,
-      });
-
-      // Write chain head
-      tx.set(db.collection('auditChains').doc(fullEntry.scopeKey), {
-        scope: fullEntry.scopeKey,
-        seq,
-        lastHash: hash,
-        updatedAt: new Date(),
-        shard: 1,
-      }, { merge: true });
-
-      // Create checkpoint if interval reached
-      if (seq % 500 === 0) {
-        const checkpointRef = db.collection('auditCheckpoints').doc(`${fullEntry.scopeKey}-${seq}`);
-        tx.set(checkpointRef, {
-          scopeKey: fullEntry.scopeKey,
-          fromSeq: seq - 499,
-          toSeq: seq,
-          headHash: hash,
-          count: 500,
-          createdAt: new Date(),
-        });
-      }
-    });
-
-    return { entryId, seq, hash, deduplicated: false };
-  }
-
-  /**
-   * Prepares audit data for use within a caller's transaction.
-   * Caller MUST call prepareAudit() BEFORE any business writes,
-   * then call handle.commit(tx) AFTER business writes.
-   */
-  async function prepareAudit(input: {
-    action: string;
-    scopeKey?: string;
-    actor: { type: string; id: string; role?: string };
-    target: { type: string; id: string; workspaceId?: string };
-    before?: Record<string, unknown>;
-    after?: Record<string, unknown>;
-    reason?: string;
-    traceId?: string;
-    requestId?: string;
-    clientIp?: string;
-    userAgentFamily?: string;
-    idempotencyKey?: string;
-    criticalityOverride?: 'critical' | 'best-effort';
-  }): Promise<{
-    entryId: string;
-    seq: number;
-    hash: string;
-    entryData: Record<string, unknown>;
-    scopeKey: string;
-    commit: (tx: any) => Promise<{ entryId: string; seq: number; hash: string; deduplicated: boolean }>;
-  }> {
-    // Validate inputs
-    if (input.idempotencyKey) {
-      const keyValidation = require('./helpers.js').validateIdempotencyKey(input.idempotencyKey!);
-      if (!keyValidation.valid) {
-        throw new Error(`Invalid idempotency key: ${keyValidation.error}`);
-      }
-    }
-
-    // Validate action
-    const action = require('@sameface/shared/entities/audit').AuditActionSchema.parse(input.action);
-    const meta = require('@sameface/shared/entities/audit').AUDIT_ACTION_META[action as string];
-
-    if (meta.requiresReason && !input.reason) {
-      throw new Error(`Action ${input.action} requires a reason`);
-    }
-
-    // Validate actor ref
-    const actorRefValidation = require('./helpers.js').validateActorRef(input.actor.id);
-    if (!actorRefValidation.valid) {
-      throw new Error(`Invalid actor ref: ${actorRefValidation.error}`);
-    }
-
-    // Validate idempotency key
-    if (input.idempotencyKey) {
-      const keyValidation = require('./helpers.js').validateIdempotencyKey(input.idempotencyKey);
-      if (!keyValidation.valid) {
-        throw new Error(`Invalid idempotency key: ${keyValidation.error}`);
-      }
-    }
-
-    // Truncate IP if provided
-    const ipTruncated = input.clientIp ? require('./helpers.js').truncateIp(input.clientIp) : undefined;
-
-    // Determine scope key
-    const scopeKey = input.scopeKey || require('./helpers.js').getScopeKey({
-      workspaceId: input.target.workspaceId,
-      isPlatformAction: !input.target.workspaceId,
-      actorId: input.actor.id,
-      shardCount: 1, // TODO: config
-    });
-
-    // Get chain head (outside transaction - for seq estimation only)
-    const chainHead = await getChainHead(scopeKey);
-    const estimatedSeq = (chainHead?.seq ?? 0) + 1;
-
-    // Build entry without hash (for caller to inspect if needed)
-    const estimatedEntryId = require('./helpers.js').generateEntryId(scopeKey, estimatedSeq);
-    const estimatedEntry: Record<string, unknown> = {
-      id: estimatedEntryId,
-      scopeKey,
-      seq: estimatedSeq,
-      at: new Date(),
-      actor: {
-        type: input.actor.type,
-        id: input.actor.id,
-        role: input.actor.role,
-      },
-      action: input.action,
-      target: {
-        type: input.target.type,
-        id: input.target.id,
-        workspaceId: input.target.workspaceId,
-      },
-      before: input.before ? require('./helpers.js').redactDiff(input.before, 'standard') : undefined,
-      after: input.after ? require('./helpers.js').redactDiff(input.after, 'standard') : undefined,
-      reason: input.reason,
-      traceId: input.traceId,
-      requestId: input.requestId,
-      ipTruncated: input.clientIp ? require('./helpers.js').truncateIp(input.clientIp) : undefined,
-      userAgentFamily: input.userAgentFamily,
-      prevHash: chainHead?.hash ?? null,
-      criticality: input.criticalityOverride ?? 'critical',
-      schemaVersion: 1,
-    };
-
-    // We'll compute the actual hash inside the transaction when we have the real seq/prevHash
-    // Return a handle that the caller will use to commit
-
-    return {
-      entryId: require('./helpers.js').generateEntryId(scopeKey, estimatedSeq),
-      seq: estimatedSeq,
-      hash: '', // Will be computed in commit
-      entryData: {
-        ...estimatedEntry,
-        id: require('./helpers.js').generateEntryId(scopeKey, estimatedSeq),
-        scopeKey,
-        seq: estimatedSeq,
-        at: new Date(),
-        prevHash: null, // Will be set in commit
-      },
-      scopeKey,
-      commit: async (tx: any) => {
-        // Re-read chain head inside transaction
-        const chainRef = db.collection('auditChains').doc(scopeKey);
-        const chainSnap = await tx.get(chainRef);
-        let seq = 1;
-        let prevHash = null;
-
-        if (chainSnap.exists) {
-          const data = chainSnap.data()!;
-          seq = data.seq + 1;
-          prevHash = data.lastHash;
-        }
-
-        const entryId = require('./helpers.js').generateEntryId(scopeKey, seq);
-        const entryWithoutHash = {
-          ...estimatedEntry,
-          id: entryId,
-          seq,
-          at: new Date(),
-          prevHash,
-        };
-
-        // Check idempotency key inside transaction
-        if (input.idempotencyKey) {
-          const keyHash = require('node:crypto').createHash('sha256').update(input.idempotencyKey!).digest('hex');
-          const keyRef = db.collection('auditKeys').doc(keyHash);
-          const keySnap = await tx.get(keyRef);
-          if (keySnap.exists) {
-            return {
-              entryId: keySnap.data()!.entryId,
-              seq: keySnap.data()!.seq,
-              hash: keySnap.data()!.contentHash,
-              deduplicated: true,
-            };
-          }
-          tx.set(db.collection('auditKeys').doc(keyHash), {
-            key: keyHash,
-            entryId,
-            scopeKey,
-            contentHash: 'pending', // Will be updated after hash computation
-            grantedAt: new Date(),
-          });
-        }
-
-        // Compute hash with actual seq/prevHash
-        const hashInput = require('./helpers.js').auditHashInput({
-          ...estimatedEntry,
-          id: require('./helpers.js').generateEntryId(scopeKey, seq),
-          seq,
-          at: new Date(),
-          prevHash,
-        }, prevHash);
-        const hash = await require('./helpers.js').sha256(
-          JSON.stringify({
-            ...estimatedEntry,
-            id: require('./helpers.js').generateEntryId(scopeKey, seq),
-            seq,
-            at: new Date(),
-            prevHash,
-          }, Object.keys(estimatedEntry).sort()) + '|' + (prevHash ?? '')
-        );
-
-        // Write audit entry
-        const entryRef = db.collection('auditLogs').doc(entryId);
-        tx.create(entryRef, {
-          ...estimatedEntry,
-          id: entryId,
-          seq,
-          at: new Date(),
-          prevHash,
-          hash,
-        });
-
-        // Update idempotency key with actual hash
-        if (input.idempotencyKey) {
-          const keyHash = require('node:crypto').createHash('sha256').update(input.idempotencyKey!).digest('hex');
-          tx.update(db.collection('auditKeys').doc(keyHash), {
-            contentHash: hash,
-          });
-        }
-
-        // Write chain head
-        tx.set(db.collection('auditChains').doc(scopeKey), {
-          scope: scopeKey,
-          seq,
-          lastHash: hash,
-          updatedAt: new Date(),
-          shard: 1,
-        }, { merge: true });
-
-        // Create checkpoint if interval reached
-        if (seq % 500 === 0) {
-          const checkpointRef = db.collection('auditCheckpoints').doc(`${scopeKey}-${seq}`);
-          tx.set(checkpointRef, {
-            scopeKey,
-            fromSeq: seq - 499,
-            toSeq: seq,
-            headHash: hash,
-            count: 500,
-            createdAt: new Date(),
-          });
-        }
-
-        return { entryId, seq, hash, deduplicated: false };
-      },
-    };
-  }
-
-  /**
-   * Appends an audit entry using best-effort (async outbox).
-   * Never throws; failures are logged and queued to outbox.
-   */
-  async function appendBestEffort(input: {
-    action: string;
-    scopeKey?: string;
-    actor: { type: string; id: string; role?: string };
-    target: { type: string; id: string; workspaceId?: string };
-    before?: Record<string, unknown>;
-    after?: Record<string, unknown>;
-    reason?: string;
-    traceId?: string;
-    requestId?: string;
-    clientIp?: string;
-    userAgentFamily?: string;
-    idempotencyKey?: string;
-    criticalityOverride?: 'critical' | 'best-effort';
-  }): Promise<{ queued: boolean }> {
+  async function appendBestEffort(input: AuditInput): Promise<{ queued: boolean }> {
+    let payload: AuditInput | undefined;
     try {
-      await append({
+      const action = AuditActionSchema.parse(input.action);
+      const redactionProfile = AUDIT_ACTION_META[action].redactionProfile;
+      const before = input.before
+        ? (JSON.parse(redactDiff(input.before, redactionProfile)) as Record<string, unknown>)
+        : undefined;
+      const after = input.after
+        ? (JSON.parse(redactDiff(input.after, redactionProfile)) as Record<string, unknown>)
+        : undefined;
+
+      payload = {
         ...input,
-        criticalityOverride: 'best-effort',
-      });
+        actor: normalizeActor(input.actor, resolved.hashSalt),
+        before,
+        after,
+        clientIp: truncateIp(input.clientIp),
+        requestId: sanitizeRequestId(input.requestId),
+        traceId: normalizeTraceId(input.traceId),
+        idempotencyKey: input.idempotencyKey
+          ? `audit-outbox:${sha256(input.idempotencyKey)}`
+          : `audit-outbox:${randomUUID()}`,
+        criticalityOverride: "best-effort",
+      };
+
+      await append(payload);
       return { queued: false };
     } catch (error) {
-      // Queue to outbox
-      const outboxId = generateId();
-      const outboxRef = db.collection('auditOutbox').doc(outboxId);
-      await outboxRef.set({
+      if (!payload) {
+        logger.error("Invalid best-effort audit payload; not queued", {
+          action: input.action,
+          error: String(error),
+        });
+        return { queued: false };
+      }
+
+      const outboxId = randomUUID();
+      const record: AuditOutboxDocument = {
         id: outboxId,
-        payload: input,
+        payload,
         attempts: 0,
-        nextAttemptAt: new Date(),
+        nextAttemptAt: clock(),
         lastError: String(error),
-        createdAt: new Date(),
-      });
-      logger.warn('Audit append failed, queued to outbox', { action: input.action, error: String(error) });
-      return { queued: true };
+        deadLettered: false,
+        createdAt: clock(),
+      };
+      try {
+        await db.collection("auditOutbox").doc(outboxId).create(record);
+        logger.warn("Audit append failed; queued for retry", {
+          action: input.action,
+          outboxId,
+          error: String(error),
+        });
+        return { queued: true };
+      } catch (queueError) {
+        logger.error("Audit append and outbox enqueue both failed", {
+          action: input.action,
+          error: String(error),
+          queueError: String(queueError),
+        });
+        return { queued: false };
+      }
     }
   }
 
-  /**
-   * Drains the outbox, processing pending items with exponential backoff.
-   */
   async function drainOutbox(options: { limit?: number } = {}): Promise<{
     processed: number;
     failed: number;
     deadLettered: number;
   }> {
-    const limit = options.limit ?? DEFAULT_CONFIG.outboxBatchSize;
-    const outboxRef = db.collection('auditOutbox');
-    const now = new Date();
-
-    // Query pending items ready for retry
-    const snapshot = await outboxRef
-      .where('nextAttemptAt', '<=', new Date())
-      .where('attempts', '<', 5)
-      .orderBy('nextAttemptAt')
-      .limit(100)
+    const limit = Math.max(1, Math.min(options.limit ?? resolved.outboxBatchSize, 500));
+    const snapshot = await db
+      .collection("auditOutbox")
+      .where("deadLettered", "==", false)
+      .where("nextAttemptAt", "<=", clock())
+      .orderBy("nextAttemptAt", "asc")
+      .limit(limit)
       .get();
 
     let processed = 0;
@@ -736,32 +510,31 @@ export function createAuditWriter(config: {
     let deadLettered = 0;
 
     for (const doc of snapshot.docs) {
-      const data = doc.data();
+      const data = doc.data() as AuditOutboxDocument;
       try {
         await append({
           ...data.payload,
-          criticalityOverride: 'best-effort',
+          criticalityOverride: "best-effort",
         });
         await doc.ref.delete();
         processed++;
       } catch (error) {
-        const attempts = (data.attempts || 0) + 1;
-        if (attempts >= 5) {
-          // Dead letter
+        const attempts = data.attempts + 1;
+        if (attempts >= resolved.maxOutboxRetries) {
           await doc.ref.update({
-            attempts: 5,
+            attempts,
             lastError: String(error),
             deadLettered: true,
-            deadLetteredAt: new Date(),
+            deadLetteredAt: clock(),
           });
           deadLettered++;
         } else {
-          // Schedule retry with exponential backoff + jitter
-          const delay = Math.min(1000 * Math.pow(2, data.attempts), 300000) + Math.random() * 1000;
+          const exponential = resolved.outboxBaseDelayMs * 2 ** (attempts - 1);
+          const delay = Math.min(exponential, 5 * 60 * 1000);
           await doc.ref.update({
-            attempts: attempts,
-            nextAttemptAt: new Date(Date.now() + delay),
+            attempts,
             lastError: String(error),
+            nextAttemptAt: new Date(clock().getTime() + delay),
           });
           failed++;
         }
@@ -771,14 +544,24 @@ export function createAuditWriter(config: {
     return { processed, failed, deadLettered };
   }
 
+  async function getChainHead(scopeKey: string): Promise<{ seq: number; hash: string } | null> {
+    const snap = await db.collection("auditChains").doc(scopeKey).get();
+    if (!snap.exists) return null;
+    const data = snap.data();
+    if (!data || typeof data.seq !== "number" || typeof data.lastHash !== "string") {
+      return null;
+    }
+    return { seq: data.seq, hash: data.lastHash };
+  }
+
   return {
     append,
     prepareAudit,
+    commitPrepared,
+    appendInTransaction,
     appendBestEffort,
     drainOutbox,
     getChainHead,
-    verifyChain: require('./verification.js').verifyChain,
+    verifyChain: (scopeKey: string) => verifyChain(db, { scopeKey }),
   };
 }
-
-export { createAuditWriter } from './writer.js';

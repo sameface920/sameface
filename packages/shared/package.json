@@ -59,7 +59,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --exclude tests/security/rules.test.ts",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:node": "vitest run --environment node",

@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "predev": "npm --prefix ../../packages/shared run build",
+    "prebuild": "npm --prefix ../../packages/shared run build",
+    "pretypecheck": "npm --prefix ../../packages/shared run build"
   },
   "dependencies": {
     "@sameface/shared": "*",
@@ -20,7 +23,8 @@
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@sameface/audit": "*"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

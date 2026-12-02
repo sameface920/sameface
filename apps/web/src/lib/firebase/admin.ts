@@ -26,7 +26,6 @@ import { getAuth, type Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
 function buildCredential() {
-  // Option 1: Vercel secret — full JSON in an env var
   const json = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (json) {
     try {
@@ -39,12 +38,12 @@ function buildCredential() {
     }
   }
 
-  // Option 2: GOOGLE_APPLICATION_CREDENTIALS file path, or ADC
-  // firebase-admin will pick it up automatically via applicationDefault().
-  return undefined; // undefined → firebase-admin uses ADC
+  // firebase-admin resolves GOOGLE_APPLICATION_CREDENTIALS / ADC automatically.
+  return undefined;
 }
 
 let _app: App | undefined;
+let _db: Firestore | undefined;
 
 function getAdminApp(): App {
   if (_app) return _app;
@@ -71,11 +70,15 @@ export function getAdminAuth(): Auth {
   return getAuth(getAdminApp());
 }
 
-/** Firebase Admin Firestore — for server-side reads/writes. */
+/**
+ * Firebase Admin Firestore — server-side singleton.
+ * Settings are applied exactly once, before the instance is returned to callers.
+ */
 export function getAdminDb(): Firestore {
+  if (_db) return _db;
+
   const db = getFirestore(getAdminApp());
-  // Enforce ISO timestamp serialisation everywhere (never Firestore Timestamps
-  // leaking into plain-object land).
   db.settings({ ignoreUndefinedProperties: true });
+  _db = db;
   return db;
 }

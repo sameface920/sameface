@@ -135,16 +135,6 @@
       ]
     },
     {
-      "collectionGroup": "auditOutbox",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "nextAttemptAt",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
       "collectionGroup": "auditCheckpoints",
       "queryScope": "COLLECTION",
       "fields": [
@@ -155,6 +145,20 @@
         {
           "fieldPath": "seq",
           "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "auditOutbox",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "deadLettered",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nextAttemptAt",
+          "order": "ASCENDING"
         }
       ]
     }

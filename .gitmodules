@@ -1,4 +1,0 @@
-[submodule "waitlist-validator"]
-	path = waitlist-validator
-	url = https://github.com/sameface920/waitlist-validator.git
-	branch = main

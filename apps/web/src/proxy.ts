@@ -1,26 +1,17 @@
 /**
- * Next.js Edge Proxy — session verification.
- *
- * Runs on every request BEFORE it hits any route.
- * Verifies the session cookie and redirects unauthenticated users
- * away from protected routes.
- *
- * Protected paths: /dashboard/**, /workspace/**, /api/protected/**
- * Public paths: /, /login, /signup, /api/auth/**, assets
+ * Next.js Proxy — verifies Firebase session cookies before protected pages
+ * are served. Proxy runs in the Node.js runtime in the supported Next.js version.
  */
 import { NextRequest, NextResponse } from "next/server";
+import { getAdminAuth } from "@/lib/firebase/admin";
 import { SESSION_COOKIE_NAME } from "@/lib/firebase/session";
 
-/** Routes that require an authenticated session. */
 const PROTECTED_PREFIXES = ["/dashboard", "/workspace", "/api/protected"];
-
-/** Routes that should redirect authenticated users away (e.g., login). */
 const AUTH_ONLY_PREFIXES = ["/login", "/signup"];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Skip proxy for Next.js internals and static assets
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
@@ -30,20 +21,28 @@ export async function proxy(req: NextRequest) {
   }
 
   const sessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const isAuthenticated = Boolean(sessionCookie);
-  // Note: full cryptographic verification of the session cookie happens
-  // in the Route Handlers / Server Actions that need authorised data,
-  // using getAdminAuth().verifySessionCookie(). Proxy only checks
-  // presence to avoid adding firebase-admin to the edge bundle.
+  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const isAuthOnly = AUTH_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
-  const isAuthOnly = AUTH_ONLY_PREFIXES.some((p) => pathname.startsWith(p));
+  // A cookie's presence is not proof of authentication. Verify its signature,
+  // expiry and revocation status before treating the request as authenticated.
+  let isAuthenticated = false;
+  if (sessionCookie) {
+    try {
+      await getAdminAuth().verifySessionCookie(sessionCookie, true);
+      isAuthenticated = true;
+    } catch {
+      isAuthenticated = false;
+    }
+  }
 
   if (isProtected && !isAuthenticated) {
     const loginUrl = req.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+    const response = NextResponse.redirect(loginUrl);
+    response.cookies.delete(SESSION_COOKIE_NAME);
+    return response;
   }
 
   if (isAuthOnly && isAuthenticated) {
@@ -53,17 +52,13 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(dashboardUrl);
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (sessionCookie && !isAuthenticated) {
+    response.cookies.delete(SESSION_COOKIE_NAME);
+  }
+  return response;
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths EXCEPT:
-     * - _next/static  (static files)
-     * - _next/image   (image optimisation)
-     * - favicon.ico
-     */
-    "/((?!_next/static|_next/image|favicon.ico).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

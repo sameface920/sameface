@@ -88,7 +88,7 @@ export const AUDIT_ACTION_META: Record<AuditAction, AuditActionMeta> = {
   'plan.changed': { name: 'Plan changed', criticality: 'critical', requiresReason: true, redactionProfile: 'admin', description: 'Workspace plan changed' },
   'user.created': { name: 'User created', criticality: 'critical', requiresReason: false, redactionProfile: 'minimal', description: 'New user account created' },
   'workspace.created': { name: 'Workspace created', criticality: 'critical', requiresReason: false, redactionProfile: 'minimal', description: 'New workspace created' },
-] as const;
+} as const;
 
 export const AuditActionSchema = z.enum(AUDIT_ACTIONS).describe(
   'Typed audit action. Never use string literals outside this registry.'
@@ -140,13 +140,13 @@ export const AuditLogDocSchema = z
       .unknown()
       .optional()
       .describe(
-        'State before the action (redacted, max AUDIT_DIFF_MAX_BYTES as canonical JSON). Server-set.'
+        `State before the action (redacted, max ${AUDIT_DIFF_MAX_BYTES} bytes as canonical JSON). Server-set.`
       ),
     after: z
       .unknown()
       .optional()
       .describe(
-        'State after the action (redacted, max AUDIT_DIFF_MAX_BYTES as canonical JSON). Server-set.'
+        `State after the action (redacted, max ${AUDIT_DIFF_MAX_BYTES} bytes as canonical JSON). Server-set.`
       ),
     reason: z
       .string()
@@ -229,10 +229,20 @@ export function auditHashInput(
   entry: Omit<AuditLogDoc, 'hash'>,
   prevHash: string | null
 ): string {
-  // Canonical JSON: stable key order (sorted), no timestamps from client,
-  // seq and scopeKey included. The caller provides the entry without 'hash'.
-  const stable = JSON.stringify(entry, Object.keys(entry).sort());
-  return `${stable}|${prevHash ?? ''}`;
+  // Recursively sort keys so nested actor and target data is covered by the hash.
+  const canonicalize = (value: unknown): unknown => {
+    if (value instanceof Date) return value.toISOString();
+    if (Array.isArray(value)) return value.map(canonicalize);
+    if (value && typeof value === "object") {
+      const record = value as Record<string, unknown>;
+      return Object.fromEntries(
+        Object.keys(record).sort().map((key) => [key, canonicalize(record[key])])
+      );
+    }
+    return value;
+  };
+  const stable = JSON.stringify(canonicalize(entry));
+  return `${stable}|${prevHash ?? ""}`;
 }
 
 /**

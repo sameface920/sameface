@@ -24,7 +24,6 @@ const ROOT = join(__dirname, '..');
 // Files/directories to scan
 const SCAN_DIRS = [
   'apps/web/src',
-  'waitlist-validator/src',
   'packages/shared/src',
 ] as const;
 
@@ -96,13 +95,6 @@ const ALLOW_LIST: Record<string, Array<{ pattern: RegExp; reason: string }>> = {
   'packages/shared/tests/security/rules.test.ts': [
     { pattern: /\.limit\(/, reason: 'Test file' },
     { pattern: /collection\(/, reason: 'Test file' },
-  ],
-  'waitlist-validator/src/lib/firestore.ts': [
-    // These ARE production queries - should NOT be allow-listed
-    // They must be in the catalog
-  ],
-  'waitlist-validator/src/app/api/auth/sync-google/route.ts': [
-    // Production query - should be in catalog
   ],
   'apps/web/scripts/repair-provision.ts': [
     // Production queries (server scripts) - should be in the catalog
