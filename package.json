@@ -13,7 +13,7 @@
     "check-query-catalog": "npx tsx scripts/check-query-catalog.ts",
     "build:waitlist": "npm --prefix waitlist-validator run build",
     "dev:waitlist": "npm --prefix waitlist-validator run dev",
-    "install:waitlist": "git submodule update --init --recursive && npm --prefix waitlist-validator install --legacy-peer-deps"
+    "install:waitlist": "npm --prefix waitlist-validator install --legacy-peer-deps"
   },
   "devDependencies": {
     "@typescript/typescript6": "^6.0.2",
