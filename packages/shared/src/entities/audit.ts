@@ -140,13 +140,13 @@ export const AuditLogDocSchema = z
       .unknown()
       .optional()
       .describe(
-        'State before the action (redacted, max AUDIT_DIFF_MAX_BYTES as canonical JSON). Server-set.'
+        `State before the action (redacted, max ${AUDIT_DIFF_MAX_BYTES} bytes as canonical JSON). Server-set.`
       ),
     after: z
       .unknown()
       .optional()
       .describe(
-        'State after the action (redacted, max AUDIT_DIFF_MAX_BYTES as canonical JSON). Server-set.'
+        `State after the action (redacted, max ${AUDIT_DIFF_MAX_BYTES} bytes as canonical JSON). Server-set.`
       ),
     reason: z
       .string()
