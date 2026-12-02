@@ -82,7 +82,6 @@ export const QUERY_CATALOG: ReadonlyArray<QueryCatalogEntry> = [
       { field: 'idea', op: '==', valueType: 'string' },
     ],
     orderBy: [],
-    limit: undefined,
     usedBy: [
       { file: 'waitlist-validator/src/lib/firestore.ts', line: 115 },
     ],
@@ -98,7 +97,6 @@ export const QUERY_CATALOG: ReadonlyArray<QueryCatalogEntry> = [
     collectionGroup: 'waitlist',
     filters: [],
     orderBy: [{ field: 'createdAt', direction: 'desc' }],
-    limit: undefined,
     usedBy: [
       { file: 'waitlist-validator/src/lib/firestore.ts', line: 188 },
     ],
@@ -114,7 +112,6 @@ export const QUERY_CATALOG: ReadonlyArray<QueryCatalogEntry> = [
     collectionGroup: 'views',
     filters: [],
     orderBy: [{ field: 'createdAt', direction: 'desc' }],
-    limit: undefined,
     usedBy: [
       { file: 'waitlist-validator/src/lib/firestore.ts', line: 214 },
     ],
@@ -175,7 +172,6 @@ export const QUERY_CATALOG: ReadonlyArray<QueryCatalogEntry> = [
     collectionGroup: 'users',
     filters: [],
     orderBy: [{ field: '__name__', direction: 'asc' }],
-    limit: undefined, // PAGE_SIZE at runtime
     usedBy: [
       { file: 'apps/web/scripts/repair-provision.ts', line: 198 },
     ],
@@ -342,7 +338,6 @@ export const QUERY_CATALOG: ReadonlyArray<QueryCatalogEntry> = [
     collectionGroup: 'users',
     filters: [],
     orderBy: [{ field: '__name__', direction: 'asc' }],
-    limit: undefined, // PAGE_SIZE at runtime
     usedBy: [
       { file: 'apps/web/scripts/repair-provision.ts', line: 198 },
     ],
@@ -509,7 +504,6 @@ export const QUERY_CATALOG: ReadonlyArray<QueryCatalogEntry> = [
     collectionGroup: 'users',
     filters: [],
     orderBy: [{ field: '__name__', direction: 'asc' }],
-    limit: undefined, // PAGE_SIZE at runtime
     usedBy: [
       { file: 'apps/web/scripts/repair-provision.ts', line: 198 },
     ],
@@ -1130,7 +1124,6 @@ export const QUERY_CATALOG: ReadonlyArray<QueryCatalogEntry> = [
     collectionGroup: 'users',
     filters: [],
     orderBy: [{ field: '__name__', direction: 'asc' }],
-    limit: undefined,
     usedBy: [
       { file: 'apps/web/scripts/repair-provision.ts', line: 198 },
     ],
@@ -1542,7 +1535,6 @@ export const QUERY_CATALOG: ReadonlyArray<QueryCatalogEntry> = [
     collectionGroup: 'users',
     filters: [],
     orderBy: [{ field: '__name__', direction: 'asc' }],
-    limit: undefined,
     usedBy: [
       { file: 'apps/web/scripts/repair-provision.ts', line: 198 },
     ],
