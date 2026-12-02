@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "buildCommand": "npm run build:waitlist",
-  "devCommand": "npm run dev:waitlist",
-  "installCommand": "rm -rf waitlist-validator && git submodule sync --recursive && git submodule update --init --recursive && npm run install:waitlist",
+  "buildCommand": "npm run build --workspace=@sameface/web",
+  "devCommand": "npm run dev --workspace=@sameface/web",
+  "installCommand": "npm ci",
   "framework": "nextjs"
 }
