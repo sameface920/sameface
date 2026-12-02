@@ -27,6 +27,9 @@ function buildChain(count: number): AuditLogDoc[] {
     const prevHash = i === 0 ? null : (entries[i - 1]?.hash ?? null);
     const base: Omit<AuditLogDoc, 'hash'> = {
       id: `entry${i}1234567890` as AuditLogDoc['id'],
+      scopeKey: 'workspace-test',
+      seq: i + 1,
+      criticality: 'best-effort',
       at: new Date('2024-01-01'),
       actor: { type: 'user', id: 'hashed-uid' },
       action: 'auth.login',
